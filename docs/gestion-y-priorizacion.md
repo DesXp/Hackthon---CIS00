@@ -57,10 +57,12 @@ Para no perder tiempo creando cuentas externas ni dispersar la información, la 
 * `[CORE-05]` **Despliegue Continuo:** Aplicación web en español desplegada y accesible públicamente desde el día 1.
 
 ### ÉPICA 2: Diferenciadores de Alto Impacto (`[P1-Should]` — Hito: Lun 30 23:59)
-* `[DIFF-01]` **Módulo "Alivio de Preocupación":** Cruza la preocupación explícita del estudiante (columna `preocupacion` del CSV: costos, mudanza, presión familiar, carreras largas) y responde con datos objetivos para dar tranquilidad.
-* `[DIFF-02]` **Línea de Tiempo Comparativa (3 vs. 5 años):** Gráfico interactivo que contrasta la ruta técnica (ingreso laboral al año 3, menor costo) vs. universitaria (5 años).
-* `[DIFF-03]` **Ficha "Modo Familia":** Vista/descarga resumida en 1 página pensada para los padres, con 3 preguntas guía para conversar en casa.
-* `[DIFF-04]` **Radar de "Caminos Puente":** Traducción de intereses atípicos (astronomía, desarrollo de videojuegos) a carreras del catálogo (Física, Sistemas, Ciencia de Datos).
+* `[DIFF-01]` **Módulo "Alivio de Preocupación" y Derribo de Mitos:** Cruza la preocupación explícita del estudiante (columna `preocupacion`: costos, mudanza, presión familiar, carreras largas) y responde con datos objetivos para dar tranquilidad.
+* `[DIFF-02]` **Línea de Tiempo Comparativa (3 vs. 5 años):** Gráfico interactivo que contrasta la ruta técnica (inserción laboral al año 3, menor costo) vs. universitaria (5 años).
+* `[DIFF-03]` **Ficha "Modo Familia" con Traductor de Objeciones:** Vista/descarga resumida en 1 página para padres, con retorno de inversión, opciones públicas S/ 0 y 3 preguntas guía para dialogar en casa.
+* `[DIFF-04]` **Traductor de Intereses Reales → "Carreras Puente" y Ruta Modular:** Conexión de gustos atípicos (astronomía, gaming, contenido) con carreras del catálogo (Física, Sistemas, Datos) y opción escalera (técnica 3 años → convalidación).
+* `[DIFF-05]` **Radar de Futuro e IA (2026–2030) por Carrera:** Qué tareas automatiza la IA en cada opción y qué habilidades humanas vuelven irremplazable al egresado (O*NET / WEF).
+* `[DIFF-06]` **Diseño "Anti-Ansiedad" Zalpha:** Flujo de 5–6 turnos ágiles con opciones rápidas (chips) y micro-reto práctico de 7 días sin costo para probar la carrera antes de matricularse.
 
 ### ÉPICA 3: Rigor Técnico y Testing SDD (`[P1-Should]` — Hito: Mar 01 18:00)
 * `[TECH-01]` **Motor Determinista Auditable:** Cálculo de afinidad transparente (similitud de intereses + coincidencia de notas + factibilidad económica).

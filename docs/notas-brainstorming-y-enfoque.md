@@ -50,19 +50,21 @@ El sponsor proporcionó dos datasets clave en `data/raw/`:
 
 ---
 
-## 3. Banco de Ideas y Diferenciadores (Brainstorming)
+## 3. Banco de Ideas y Diferenciadores (Brainstorming para 2026)
 
 ### Eje A: Superar los buscadores tradicionales (Ponte en Carrera)
-* **Radar de Carreras y "Caminos Puente":** Si el estudiante tiene pasiones poco comunes en la oferta local (ej. astronomía, videojuegos), el sistema no descarta su interés: descompone las competencias base y propone carreras puente existentes en el catálogo (ej. Física, Ciencia de Datos, Sistemas).
-* **Radiografía Económica Real:** Visibilidad clara de opciones públicas (pensión S/ 0), carreras técnicas cortas (3 años) vs. universitarias (5 años) y factibilidad según el presupuesto mensual declarado.
-* **Evaluación de Habilidades Blandas y Duras:** Contrastar intereses declarados con fortalezas prácticas (comunicación, lógica, debate, trabajo manual) basadas en marcos de referencia actuales (O*NET / WEF).
-* **"Plan Mientras Tanto" (Acción Inmediata):** Recomendaciones prácticas sobre qué hacer hoy (clubes escolares de debate para sociales/derecho, talleres técnicos, cursos libres o proyectos prácticos) para validar vocación antes de egresar.
+* **Traductor de Intereses Reales → "Carreras Puente":** Si el estudiante tiene pasiones no convencionales o ausentes en el pregrado local (ej. astronomía, desarrollo de videojuegos, producción de contenido), el sistema no descarta su interés: descompone las competencias base (lógica, matemáticas, narrativa, diseño) y propone carreras puente oficiales del catálogo (ej. Física, Ciencia de Datos, Sistemas).
+* **Ruta Modular / "Escalera" (Técnica → Universitaria):** Para perfiles con poco presupuesto o urgencia laboral (como P01, P05, P09), plantea la opción de un programa técnico de 3 años (con opción pública S/ 0) para generar ingresos rápidos y convalidar más adelante hacia la carrera universitaria afín.
+* **Radiografía Económica Real:** Visibilidad clara de oferta pública (pensión S/ 0), carreras técnicas (3 años) vs. universitarias (5 años) y factibilidad según el presupuesto mensual declarado.
+* **Evaluación de Habilidades Blandas y Duras:** Contrastar intereses con fortalezas prácticas (comunicación, lógica, debate, trabajo manual) basadas en marcos de referencia actuales (O*NET / WEF).
+* **"Plan Mientras Tanto" (Reto de 7 Días / Acción Inmediata):** Micro-retos prácticos sin costo para probar la carrera esta misma semana (ej. debatir un tema actual para Derecho/Sociales, construir una mini web para Sistemas) antes de gastar un solo sol.
 
-### Eje B: Innovación en IA y Experiencia de Usuario
-* **Módulo de "Alivio de Preocupación":** Cruza la preocupación específica del estudiante (ej. *"miedo a que la universidad sea cara"*) y genera una respuesta directa sustentada en el CSV oficial.
-* **Línea de Tiempo Comparativa (3 años vs. 5 años):** Muestra el momento de inserción laboral e inversión económica estimada de una carrera técnica frente a una universitaria.
-* **Modo Familia / Ficha Descargable:** Resumen en una página sin jerga técnica para facilitar el diálogo en casa entre el joven y sus padres.
-* **Explicabilidad Transparente:** Cada recomendación desglosa el porcentaje de afinidad por intereses, materias escolares afines y viabilidad económica, citando siempre los datos del CSV.
+### Eje B: Innovación en IA y Experiencia de Usuario (Generación Zalpha 2026)
+* **Radar de Futuro e IA (2026–2030) por Carrera:** Análisis honesto en cada camino sobre qué tareas ya automatiza la IA y qué habilidades humanas vuelven irremplazable al profesional (pensamiento crítico, empatía, criterio ético, arquitectura).
+* **Diseño "Anti-Ansiedad" para la Generación Zalpha:** En lugar de tests fríos de 40 preguntas tipo examen, una interacción conversacional ágil de 5–6 turnos con chips clicables, lenguaje cercano y validación empática de la indecisión (atacando casos como P10).
+* **Módulo de "Alivio de Preocupación" y Derribo de Mitos:** Cruza la preocupación específica del estudiante (miedo a carreras largas, que la universidad sea cara, prejuicios contra el arte o presión familiar) y responde con datos objetivos del CSV oficial para dar tranquilidad.
+* **"Modo Familia" con Traductor de Objeciones:** Resumen visual de 1 página sin tecnicismos para sentarse con mamá y papá, comparando inversión estimada, tiempo al primer empleo y 3 preguntas clave para conversar en casa sin discutir.
+* **Explicabilidad Transparente Anti-Alucinación:** Cero cajas negras; desglose de compatibilidad citando datos oficiales del CSV (duración, requisitos, costos y salidas).
 
 ---
 
