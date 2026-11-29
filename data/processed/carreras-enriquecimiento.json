@@ -1,0 +1,1015 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "notaSeparacion": "Capa de contexto complementario offline. NO modifica ni sustituye ningún campo de data/raw/manantial-carreras.csv.",
+    "fuentes": [
+      "WEF Future of Jobs Report 2025",
+      "OIT / NASK Working Paper 140 (2025)",
+      "UNESCO-UNEVOC Skills Ready (2025)",
+      "OCDE Education and Skills in Peru (2026)",
+      "MINEDU / MTPE / PRONABEC Perú (2024-2026)"
+    ]
+  },
+  "carreras": {
+    "C01": {
+      "id": "C01",
+      "riasec": { "R": 0.45, "I": 0.95, "A": 0.25, "S": 0.35, "E": 0.55, "C": 0.65 },
+      "entornos": ["oficina", "tecnologia"],
+      "interesesPuente": ["videojuegos", "apps", "inteligencia artificial", "automatizar", "computadoras", "startup"],
+      "diaReal": "Traducir necesidades de negocio en sistemas digitales, diseñar bases de datos, coordinar con equipos y resolver fallos de software en producción.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Código repetitivo (boilerplate)", "Consultas SQL básicas", "Documentación técnica inicial"],
+        "habilidadesHumanas": ["Arquitectura de sistemas", "Traducir problemas ambiguos a requisitos", "Auditoría crítica de código generado por IA", "Inglés técnico y trabajo en equipo"],
+        "microReto7Dias": {
+          "titulo": "Mini-sistema para un problema real de casa o barrio",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Define una necesidad real (inventario de una bodega o horario de estudio), diseña un prototipo web simple con herramientas gratuitas y pruébalo con 2 personas.",
+          "pruebaCriterioIa": "Genera una parte del código con IA gratuita, escribe 3 casos de prueba manuales y caza al menos 1 fallo lógico o de validación que la IA no previó.",
+          "senalDeAjuste": "Si disfrutas descomponer un enredo en pasos ordenados y probar qué falla hasta que funcione, encajas bien aquí."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C27",
+        "notaHonesta": "Si buscas trabajar antes de los 5 años, puedes evaluar iniciar con C27 (Desarrollo de Software, 3 años) en un instituto licenciado por MINEDU y luego convalidar hacia universidad."
+      },
+      "alertaRealidadEspecifica": "Existe oferta pública (S/ 0) muy competitiva en universidades nacionales; el inglés técnico y proyectos reales pesan tanto como el título."
+    },
+    "C02": {
+      "id": "C02",
+      "riasec": { "R": 0.25, "I": 1.0, "A": 0.3, "S": 0.3, "E": 0.45, "C": 0.85 },
+      "entornos": ["oficina", "laboratorio", "tecnologia"],
+      "interesesPuente": ["astronomia", "estadistica", "predicciones", "inteligencia artificial", "numeros", "graficos", "deporte analitico"],
+      "diaReal": "Limpiar datos desordenados, construir modelos estadísticos en Python y explicar hallazgos con gráficos claros para que otros tomen decisiones.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Scripts estándar de limpieza de datos", "Gráficos descriptivos básicos", "Modelos exploratorios iniciales"],
+        "habilidadesHumanas": ["Formulación de preguntas causales", "Detección de sesgos en datos", "Criterio estadístico riguroso", "Contar historias claras con evidencia"],
+        "microReto7Dias": {
+          "titulo": "Auditoría de datos abiertos de tu región",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Descarga una tabla pública simple (clima, transporte o educación de tu ciudad), ordénala en una hoja de cálculo gratuita y saca 3 conclusiones verificables.",
+          "pruebaCriterioIa": "Pide a una IA interpretar la tabla y verifica a mano si confundió correlación con causalidad o inventó un promedio.",
+          "senalDeAjuste": "Si te atrapa descubrir patrones ocultos en números y cuestionar afirmaciones sin evidencia, esta ruta resuena contigo."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C27",
+        "notaHonesta": "Puedes construir base técnica rápida en C27 (Desarrollo de Software, 3 años) y luego especializarte o convalidar hacia analítica y Ciencia de Datos."
+      },
+      "alertaRealidadEspecifica": "Requiere constancia en matemática y programación; la mayor parte del día no es entrenar IA sofisticada, sino limpiar y validar datos reales."
+    },
+    "C03": {
+      "id": "C03",
+      "riasec": { "R": 0.5, "I": 0.95, "A": 0.4, "S": 0.25, "E": 0.35, "C": 0.65 },
+      "entornos": ["oficina", "tecnologia"],
+      "interesesPuente": ["videojuegos", "apps", "programacion", "crear productos", "codigo", "web", "movil"],
+      "diaReal": "Diseñar, programar, probar y mantener aplicaciones web o móviles en equipos ágiles, cuidando rendimiento, calidad y experiencia de usuario.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Funciones estándar y pruebas unitarias básicas", "Refactorización mecánica", "Traducción entre lenguajes"],
+        "habilidadesHumanas": ["Arquitectura y diseño de software mantenible", "Depuración compleja y pruebas de seguridad", "Orquestación de APIs y agentes", "Comunicación con usuarios reales"],
+        "microReto7Dias": {
+          "titulo": "Construye y prueba una mini-app funcional",
+          "duracionHoras": "5 a 7 h",
+          "pasos": "Crea una pequeña app (lista de tareas escolares o calculadora de presupuesto estudiantil) en Replit o VS Code gratis y publícala.",
+          "pruebaCriterioIa": "Usa IA para generar un módulo, luego intenta romperlo con entradas raras y documenta qué corregiste manualmente.",
+          "senalDeAjuste": "Si pierdes la noción del tiempo construyendo algo digital y mejorando detalles hasta que corre fluido, es una señal fuerte."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C27",
+        "notaHonesta": "En el catálogo oficial, C03 no registra opción gratuita (pensión mín. S/ 900). Una alternativa escalonada es iniciar en C27 (Desarrollo de Software, S/ 0–900, 3 años) o evaluar C01 (Sistemas, con oferta pública S/ 0)."
+      },
+      "alertaRealidadEspecifica": "En el catálogo oficial figura con pensión referencial desde S/ 900/mes; si buscas opción S/ 0 revisa C01 (Ingeniería de Sistemas) o C27 (técnica)."
+    },
+    "C04": {
+      "id": "C04",
+      "riasec": { "R": 0.55, "I": 0.95, "A": 0.15, "S": 0.25, "E": 0.35, "C": 0.8 },
+      "entornos": ["oficina", "tecnologia"],
+      "interesesPuente": ["hacking etico", "proteger datos", "misterios", "videojuegos", "redes", "detectives digitales"],
+      "diaReal": "Monitorear amenazas, auditar vulnerabilidades en sistemas, investigar incidentes de seguridad y diseñar defensas antes de que ocurran ataques.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Triaje inicial de alertas (SOC Nivel 1)", "Escaneo rutinario de logs", "Resúmenes automáticos de incidentes"],
+        "habilidadesHumanas": ["Juicio de seguridad y respuesta ante ataques inéditos", "Auditoría de sistemas y arquitectura DevSecOps", "Pensamiento adversarial ético", "Gestión de crisis bajo presión"],
+        "microReto7Dias": {
+          "titulo": "Checklist de seguridad digital para tu familia",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Investiga prácticas básicas de ciberseguridad (contraseñas, phishing en WhatsApp, doble factor) y arma una guía visual práctica para proteger a tu familia.",
+          "pruebaCriterioIa": "Pide a una IA analizar un mensaje sospechoso de estafa y contrasta qué señales reales del contexto peruano omitió.",
+          "senalDeAjuste": "Si te atrae encontrar puntos débiles para proteger a otros y disfrutas investigar cómo funcionan las redes por dentro, es una gran pista."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C28",
+        "notaHonesta": "En el catálogo oficial, C04 inicia en S/ 900/mes. Puedes empezar con C28 (Redes y Computación en la Nube, 3 años, con oferta S/ 0) para entrar antes al sector TI."
+      },
+      "alertaRealidadEspecifica": "En el catálogo oficial no registra opción S/ 0 (mín. S/ 900/mes); requiere actualización permanente e inglés técnico."
+    },
+    "C05": {
+      "id": "C05",
+      "riasec": { "R": 0.9, "I": 0.9, "A": 0.25, "S": 0.2, "E": 0.3, "C": 0.6 },
+      "entornos": ["laboratorio", "taller", "campo"],
+      "interesesPuente": ["robotica", "drones", "arduino", "sensores", "telecomunicaciones", "armar dispositivos"],
+      "diaReal": "Diseñar circuitos, programar microcontroladores, integrar sensores con telecomunicaciones y probar equipos electrónicos en laboratorio o planta.",
+      "radarIa": {
+        "nivelTransformacion": "media-alta",
+        "automatiza": ["Ruteo asistido de placas PCB", "Simulación paramétrica estándar", "Borradores de documentación técnica"],
+        "habilidadesHumanas": ["Diagnóstico físico de hardware en laboratorio", "Validación con fundamentos de física", "Integración hardware-software embebido", "Responsabilidad técnica en seguridad"],
+        "microReto7Dias": {
+          "titulo": "Simula un circuito inteligente gratis",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Usa Tinkercad Circuits (gratuito en navegador) para armar y simular un sistema simple, como un sensor automático de luz o alarma de puerta.",
+          "pruebaCriterioIa": "Pide a una IA el cálculo de resistencias y compruébalo a mano con la Ley de Ohm para detectar cualquier error.",
+          "senalDeAjuste": "Si te emociona ver que la lógica y la física cobran vida en un dispositivo concreto, este camino encaja contigo."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C31",
+        "notaHonesta": "Si buscas práctica rápida y menor costo, C31 (Electrónica y Automatización Industrial, 3 años) es su par técnico directo; verifica licenciamiento MINEDU y convenios de convalidación."
+      },
+      "alertaRealidadEspecifica": "Exige base fuerte en matemática y física; cuenta con oferta pública S/ 0 de alta exigencia en admisión."
+    },
+    "C06": {
+      "id": "C06",
+      "riasec": { "R": 0.55, "I": 0.75, "A": 0.2, "S": 0.45, "E": 0.85, "C": 0.85 },
+      "entornos": ["oficina", "planta", "negocios"],
+      "interesesPuente": ["optimizar", "proyectos", "emprendimiento", "gestion", "empresas", "calidad", "cadena de suministro"],
+      "diaReal": "Analizar cuellos de botella en producción o logística, coordinar personas y recursos, y usar datos para bajar costos y tiempos de entrega.",
+      "radarIa": {
+        "nivelTransformacion": "media-alta",
+        "automatiza": ["Reportes rutinarios de KPIs", "Pronósticos simples de inventario", "Programación estándar de turnos"],
+        "habilidadesHumanas": ["Pensamiento sistémico de procesos", "Negociación entre áreas operativas y gerencia", "Gestión del cambio con equipos humanos", "Analítica aplicada a operaciones reales"],
+        "microReto7Dias": {
+          "titulo": "Mapea y mejora un proceso real de tu entorno",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Observa un proceso cotidiano (atención en una panadería, compras de casa o entrega escolar), mide dónde se pierde tiempo y propone 2 mejoras medibles.",
+          "pruebaCriterioIa": "Pide a la IA un plan de mejora para ese proceso y descarta las ideas que no funcionarían por limitaciones físicas o humanas reales.",
+          "senalDeAjuste": "Si te nace ordenar el caos y conectar números con trabajo en equipo, Industrial suele ser muy buen calce."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C38",
+        "notaHonesta": "C38 (Logística y Operaciones, 3 años, S/ 0–900) permite entrar al mundo operativo rápido y evaluar luego convalidación hacia Ingeniería Industrial."
+      },
+      "alertaRealidadEspecifica": "Es una carrera muy versátil y demandada en Perú, pero también competida; diferenciarse en datos, inglés y prácticas tempranas marca la diferencia."
+    },
+    "C07": {
+      "id": "C07",
+      "riasec": { "R": 0.9, "I": 0.8, "A": 0.45, "S": 0.3, "E": 0.65, "C": 0.7 },
+      "entornos": ["campo", "obra", "oficina"],
+      "interesesPuente": ["puentes", "edificios", "ciudades", "planos", "maquetas", "infraestructura"],
+      "diaReal": "Supervisar obras en campo, revisar cálculos estructurales y presupuestos, coordinar cuadrillas y verificar normas de seguridad sísmica.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Dibujo CAD repetitivo", "Metrados preliminares", "Chequeo normativo inicial en planos"],
+        "habilidadesHumanas": ["Criterio técnico en obra bajo incertidumbre", "Responsabilidad ética y legal de seguridad sísmica", "Liderazgo de equipos en campo", "BIM y gestión sostenible de infraestructura"],
+        "microReto7Dias": {
+          "titulo": "Reto estructural y diagnóstico de tu barrio",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Construye un puente pequeño con papel/palitos que soporte peso medido o dibuja en Tinkercad/papel una mejora segura para un cruce o vereda de tu zona.",
+          "pruebaCriterioIa": "Pide a una IA estimar materiales de una obra pequeña y verifica los supuestos físicos o de costos locales.",
+          "senalDeAjuste": "Si te motiva combinar cálculo con trabajo en terreno viendo construcciones tangibles, esta ruta encaja bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera universitaria de 5 años con amplia oferta pública (S/ 0) en Lima y regiones; considera prácticas en obra desde ciclos intermedios."
+      },
+      "alertaRealidadEspecifica": "Implica frecuentemente trabajo en obra y viajes a regiones; la responsabilidad civil y sísmica exige rigor técnico estricto."
+    },
+    "C08": {
+      "id": "C08",
+      "riasec": { "R": 0.95, "I": 0.85, "A": 0.3, "S": 0.2, "E": 0.4, "C": 0.55 },
+      "entornos": ["taller", "planta", "laboratorio"],
+      "interesesPuente": ["motores", "autos", "energia", "mecanismos", "impresion 3d", "herramientas"],
+      "diaReal": "Diseñar piezas y sistemas mecánicos, planificar mantenimiento industrial, optimizar equipos de energía y supervisar pruebas en planta o taller.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Iteración geométrica en CAD", "Mallado estándar de simulaciones", "Reportes básicos de mantenimiento"],
+        "habilidadesHumanas": ["Comprensión profunda de física y materiales", "Diagnóstico de fallas mecánicas en vivo", "Validación manual de diseños CAD/CAE", "Eficiencia energética y seguridad industrial"],
+        "microReto7Dias": {
+          "titulo": "Modela una pieza mecánica útil",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Usa FreeCAD, Onshape o Tinkercad (gratis) para diseñar un soporte o mecanismo simple que resuelva algo en casa, o desarma con supervisión un objeto en desuso para entender cómo funciona.",
+          "pruebaCriterioIa": "Pide a una IA sugerir materiales para una pieza y verifica manualmente resistencia, fricción y disponibilidad real.",
+          "senalDeAjuste": "Si siempre quieres abrir las cosas para entender cómo se mueven y cómo hacerlas más eficientes, vas por buen camino."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C32",
+        "notaHonesta": "Puedes explorar primero la vía práctica en C32 (Mecatrónica Automotriz) o C31 (Electrónica y Automatización Industrial, 3 años) si prefieres inserción laboral rápida."
+      },
+      "alertaRealidadEspecifica": "Fuerte demanda en industria, minería y energía; exige física, cálculo y disposición para entornos de planta o taller."
+    },
+    "C09": {
+      "id": "C09",
+      "riasec": { "R": 0.75, "I": 0.9, "A": 0.25, "S": 0.55, "E": 0.4, "C": 0.6 },
+      "entornos": ["campo", "naturaleza", "laboratorio"],
+      "interesesPuente": ["clima", "agua", "bosques", "animales", "reciclaje", "amazonia", "sostenibilidad"],
+      "diaReal": "Tomar muestras de agua, suelo o aire en campo, evaluar impactos ambientales, proponer planes de mitigación y fiscalizar cumplimiento normativo.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Procesamiento inicial de imágenes satelitales", "Resúmenes de normativa ambiental", "Tabulación rutinaria de monitoreos"],
+        "habilidadesHumanas": ["Muestreo e investigación en campo real", "Mediación entre comunidades, Estado y empresas", "Criterio científico-ecológico", "Diseño de soluciones adaptadas a cada ecosistema"],
+        "microReto7Dias": {
+          "titulo": "Mini-diagnóstico ambiental de tu barrio o colegio",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Mide durante 5 días un indicador real (residuos, consumo de agua o zonas sin sombra en tu barrio), registra evidencias y propone una acción concreta.",
+          "pruebaCriterioIa": "Pide a la IA soluciones ambientales para tu ciudad y filtra cuáles ignoran el clima, recursos o realidad local.",
+          "senalDeAjuste": "Si combinas curiosidad científica con ganas de proteger ecosistemas y trabajar tanto en campo como analizando datos, es un calce muy sólido."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Tiene oferta pública (S/ 0) en universidades nacionales de Lima y varias regiones; verifica oferta en tu universidad pública local vía TUNI.PE antes de asumir costos de mudanza."
+      },
+      "alertaRealidadEspecifica": "Combina ciencia dura (química, biología, matemática) con gestión y trabajo en campo; verifica disponibilidad local si vives fuera de Lima."
+    },
+    "C10": {
+      "id": "C10",
+      "riasec": { "R": 0.95, "I": 0.8, "A": 0.1, "S": 0.25, "E": 0.6, "C": 0.65 },
+      "entornos": ["campo", "naturaleza", "planta"],
+      "interesesPuente": ["geologia", "maquinaria pesada", "operaciones", "sierra", "exploracion", "seguridad industrial"],
+      "diaReal": "Planificar operaciones de extracción seguras, supervisar ventilación y estabilidad del terreno, coordinar equipos en régimen atípico y cumplir estándares ambientales.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Monitoreo predictivo de flota y sensores", "Modelado preliminar de reservas", "Reportes rutinarios de seguridad"],
+        "habilidadesHumanas": ["Toma de decisiones críticas de seguridad humana en campo", "Liderazgo de equipos en operaciones exigentes", "Diálogo respetuoso con comunidades y gestión ambiental", "Validación geotécnica in situ"],
+        "microReto7Dias": {
+          "titulo": "Análisis de seguridad y sostenibilidad minera",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Investiga cómo funciona una operación minera moderna en Perú (ciclo de vida, gestión de agua y cierre de mina) y entrevista 15 min a un técnico o ingeniero del sector si tienes contacto.",
+          "pruebaCriterioIa": "Pide a una IA listar riesgos de una operación en altura y comprueba qué factores humanos o comunitarios pasó por alto.",
+          "senalDeAjuste": "Si te atrae el trabajo técnico en campo, liderar operaciones exigentes y asumir alta responsabilidad en seguridad, vale explorarla."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C33",
+        "notaHonesta": "Si buscas entrar antes al sector industrial/minero con 3 años de estudio, revisa C33 (Electricidad Industrial) o C31 (Electrónica y Automatización Industrial) en el catálogo oficial."
+      },
+      "alertaRealidadEspecifica": "Requiere examen médico para prácticas y suele implicar regímenes laborales en altura lejos de casa (ej. 14x7)."
+    },
+    "C11": {
+      "id": "C11",
+      "riasec": { "R": 0.55, "I": 0.95, "A": 0.15, "S": 0.95, "E": 0.35, "C": 0.55 },
+      "entornos": ["clinica", "laboratorio", "comunidad"],
+      "interesesPuente": ["biologia", "cuerpo humano", "curar", "hospitales", "investigacion medica"],
+      "diaReal": "Evaluar pacientes con incertidumbre clínica, realizar guardias hospitalarias, coordinar tratamientos y estudiar continuamente durante toda la carrera.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Notas clínicas (escribas ambientales)", "Resúmenes de historias clínicas", "Pre-lectura de imágenes y apoyo en triaje"],
+        "habilidadesHumanas": ["Razonamiento clínico diferencial ante casos complejos", "Empatía y comunicación compasiva con pacientes y familias", "Examen físico y procedimientos directos", "Ética médica y detección de sesgos algorítmicos"],
+        "microReto7Dias": {
+          "titulo": "Contraste real de la vida médica",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Entrevista 20 min a un médico o estudiante de internado sobre sus guardias y los 7 años de estudio; analiza un caso de salud pública local.",
+          "pruebaCriterioIa": "Consulta un síntoma frecuente a una IA y compáralo con guías del MINSA/OMS para detectar qué preguntas clave y alertas omitió.",
+          "senalDeAjuste": "Si te sostienen la vocación de servicio y el estudio científico profundo durante 7 años (más especialidad), tiene sentido; nunca conviene elegirla solo por presión externa."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Es la carrera más larga del catálogo (7 años mínimos, más SERUMS y especialidad). Si buscas salud en menor tiempo, compara con C12 (5a), C15 (5a) o C34 (Enfermería Técnica, 3a)."
+      },
+      "alertaRealidadEspecifica": "Duración mínima de 7 años, examen de admisión altamente competitivo en públicas (S/ 0) y pensiones muy elevadas en privadas (hasta S/ 4,500/mes)."
+    },
+    "C12": {
+      "id": "C12",
+      "riasec": { "R": 0.65, "I": 0.65, "A": 0.15, "S": 1.0, "E": 0.3, "C": 0.65 },
+      "entornos": ["clinica", "comunidad"],
+      "interesesPuente": ["cuidar personas", "salud publica", "hospitales", "primeros auxilios", "acompanar"],
+      "diaReal": "Brindar cuidado clínico directo a pacientes, administrar tratamientos con precisión, coordinar equipos hospitalarios y liderar campañas preventivas comunitarias.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Registro administrativo de signos y notas", "Recordatorios de medicación", "Programación básica de turnos"],
+        "habilidadesHumanas": ["Cuidado humano presencial y destreza clínica", "Acompañamiento emocional a pacientes y familias", "Toma de decisiones rápidas en emergencia", "Educación preventiva en salud comunitaria"],
+        "microReto7Dias": {
+          "titulo": "Inmersión en cuidado y prevención",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Aprende protocolos básicos de primeros auxilios de fuente oficial (Cruz Roja/MINSA) y conversa 15 min con una enfermera o enfermero sobre un turno típico.",
+          "pruebaCriterioIa": "Pide a una IA redactar una guía de autocuidado para adultos mayores y evalúa si es realmente clara y segura para una familia peruana.",
+          "senalDeAjuste": "Si sientes satisfacción real cuidando el bienestar físico y emocional de otros con orden y calma, es una señal muy clara."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C34",
+        "notaHonesta": "Puedes comparar directamente con C34 (Enfermería Técnica, 3 años, S/ 0–700) si necesitas entrar antes al campo laboral y luego evaluar continuidad universitaria."
+      },
+      "alertaRealidadEspecifica": "Alta demanda y resistencia a la automatización; considera turnos rotativos y exigencia física/emocional."
+    },
+    "C13": {
+      "id": "C13",
+      "riasec": { "R": 0.15, "I": 0.85, "A": 0.45, "S": 1.0, "E": 0.4, "C": 0.4 },
+      "entornos": ["clinica", "oficina", "comunidad"],
+      "interesesPuente": ["mente humana", "escuchar", "emociones", "comportamiento", "colegios", "recursos humanos"],
+      "diaReal": "Evaluar procesos emocionales y conductuales, acompañar a personas o equipos escolares/laborales, aplicar entrevistas e investigar bienestar humano.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Transcripción y resumen de notas de sesión", "Tabulación de cuestionarios", "Información psicoeducativa genérica"],
+        "habilidadesHumanas": ["Alianza terapéutica humana y escucha activa", "Juicio clínico ético en situaciones delicadas", "Intervención en crisis y contexto cultural", "Mediación organizacional y educativa"],
+        "microReto7Dias": {
+          "titulo": "Observación y entrevista sobre bienestar",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Lee un resumen de psicología basada en evidencia sobre manejo del estrés escolar y entrevista 15 min a un psicólogo escolar u organizacional sobre su día real.",
+          "pruebaCriterioIa": "Pregunta a un chatbot cómo ayudar a un amigo muy estresado y audita qué límites éticos o riesgos omitió.",
+          "senalDeAjuste": "Si te interesa entender por qué actuamos como actuamos y acompañar procesos con rigor y lectura, encaja bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera universitaria de 5 años con amplia oferta pública (S/ 0). Tiene salidas muy distintas: clínica, educativa y organizacional (RR. HH.)."
+      },
+      "alertaRealidadEspecifica": "Implica mucha lectura científica y estadística (no es solo dar consejos); especializarse después del pregrado mejora bastante la empleabilidad."
+    },
+    "C14": {
+      "id": "C14",
+      "riasec": { "R": 0.85, "I": 0.75, "A": 0.4, "S": 0.85, "E": 0.55, "C": 0.5 },
+      "entornos": ["clinica", "taller"],
+      "interesesPuente": ["trabajo manual fino", "salud bucal", "consultorio propio", "precision", "estetica dental"],
+      "diaReal": "Diagnosticar salud bucal, realizar procedimientos manuales de alta precisión, tranquilizar pacientes y gestionar un consultorio o clínica.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Pre-análisis de radiografías dentales", "Diseño CAD inicial de prótesis/alineadores", "Gestión de citas y recordatorios"],
+        "habilidadesHumanas": ["Destreza motriz fina irremplazable", "Criterio diagnóstico y manejo del dolor/ansiedad", "Trato empático de confianza con pacientes", "Gestión ética y financiera de consultorio"],
+        "microReto7Dias": {
+          "titulo": "Prueba de precisión manual y realidad del consultorio",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Realiza un ejercicio de motricidad fina (modelado detallado en plastilina/jabón) y conversa 15 min con un odontólogo sobre la inversión en instrumental.",
+          "pruebaCriterioIa": "Pide a una IA un presupuesto para abrir un consultorio básico y verifica qué insumos reales o permisos omitió.",
+          "senalDeAjuste": "Si combinas vocación de salud con excelente pulso manual e interés por independencia profesional, vale explorarla."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera universitaria de 5 años. Aun en universidad pública (pensión S/ 0), planifica desde el inicio el presupuesto para materiales e instrumental clínico."
+      },
+      "alertaRealidadEspecifica": "El catálogo oficial advierte explícitamente el costo adicional de instrumental y materiales a lo largo de la carrera."
+    },
+    "C15": {
+      "id": "C15",
+      "riasec": { "R": 0.4, "I": 0.85, "A": 0.25, "S": 0.9, "E": 0.45, "C": 0.6 },
+      "entornos": ["clinica", "comunidad", "oficina"],
+      "interesesPuente": ["deporte", "fitness", "alimentacion", "cocina saludable", "bienestar", "salud"],
+      "diaReal": "Evaluar hábitos alimentarios, diseñar planes nutricionales personalizados para salud o deporte, educar pacientes y supervisar calidad alimentaria.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Cálculo automático de calorías y menús genéricos", "Seguimiento básico de registros de comida", "Resúmenes de etiquetas nutricionales"],
+        "habilidadesHumanas": ["Evaluación clínica adaptada a cultura y presupuesto familiar", "Acompañamiento conductual para sostener hábitos", "Criterio científico frente a mitos virales de redes", "Nutrición deportiva y salud pública local"],
+        "microReto7Dias": {
+          "titulo": "Menú saludable y realista con presupuesto peruano",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Revisa las Guías Alimentarias del MINSA/INS y arma un menú equilibrado de 3 días con ingredientes accesibles del mercado de tu barrio.",
+          "pruebaCriterioIa": "Pide a una IA una dieta para un joven deportista peruano y audita si sugirió alimentos caros o consejos sin sustento clínico.",
+          "senalDeAjuste": "Si unes interés por la ciencia de la salud, el deporte y ayudar a personas a mejorar hábitos sin extremos, encaja excelente."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera de 5 años con opción pública (S/ 0). Si prefieres empezar en 3 años en salud, revisa C34 (Enfermería Técnica)."
+      },
+      "alertaRealidadEspecifica": "Exige bioquímica y ciencias de la salud; diferenciarse en clínica, deporte o industria alimentaria amplía las salidas."
+    },
+    "C16": {
+      "id": "C16",
+      "riasec": { "R": 0.2, "I": 0.5, "A": 0.25, "S": 0.65, "E": 0.95, "C": 0.85 },
+      "entornos": ["oficina", "negocios"],
+      "interesesPuente": ["emprender", "empresas", "proyectos", "equipos", "ventas", "gestion"],
+      "diaReal": "Coordinar equipos, analizar presupuestos y metas comerciales, negociar con proveedores y tomar decisiones operativas para hacer crecer un negocio.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Reportes ejecutivos rutinarios", "Filtrado inicial de postulantes", "Seguimiento básico de tareas y CRM"],
+        "habilidadesHumanas": ["Liderazgo ético y negociación interpersonal", "Pensamiento estratégico en mercados cambiantes", "Analítica comercial asistida por IA", "Gestión de crisis y clientes reales"],
+        "microReto7Dias": {
+          "titulo": "Radiografía práctica de un negocio cercano",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Conversa con el dueño de una bodega o emprendimiento familiar, mapea sus 3 mayores costos y propón una mejora simple en ventas u orden.",
+          "pruebaCriterioIa": "Pide a una IA ideas para aumentar ventas de ese negocio y descarta las que no calcen con el bolsillo o clientes reales del barrio.",
+          "senalDeAjuste": "Si disfrutas organizar personas, tomar iniciativa y ver resultados concretos en un proyecto, es una señal clara."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C36",
+        "notaHonesta": "C36 (Administración de Empresas técnica, 3 años, S/ 0–800) es su escalón técnico directo: permite trabajar y validar interés antes de convalidar."
+      },
+      "alertaRealidadEspecifica": "Al ser muy popular en Perú, la especialización (finanzas, analítica, operaciones, inglés) es clave para destacar."
+    },
+    "C17": {
+      "id": "C17",
+      "riasec": { "R": 0.15, "I": 0.65, "A": 0.1, "S": 0.3, "E": 0.5, "C": 1.0 },
+      "entornos": ["oficina", "negocios"],
+      "interesesPuente": ["finanzas", "impuestos", "orden", "excel", "bancos", "auditoria"],
+      "diaReal": "Auditar estados financieros, asegurar cumplimiento tributario (SUNAT), analizar costos y asesorar a empresas para evitar riesgos financieros.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Registro de facturas y digitación", "Conciliaciones bancarias rutinarias", "Reportes contables repetitivos"],
+        "habilidadesHumanas": ["Escepticismo profesional y auditoría de controles", "Planeamiento tributario y financiero estratégico", "Asesoría consultiva de confianza", "Automatización y analítica financiera"],
+        "microReto7Dias": {
+          "titulo": "Flujo de caja real en hoja de cálculo",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Crea en Google Sheets/Excel un control de ingresos, egresos y ahorro mensual real (tuyo o de un micro-emprendimiento) con alertas de gastos.",
+          "pruebaCriterioIa": "Pide a una IA resumir obligaciones básicas de un pequeño negocio en Perú y verifica directamente en la web oficial de SUNAT qué cambió o falló.",
+          "senalDeAjuste": "Si te da tranquilidad tener las cuentas claras, detectar errores en números y asesorar con orden, calzas muy bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C37",
+        "notaHonesta": "C37 (Contabilidad técnica, 3 años, S/ 0–700) permite emplearte rápido en asistencia contable y luego convalidar al grado universitario."
+      },
+      "alertaRealidadEspecifica": "Las tareas mecánicas de digitación están cayendo rápido; el futuro está en auditoría, finanzas y criterio tributario."
+    },
+    "C18": {
+      "id": "C18",
+      "riasec": { "R": 0.15, "I": 0.95, "A": 0.2, "S": 0.45, "E": 0.75, "C": 0.85 },
+      "entornos": ["oficina", "negocios", "investigacion"],
+      "interesesPuente": ["politicas publicas", "dinero", "mercados", "sociedad", "estadistica", "finanzas"],
+      "diaReal": "Analizar indicadores económicos y datos sociales, modelar escenarios financieros o de política pública y redactar informes de impacto.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Recopilación inicial de series estadísticas", "Resúmenes de reportes macroeconómicos", "Código estadístico básico"],
+        "habilidadesHumanas": ["Inferencia causal y criterio econométrico", "Comprensión institucional y social del país", "Comunicación ejecutiva de riesgos y escenarios", "Evaluación de impacto de políticas y negocios"],
+        "microReto7Dias": {
+          "titulo": "Analiza el impacto de un precio en tu ciudad",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Consulta un boletín simple del BCRP o INEI sobre inflación/empleo juvenil y explica en 1 página cómo afecta a las familias de tu región.",
+          "pruebaCriterioIa": "Pide a una IA explicar por qué subió un producto local y verifica con datos oficiales del INEI si acertó o generalizó.",
+          "senalDeAjuste": "Si te intriga conectar matemática y datos con cómo funciona la sociedad y el dinero, Economía es un camino muy sólido."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera universitaria de 5 años con fuerte oferta pública (S/ 0) en universidades nacionales."
+      },
+      "alertaRealidadEspecifica": "Tiene una carga importante de matemática y estadística (no es solo teoría social); combinarla con programación/datos potencia mucho sus salidas."
+    },
+    "C19": {
+      "id": "C19",
+      "riasec": { "R": 0.15, "I": 0.55, "A": 0.85, "S": 0.65, "E": 0.95, "C": 0.45 },
+      "entornos": ["oficina", "creativo", "negocios"],
+      "interesesPuente": ["redes sociales", "marcas", "videos", "tiktok", "publicidad", "tendencias", "emprender"],
+      "diaReal": "Investigar qué valoran los clientes, diseñar estrategias de marca y campañas digitales, medir resultados de ventas y coordinar equipos creativos.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Borradores de copys y anuncios", "Variaciones de piezas gráficas", "Reportes básicos de métricas sociales"],
+        "habilidadesHumanas": ["Estrategia de marca y comprensión cultural local", "Investigación real con consumidores", "Dirección creativa con criterio ético", "Analítica comercial orientada a retorno"],
+        "microReto7Dias": {
+          "titulo": "Campaña real para un emprendimiento local",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Entrevista a 5 clientes de un negocio conocido, define qué problema resuelve y diseña una propuesta de 3 contenidos + métrica de éxito.",
+          "pruebaCriterioIa": "Genera 3 anuncios con IA y descarta frases genéricas que suenen falsas para el público peruano, reescribiéndolas con voz real.",
+          "senalDeAjuste": "Si mezclas creatividad con curiosidad por entender qué convence a la gente y medir resultados, calza muy bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C39",
+        "notaHonesta": "En el catálogo oficial, C19 parte en S/ 700/mes. Puedes comparar con C39 (Marketing Digital y Publicidad, 3 años, S/ 350–1,100) como ruta más corta y práctica."
+      },
+      "alertaRealidadEspecifica": "No registra opción pública S/ 0 en el catálogo oficial (mín. S/ 700/mes); hoy exige tanto analítica de datos como creatividad."
+    },
+    "C20": {
+      "id": "C20",
+      "riasec": { "R": 0.2, "I": 0.55, "A": 0.25, "S": 0.7, "E": 0.95, "C": 0.75 },
+      "entornos": ["oficina", "negocios", "internacional"],
+      "interesesPuente": ["ingles", "exportar", "culturas", "viajes", "comercio", "idiomas"],
+      "diaReal": "Coordinar exportaciones e importaciones, negociar con clientes extranjeros en inglés, revisar trámites aduaneros y gestionar costos logísticos.",
+      "radarIa": {
+        "nivelTransformacion": "media-alta",
+        "automatiza": ["Traducción inicial de documentos", "Verificación rutinaria de formularios aduaneros", "Seguimiento automático de envíos"],
+        "habilidadesHumanas": ["Negociación intercultural de confianza", "Resolución de imprevistos aduaneros y logísticos", "Dominio real de idiomas y criterio comercial", "Identificación de nichos exportables peruanos"],
+        "microReto7Dias": {
+          "titulo": "Plan de exportación de un producto de tu región",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Elige un producto peruano (café, cacao, textil o agro), investiga en fuentes públicas qué país lo importa y mapea los 5 pasos básicos para exportarlo.",
+          "pruebaCriterioIa": "Pide a la IA los requisitos de exportación y contrasta al menos 2 datos con información oficial de PROMPERÚ o SUNAT.",
+          "senalDeAjuste": "Si te entusiasman los idiomas, negociar y conectar productos locales con el mundo, es una gran opción."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C38",
+        "notaHonesta": "En el catálogo oficial, C20 inicia en S/ 700/mes (sin S/ 0). Si tu presupuesto es menor, compara con C38 (Logística, S/ 0–900) o C40 (Turismo y Hotelería, S/ 0–900)."
+      },
+      "alertaRealidadEspecifica": "No registra pensión S/ 0 en el catálogo oficial (mín. S/ 700/mes); el dominio fluido de inglés es indispensable."
+    },
+    "C21": {
+      "id": "C21",
+      "riasec": { "R": 0.1, "I": 0.8, "A": 0.35, "S": 0.75, "E": 0.9, "C": 0.7 },
+      "entornos": ["oficina", "tribunales", "sector_publico"],
+      "interesesPuente": ["argumentar", "politica", "derechos humanos", "defender causas", "escribir", "leyes"],
+      "diaReal": "Leer normativa y expedientes extensos, redactar argumentos precisos, negociar acuerdos, asesorar clientes y representar casos con criterio ético.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Revisión masiva de contratos estándar", "Búsqueda inicial de jurisprudencia", "Borradores básicos de escritos"],
+        "habilidadesHumanas": ["Litigio, negociación y persuasión ética", "Verificación forense de fuentes y normas vigentes", "Criterio jurídico ante vacíos legales (incl. IA/privacidad)", "Acompañamiento humano de confianza"],
+        "microReto7Dias": {
+          "titulo": "Mini-debate con verificación de fuentes",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Elige un dilema actual en Perú (privacidad de menores en apps o protección al consumidor), prepara argumentos a favor y en contra con fuentes reales y debátelo.",
+          "pruebaCriterioIa": "Pide a una IA redactar un argumento citando leyes peruanas y haz auditoría línea por línea para detectar artículos inventados o desactualizados.",
+          "senalDeAjuste": "Si disfrutas leer con lupa, estructurar argumentos sólidos y defender acuerdos justos, Derecho encaja muy bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Dura 6 años en el catálogo oficial (con opción pública S/ 0). Evalúa si te ves sosteniendo lectura intensa y redacción precisa durante 6 años."
+      },
+      "alertaRealidadEspecifica": "Duración de 6 años; es una carrera con muchos egresados en Perú, por lo que especializarse (tecnología, regulatorio, corporativo, público) es decisivo."
+    },
+    "C22": {
+      "id": "C22",
+      "riasec": { "R": 0.3, "I": 0.55, "A": 0.95, "S": 0.75, "E": 0.75, "C": 0.35 },
+      "entornos": ["creativo", "medios", "oficina"],
+      "interesesPuente": ["videos", "podcasts", "cine", "musica", "youtube", "periodismo", "guiones", "redes sociales"],
+      "diaReal": "Investigar historias, entrevistar personas, producir contenido audiovisual o escrito, gestionar comunicación de organizaciones y manejar crisis públicas.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Transcripciones y subtitulado", "Notas de prensa genéricas", "Edición repetitiva y monitoreo básico de medios"],
+        "habilidadesHumanas": ["Reporteo en terreno y entrevista humana real", "Verificación de hechos frente a deepfakes", "Dirección narrativa y criterio editorial", "Manejo estratégico de crisis reputacionales"],
+        "microReto7Dias": {
+          "titulo": "Minirreportaje o video-crónica de 2 minutos",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Elige una historia valiosa de tu barrio o colegio, entrevista a 2 personas reales con tu celular y edita una pieza clara de 90–120 segundos.",
+          "pruebaCriterioIa": "Pide a una IA escribir el guion sobre tu tema y reescribe todo lo que suene acartonado o impreciso respecto a tus entrevistas reales.",
+          "senalDeAjuste": "Si te energiza escuchar historias, conectar con audiencias y crear piezas con mensaje claro, es un camino fuerte."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C39",
+        "notaHonesta": "Si buscas entrada más rápida al mundo digital/audiovisual, compara con C39 (Marketing Digital y Publicidad, 3 años) o aprovecha la oferta pública S/ 0 de C22."
+      },
+      "alertaRealidadEspecifica": "Combinar narrativa con habilidades digitales (analítica, producción multiplataforma, comunicación estratégica) multiplica las oportunidades."
+    },
+    "C23": {
+      "id": "C23",
+      "riasec": { "R": 0.25, "I": 0.6, "A": 0.55, "S": 1.0, "E": 0.5, "C": 0.55 },
+      "entornos": ["colegio", "comunidad"],
+      "interesesPuente": ["explicar", "mentoria", "ninos", "adolescentes", "aprender", "impacto social"],
+      "diaReal": "Diseñar experiencias de aprendizaje dinámicas, acompañar el desarrollo emocional y académico de estudiantes, evaluar avances y coordinar con familias.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Borradores de fichas y ejercicios prácticos", "Rúbricas iniciales", "Resumen administrativo de asistencia y notas"],
+        "habilidadesHumanas": ["Acompañamiento socioemocional y motivación en aula", "Detección temprana de dificultades de aprendizaje", "Mediación con familias y ética educativa", "Diseño pedagógico crítico integrando tecnología"],
+        "microReto7Dias": {
+          "titulo": "Diseña y dicta una micro-clase de 15 minutos",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Elige un tema que domines, diseña una explicación práctica de 15 minutos y enséñaselo a un familiar menor o compañero, comprobando si realmente lo entendió.",
+          "pruebaCriterioIa": "Pide a una IA crear una actividad para ese tema y corrige los ejemplos que sean demasiado abstractos o desconectados de Perú.",
+          "senalDeAjuste": "Si disfrutas ver cómo alguien entiende algo difícil gracias a tu paciencia y creatividad al explicar, tienes una pista enorme."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Cuenta con oferta pública S/ 0 y pensiones privadas referenciales entre las más accesibles del catálogo (hasta S/ 1,200/mes)."
+      },
+      "alertaRealidadEspecifica": "Los salarios iniciales promedio en educación básica son más moderados que en ingeniería/TI; especializarse en STEM, inglés o diseño instruccional amplía ingresos."
+    },
+    "C24": {
+      "id": "C24",
+      "riasec": { "R": 0.2, "I": 0.55, "A": 0.25, "S": 1.0, "E": 0.55, "C": 0.6 },
+      "entornos": ["comunidad", "campo", "oficina"],
+      "interesesPuente": ["voluntariado", "justicia social", "familias", "programas sociales", "ong", "bienestar"],
+      "diaReal": "Gestionar programas de apoyo social, visitar comunidades y familias, articular redes de salud/educación y gestionar bienestar laboral en empresas.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Tabulación básica de encuestas", "Borradores de informes administrativos", "Búsqueda inicial de programas y requisitos"],
+        "habilidadesHumanas": ["Intervención humana empática en terreno", "Diagnóstico de vulnerabilidades familiares complejas", "Articulación comunitaria y negociación ética", "Protección de derechos con criterio contextual"],
+        "microReto7Dias": {
+          "titulo": "Mapeo solidario de recursos en tu distrito",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Identifica 3 servicios públicos gratuitos de tu distrito (posta, DEMUNA, centro juvenil o biblioteca) y arma una guía útil para vecinos.",
+          "pruebaCriterioIa": "Pregunta a una IA dónde pedir ayuda social en tu ciudad y verifica si dio teléfonos o direcciones desactualizadas.",
+          "senalDeAjuste": "Si te mueve resolver problemas reales de personas y comunidades de forma organizada, vale considerarla seriamente."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera de 5 años con opción pública S/ 0 y pensiones privadas accesibles (hasta S/ 1,300/mes); tiene salidas tanto en Estado/ONG como en bienestar corporativo (RR. HH.)."
+      },
+      "alertaRealidadEspecifica": "Demanda vocación social resiliente y gestión ordenada; combinarla con gestión de proyectos sociales y RR. HH. amplía oportunidades."
+    },
+    "C25": {
+      "id": "C25",
+      "riasec": { "R": 0.75, "I": 0.65, "A": 0.95, "S": 0.4, "E": 0.55, "C": 0.55 },
+      "entornos": ["creativo", "obra", "oficina"],
+      "interesesPuente": ["espacios", "casas", "ciudades", "maquetas", "dibujo tecnico", "diseno 3d"],
+      "diaReal": "Diseñar espacios habitables y sostenibles, elaborar planos y modelos BIM/3D, coordinar con ingenieros y supervisar acabados en obra.",
+      "radarIa": {
+        "nivelTransformacion": "media-alta",
+        "automatiza": ["Renders conceptuales rápidos", "Variaciones iniciales de fachadas", "Documentación repetitiva de planos base"],
+        "habilidadesHumanas": ["Ergonomía espacial y diseño bioclimático real", "Responsabilidad técnica y normativa de obra", "Comprensión humana de cómo se vive un espacio", "Coordinación BIM e integración con ingeniería"],
+        "microReto7Dias": {
+          "titulo": "Rediseña un espacio real en plano o maqueta",
+          "duracionHoras": "5 a 7 h",
+          "pasos": "Mide tu habitación o un parque pequeño de tu barrio, dibuja un plano a escala en papel o SketchUp Free y propone cómo mejorar luz, ventilación y orden.",
+          "pruebaCriterioIa": "Genera 3 ideas de diseño con IA y detecta qué propuestas ignoran medidas reales, luz natural o presupuesto.",
+          "senalDeAjuste": "Si unes sensibilidad artística con matemática espacial y disfrutas diseñar lugares funcionales, es una excelente señal."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Carrera universitaria de 5 años con oferta pública (S/ 0) y examen de aptitud adicional; considera gasto en maquetas y equipo gráfico."
+      },
+      "alertaRealidadEspecifica": "Exige examen de aptitud en varias universidades y dedicación intensa de horas en taller de diseño."
+    },
+    "C26": {
+      "id": "C26",
+      "riasec": { "R": 0.35, "I": 0.35, "A": 1.0, "S": 0.4, "E": 0.55, "C": 0.4 },
+      "entornos": ["creativo", "tecnologia", "oficina"],
+      "interesesPuente": ["ilustracion", "anime", "branding", "arte digital", "videos", "musica portadas", "ux"],
+      "diaReal": "Traducir mensajes en identidad visual, diseñar marcas, interfaces digitales y campañas, recibir feedback de clientes e iterar con criterio estético.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Recortes, retoques y adaptaciones de banners", "Mood boards y bocetos genéricos", "Generación básica de fondos e íconos"],
+        "habilidadesHumanas": ["Dirección creativa e identidad cultural auténtica", "Fundamentos de tipografía, composición y accesibilidad (WCAG)", "Diseño UX/UI centrado en usuarios reales", "Criterio de derechos de autor y coherencia de marca"],
+        "microReto7Dias": {
+          "titulo": "Rediseña la identidad o señalética de algo real",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Elige un letrero confuso del colegio o la marca de un negocio familiar, entrevista a 5 personas y crea una versión clara en Figma, Inkscape o papel.",
+          "pruebaCriterioIa": "Genera 3 logos o afiches con IA, audítalos por legibilidad/cliché visual y rehace lo que falle para un cliente real.",
+          "senalDeAjuste": "Si disfrutas resolver problemas de comunicación con estética y aceptas feedback para mejorar tus piezas, encajas muy bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "destino_universitario",
+        "carreraRelacionadaId": "C30",
+        "notaHonesta": "En el catálogo oficial, C26 inicia en S/ 600/mes. Para combinar arte con alta demanda laboral y menor costo, compara con C30 (Diseño y Desarrollo Web, 3a, S/ 350–900) o C39 (Marketing Digital, 3a, S/ 350–1,100)."
+      },
+      "alertaRealidadEspecifica": "No registra pensión S/ 0 en el catálogo oficial (mín. S/ 600/mes); hibridar diseño visual con UX/UI, web o estrategia digital eleva mucho la empleabilidad."
+    },
+    "C27": {
+      "id": "C27",
+      "riasec": { "R": 0.6, "I": 0.9, "A": 0.4, "S": 0.25, "E": 0.35, "C": 0.65 },
+      "entornos": ["tecnologia", "oficina"],
+      "interesesPuente": ["videojuegos", "apps", "codigo", "programacion", "tecnologia", "trabajar pronto"],
+      "diaReal": "Construir aplicaciones web o móviles desde ciclos tempranos, corregir bugs, probar funcionalidades y colaborar en equipos de desarrollo.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Código repetitivo", "Pruebas unitarias simples", "Plantillas de formularios y CRUD"],
+        "habilidadesHumanas": ["Lectura crítica y depuración de código generado por IA", "Diseño de pruebas reales y seguridad básica", "Resolución de problemas con usuarios", "Aprendizaje continuo e inglés técnico"],
+        "microReto7Dias": {
+          "titulo": "Tu primera mini-app publicada gratis",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Programa una herramienta práctica en HTML/JS o Python (ej. organizador de tareas o quiz escolar) y súbela a GitHub Pages o Replit.",
+          "pruebaCriterioIa": "Pide a una IA añadir una función, busca 1 error oculto probando casos límite y explica cómo lo arreglaste.",
+          "senalDeAjuste": "Si quieres aprender haciendo desde el primer año y entrar rápido al mercado TI sin esperar 5 años, es una opción de altísimo valor."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C01",
+        "notaHonesta": "Ruta escalonada sugerida: 3 años técnicos (con oferta pública S/ 0) → inserción laboral → convalidación opcional hacia C01 (Sistemas) o C03 (Software). Verifica siempre licenciamiento MINEDU y convenio escrito."
+      },
+      "alertaRealidadEspecifica": "Elige siempre un instituto licenciado por MINEDU; construir un portafolio público de proyectos reales es tan importante como las notas."
+    },
+    "C28": {
+      "id": "C28",
+      "riasec": { "R": 0.85, "I": 0.8, "A": 0.15, "S": 0.3, "E": 0.3, "C": 0.7 },
+      "entornos": ["tecnologia", "taller", "oficina"],
+      "interesesPuente": ["servidores", "internet", "nube", "ciberseguridad", "infraestructura", "hardware"],
+      "diaReal": "Configurar redes, servidores y servicios en la nube (AWS/GCP/Azure), asegurar conectividad continua y resolver incidencias de infraestructura.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Monitoreo rutinario de alertas de red", "Scripts estándar de configuración", "Documentación básica de incidentes"],
+        "habilidadesHumanas": ["Diagnóstico físico y lógico de caídas críticas", "Arquitectura segura en nube y respaldo", "Respuesta serena bajo presión", "Automatización supervisada de infraestructura"],
+        "microReto7Dias": {
+          "titulo": "Mapa y diagnóstico de red doméstica",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Dibuja el mapa de red de tu casa (router, dispositivos, bandas Wi-Fi), mide cobertura y propone mejoras seguras de configuración.",
+          "pruebaCriterioIa": "Pide a una IA pasos para asegurar un router doméstico y verifica cuáles aplican realmente a tu equipo sin cortar la conexión.",
+          "senalDeAjuste": "Si te gusta conectar equipos, entender cómo viajan los datos y mantener sistemas estables funcionando, encaja muy bien."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C04",
+        "notaHonesta": "Excelente puerta de entrada de 3 años (con oferta S/ 0) hacia C01 (Sistemas) o C04 (Ciberseguridad); valida licenciamiento MINEDU y certificaciones cloud."
+      },
+      "alertaRealidadEspecifica": "Alta demanda técnica; sumar certificaciones cloud introductorias e inglés técnico acelera el empleo formal."
+    },
+    "C29": {
+      "id": "C29",
+      "riasec": { "R": 0.85, "I": 0.55, "A": 0.1, "S": 0.75, "E": 0.25, "C": 0.65 },
+      "entornos": ["taller", "oficina", "tecnologia"],
+      "interesesPuente": ["arreglar pc", "computadoras", "ayudar con tecnologia", "mantenimiento", "hardware"],
+      "diaReal": "Diagnosticar fallas en computadoras y redes, instalar software, dar soporte amable a usuarios y mantener operativos los equipos de una organización.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Respuestas FAQ Nivel 1", "Clasificación automática de tickets", "Guías básicas de reinicio"],
+        "habilidadesHumanas": ["Reparación física de hardware y redes en sitio", "Paciencia y empatía al explicar a usuarios no técnicos", "Diagnóstico de fallos combinados hardware/software", "Escalación oportuna de incidentes de seguridad"],
+        "microReto7Dias": {
+          "titulo": "Clínica de mantenimiento y respaldo familiar",
+          "duracionHoras": "3 a 4 h",
+          "pasos": "Crea una guía clara para liberar espacio, hacer copias de seguridad y optimizar 2 equipos o celulares de casa explicando cada paso sin tecnicismos.",
+          "pruebaCriterioIa": "Pide a una IA diagnosticar una PC lenta y filtra qué sugerencias son riesgosas o innecesarias antes de hacer respaldo.",
+          "senalDeAjuste": "Si siempre eres a quien llaman en casa cuando algo tecnológico falla y disfrutas ayudar a resolverlo, encaja genial."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C28",
+        "notaHonesta": "Programa accesible (3 años, S/ 0–700). Para subir tu techo salarial con el tiempo, conviene escalar hacia redes/nube (C28) o desarrollo/sistemas (C01)."
+      },
+      "alertaRealidadEspecifica": "Verifica que el instituto esté licenciado por MINEDU y cuente con laboratorios físicos actualizados."
+    },
+    "C30": {
+      "id": "C30",
+      "riasec": { "R": 0.45, "I": 0.65, "A": 0.95, "S": 0.35, "E": 0.45, "C": 0.45 },
+      "entornos": ["creativo", "tecnologia", "oficina"],
+      "interesesPuente": ["paginas web", "interfaces", "dibujo digital", "apps", "videojuegos ui", "creatividad digital"],
+      "diaReal": "Diseñar interfaces atractivas y accesibles, maquetar sitios web responsivos para celular y colaborar con desarrolladores o clientes.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Plantillas web genéricas", "Maquetación HTML/CSS repetitiva", "Prototipos rápidos desde texto"],
+        "habilidadesHumanas": ["Diseño de experiencia de usuario (UX) real en móvil", "Accesibilidad (contraste, etiquetas, legibilidad)", "Criterio visual con identidad de marca", "Integración funcional y pruebas con usuarios"],
+        "microReto7Dias": {
+          "titulo": "Página web simple para un proyecto real",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Diseña en Figma o construye una landing page de 1 pantalla para un negocio o club escolar pensada primero para celular.",
+          "pruebaCriterioIa": "Genera una página con IA, pruébala en pantalla móvil y corrige fallas de contraste, botones pequeños o textos confusos.",
+          "senalDeAjuste": "Si quieres unir tu lado creativo/visual con una habilidad tecnológica muy demandada en solo 3 años, esta es una aleación ganadora."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C03",
+        "notaHonesta": "En el catálogo oficial parte en S/ 350/mes (3 años); permite empezar a trabajar rápido con portafolio y luego escalar hacia C03 (Software) o C26 (Diseño Gráfico)."
+      },
+      "alertaRealidadEspecifica": "No registra oferta pública S/ 0 en el catálogo oficial (S/ 350–900/mes); arma portafolio real desde el primer año."
+    },
+    "C31": {
+      "id": "C31",
+      "riasec": { "R": 0.95, "I": 0.75, "A": 0.2, "S": 0.2, "E": 0.3, "C": 0.65 },
+      "entornos": ["taller", "planta", "laboratorio"],
+      "interesesPuente": ["robotica", "plc", "sensores", "fabricas", "armar maquinas", "drones"],
+      "diaReal": "Instalar, calibrar y mantener tableros electrónicos, sensores industriales y sistemas automatizados en plantas productivas.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Monitoreo básico de sensores IIoT", "Alertas automáticas de mantenimiento", "Reportes rutinarios de línea"],
+        "habilidadesHumanas": ["Intervención física segura en tableros y robots", "Interpretación crítica de sensores antes de reparar", "Diagnóstico de fallas en planta en vivo", "Criterio de seguridad industrial para anular alertas erróneas"],
+        "microReto7Dias": {
+          "titulo": "Visita técnica + circuito de automatización",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Simula un control automático simple en Tinkercad Circuits o asiste a una charla/jornada abierta de un instituto técnico licenciado.",
+          "pruebaCriterioIa": "Pide a una IA pasos para diagnosticar un sensor industrial fallando y verifica qué protocolos de bloqueo eléctrico seguro omitió.",
+          "senalDeAjuste": "Si aprendes mejor metiendo mano en circuitos y máquinas reales que en clases puramente teóricas, es una ruta potente."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C05",
+        "notaHonesta": "Excelente base de 3 años (con oferta S/ 0) con salida formal en industria y ruta modular hacia C05 (Ingeniería Electrónica). Verifica licenciamiento MINEDU."
+      },
+      "alertaRealidadEspecifica": "Alta demanda técnica en Perú, pero solo vale si el instituto está licenciado por MINEDU y tiene talleres equipados."
+    },
+    "C32": {
+      "id": "C32",
+      "riasec": { "R": 1.0, "I": 0.65, "A": 0.15, "S": 0.3, "E": 0.4, "C": 0.55 },
+      "entornos": ["taller", "campo"],
+      "interesesPuente": ["autos", "motos", "motores", "vehiculos electricos", "herramientas", "mecanica"],
+      "diaReal": "Diagnosticar sistemas mecánicos y electrónicos de vehículos con escáner, reparar fallas de motor/frenos/transmisión y atender estándares de seguridad vial.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Lectura inicial de códigos de error OBD", "Citas y cotizaciones estándar de taller", "Manuales de consulta rápida"],
+        "habilidadesHumanas": ["Diagnóstico físico complejo en autos modernos e híbridos/EV", "Destreza manual segura con alta precisión", "Criterio mecánico ante fallas intermitentes", "Trato honesto y transparente con clientes"],
+        "microReto7Dias": {
+          "titulo": "Observación real en un taller automotriz",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Conversa 20 min con un mecánico o jefe de taller sobre cómo cambió la electrónica automotriz y observa un mantenimiento preventivo seguro.",
+          "pruebaCriterioIa": "Consulta una falla común de auto a una IA y contrasta con el mecánico qué causas reales o riesgos de seguridad omitió.",
+          "senalDeAjuste": "Si te apasionan los vehículos, el trabajo manual resolutivo y ver resultados tangibles, es una carrera muy demandada y resistente a la automatización."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C08",
+        "notaHonesta": "Ruta práctica de 3 años (S/ 0–1,100) con alta empleabilidad en talleres y concesionarios; luego puedes escalar a gestión de taller o C08 (Ingeniería Mecánica)."
+      },
+      "alertaRealidadEspecifica": "No requiere destacar en cursos de letras para brillar; prioriza un instituto licenciado con talleres y enfoque en electrónica/híbridos."
+    },
+    "C33": {
+      "id": "C33",
+      "riasec": { "R": 1.0, "I": 0.65, "A": 0.1, "S": 0.2, "E": 0.35, "C": 0.65 },
+      "entornos": ["taller", "planta", "campo"],
+      "interesesPuente": ["electricidad", "energia solar", "tableros", "instalaciones", "mantenimiento"],
+      "diaReal": "Instalar y mantener redes y tableros eléctricos industriales, aplicar normas estrictas de seguridad y asegurar continuidad energética en plantas y obras.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Monitoreo de consumo y picos de energía", "Alertas de mantenimiento predictivo", "Esquemas unifilares preliminares"],
+        "habilidadesHumanas": ["Ejecución física certificada y seguridad eléctrica", "Resolución de fallas en entornos reales impredecibles", "Instalación de sistemas de energía eficiente/solar", "Lectura precisa de planos y normativa"],
+        "microReto7Dias": {
+          "titulo": "Auditoría segura de consumo eléctrico en casa",
+          "duracionHoras": "3 a 4 h",
+          "pasos": "Revisa un recibo de luz real (sin manipular cables), identifica los equipos de mayor consumo en vatios y calcula cómo reducir el gasto familiar.",
+          "pruebaCriterioIa": "Pide a una IA calcular el ahorro mensual de cambiar focos/equipos y comprueba las cuentas a mano con la tarifa real de tu recibo.",
+          "senalDeAjuste": "Si prefieres precisión manual, soluciones concretas y una de las especialidades técnicas mejor remuneradas en Perú, es una opción top."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C05",
+        "notaHonesta": "3 años (S/ 0–900) con fuerte demanda en industria, construcción y minería; convalidable luego hacia ingeniería si el instituto está licenciado por MINEDU."
+      },
+      "alertaRealidadEspecifica": "La seguridad laboral y certificaciones técnicas son esenciales; verifica siempre el licenciamiento MINEDU del instituto."
+    },
+    "C34": {
+      "id": "C34",
+      "riasec": { "R": 0.7, "I": 0.5, "A": 0.1, "S": 1.0, "E": 0.25, "C": 0.65 },
+      "entornos": ["clinica", "comunidad"],
+      "interesesPuente": ["salud", "ayudar", "clinicas", "postas", "trabajo rapido en salud"],
+      "diaReal": "Apoyar directamente en el cuidado diario de pacientes en clínicas, postas y campañas comunitarias, tomando signos vitales y asistiendo procedimientos.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Registro digital de signos vitales", "Recordatorios de citas", "Reportes básicos de campañas"],
+        "habilidadesHumanas": ["Cuidado presencial directo y calidez humana", "Observación atenta de cambios en el paciente", "Trabajo coordinado con médicos y enfermeras", "Ética, higiene y trato digno"],
+        "microReto7Dias": {
+          "titulo": "Conversación real sobre salud comunitaria",
+          "duracionHoras": "3 a 4 h",
+          "pasos": "Entrevista 15 min a una técnica o técnico de enfermería en una posta o clínica sobre sus horarios y tareas diarias; revisa guías básicas de prevención del MINSA.",
+          "pruebaCriterioIa": "Pide a una IA pasos de higiene preventiva para una campaña escolar y revisa qué lenguaje habría que adaptar para niños y familias.",
+          "senalDeAjuste": "Si quieres aportar en salud con formación práctica de 3 años y bajo costo (S/ 0–700), es una vía realista y muy humana."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C12",
+        "notaHonesta": "Puente directo en salud: 3 años técnicos (S/ 0–700) para trabajar pronto y, si luego deseas, continuar hacia C12 (Enfermería universitaria, 5 años)."
+      },
+      "alertaRealidadEspecifica": "Requiere examen médico para prácticas; asegúrate de elegir un instituto licenciado por MINEDU con convenios de prácticas reales."
+    },
+    "C35": {
+      "id": "C35",
+      "riasec": { "R": 0.85, "I": 0.3, "A": 0.9, "S": 0.55, "E": 0.75, "C": 0.45 },
+      "entornos": ["cocina", "negocios", "servicios"],
+      "interesesPuente": ["cocinar", "pasteleria", "emprender comida", "restaurantes", "creatividad culinaria"],
+      "diaReal": "Preparar mise en place, cocinar bajo presión en equipo, controlar mermas e higiene alimentaria, costear recetas y gestionar experiencia del comensal.",
+      "radarIa": {
+        "nivelTransformacion": "baja-media",
+        "automatiza": ["Control básico de inventarios y mermas", "Reservas y pedidos digitales", "Borradores de recetas y cartas"],
+        "habilidadesHumanas": ["Sazón, técnica culinaria y creatividad gastronómica peruana", "Liderazgo y temple en cocina bajo presión", "Gestión real de costos e insumos", "Hospitalidad y experiencia sensorial en vivo"],
+        "microReto7Dias": {
+          "titulo": "Reto culinario con costeo real",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Planifica y prepara un plato o postre para 4 personas, calcula el costo exacto por porción en hoja de cálculo y recoge feedback honesto de sabor y presentación.",
+          "pruebaCriterioIa": "Pide a una IA costear ese plato para venderlo en tu ciudad y corrige los precios de mercado, gas y mermas reales que omitió.",
+          "senalDeAjuste": "Si disfrutas crear con las manos, trabajar en ritmo intenso y pensar también en cómo hacer rentable tu cocina, encaja genial."
+        }
+      },
+      "rutaModular": {
+        "tipo": "directa",
+        "carreraRelacionadaId": null,
+        "notaHonesta": "Programa técnico de 3 años (S/ 0–1,500) con gran potencial de emprendimiento propio si se combina cocina con costos y gestión."
+      },
+      "alertaRealidadEspecifica": "El catálogo oficial advierte costos adicionales de insumos y uniforme; considera horarios exigentes en fines de semana y feriados."
+    },
+    "C36": {
+      "id": "C36",
+      "riasec": { "R": 0.25, "I": 0.45, "A": 0.2, "S": 0.6, "E": 0.9, "C": 0.85 },
+      "entornos": ["oficina", "negocios"],
+      "interesesPuente": ["emprender", "negocio propio", "ventas", "trabajar y estudiar", "gestion"],
+      "diaReal": "Apoyar gestión administrativa y comercial, controlar caja y proveedores, coordinar ventas y operar herramientas digitales de gestión empresarial.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Redacción de correos y reportes simples", "Actualización rutinaria de CRM", "Resúmenes de ventas diarias"],
+        "habilidadesHumanas": ["Iniciativa comercial y trato con clientes", "Organización operativa confiable", "Manejo práctico de hojas de cálculo y ERP/CRM", "Resolución rápida de problemas cotidianos del negocio"],
+        "microReto7Dias": {
+          "titulo": "Mejora administrativa para un emprendimiento",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Ayuda a ordenar precios, proveedores o registro de ventas de un negocio cercano usando una plantilla gratuita en celular o PC.",
+          "pruebaCriterioIa": "Pide a una IA un guion de atención por WhatsApp para ese negocio y ajústalo al tono cercano y claro de clientes reales.",
+          "senalDeAjuste": "Si buscas estudiar y trabajar pronto en negocios con menor riesgo financiero (3 años, S/ 0–800), es la carrera técnica más demandada en Perú."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C16",
+        "notaHonesta": "Escalón ideal de 3 años (S/ 0–800) para generar ingresos rápidos y luego convalidar hacia C16 (Administración universitaria) en una institución licenciada."
+      },
+      "alertaRealidadEspecifica": "Verifica licenciamiento MINEDU del instituto; sumar Excel intermedio/avanzado y herramientas digitales multiplica su empleabilidad."
+    },
+    "C37": {
+      "id": "C37",
+      "riasec": { "R": 0.2, "I": 0.55, "A": 0.1, "S": 0.3, "E": 0.4, "C": 1.0 },
+      "entornos": ["oficina", "negocios"],
+      "interesesPuente": ["numeros", "orden", "planillas", "caja", "finanzas", "trabajar pronto"],
+      "diaReal": "Llevar registros contables, apoyar en planillas, comprobantes electrónicos y conciliaciones, manteniendo en orden las cuentas de empresas o mypes.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Digitación de comprobantes", "Conciliaciones simples", "Resúmenes rutinarios de planilla"],
+        "habilidadesHumanas": ["Control de calidad y detección de inconsistencias", "Ética e integridad en manejo de dinero", "Uso de software contable y hojas de cálculo", "Comunicación clara con emprendedores"],
+        "microReto7Dias": {
+          "titulo": "Control de ingresos y boletas en hoja de cálculo",
+          "duracionHoras": "3 a 4 h",
+          "pasos": "Arma una tabla de ingresos, egresos y saldo semanal con fórmulas automáticas y valida que no haya errores de suma ni categorías duplicadas.",
+          "pruebaCriterioIa": "Pide a una IA una fórmula para resumir gastos por categoría y verifica con 5 ejemplos manuales que calcule exacto.",
+          "senalDeAjuste": "Si valoras el orden, los números claros y una ruta económica de 3 años (S/ 0–700) con alta salida en empresas y mypes, es muy buena opción."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C17",
+        "notaHonesta": "Ruta escalonada clara: 3 años técnicos (S/ 0–700) para emplearte pronto y luego convalidar a C17 (Contabilidad universitaria, 5 años)."
+      },
+      "alertaRealidadEspecifica": "Como la digitación básica se automatiza rápido, enfócate desde el inicio en análisis de controles, software contable y actualización tributaria."
+    },
+    "C38": {
+      "id": "C38",
+      "riasec": { "R": 0.65, "I": 0.6, "A": 0.15, "S": 0.4, "E": 0.65, "C": 0.9 },
+      "entornos": ["planta", "oficina", "negocios"],
+      "interesesPuente": ["almacenes", "entregas", "compras", "organizar", "operaciones", "comercio"],
+      "diaReal": "Controlar inventarios, coordinar despachos y compras, resolver retrasos de proveedores y asegurar que los productos lleguen a tiempo sin sobrecostos.",
+      "radarIa": {
+        "nivelTransformacion": "media-alta",
+        "automatiza": ["Alertas automáticas de stock mínimo", "Seguimiento rutinario de envíos", "Reportes básicos de despacho"],
+        "habilidadesHumanas": ["Resolución ágil de imprevistos físicos y de transporte", "Negociación con proveedores y transportistas", "Control riguroso de inventarios y seguridad", "Optimización operativa con datos"],
+        "microReto7Dias": {
+          "titulo": "Organiza un inventario y cronograma real",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Inventaría los materiales de un taller, negocio familiar o evento escolar, define stock mínimo y diseña una ruta simple de compras sin faltantes.",
+          "pruebaCriterioIa": "Pide a una IA optimizar una ruta de entregas en tu ciudad y comprueba qué tráfico o horarios reales ignoró.",
+          "senalDeAjuste": "Si te gusta resolver problemas concretos de orden, tiempos y coordinación práctica, Logística tiene gran salida laboral."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C06",
+        "notaHonesta": "Programa técnico de 3 años (S/ 0–900) que sirve como puente real hacia C06 (Ingeniería Industrial) o C16 (Administración)."
+      },
+      "alertaRealidadEspecifica": "Excelente relación duración-empleabilidad en comercio, industria y retail; verifica licenciamiento MINEDU."
+    },
+    "C39": {
+      "id": "C39",
+      "riasec": { "R": 0.25, "I": 0.45, "A": 0.95, "S": 0.6, "E": 0.85, "C": 0.45 },
+      "entornos": ["creativo", "tecnologia", "negocios"],
+      "interesesPuente": ["redes sociales", "tiktok", "videos", "dibujar", "contenido", "marcas", "creatividad"],
+      "diaReal": "Crear contenido visual y campañas en redes sociales, medir rendimiento de anuncios digitales y ayudar a negocios a crecer online.",
+      "radarIa": {
+        "nivelTransformacion": "alta",
+        "automatiza": ["Calendarios genéricos de posts", "Variaciones simples de textos e imágenes", "Subtítulos y reportes automáticos"],
+        "habilidadesHumanas": ["Creatividad con identidad cultural y autenticidad", "Lectura crítica de métricas que sí convierten a ventas", "Dirección de campañas y trato con clientes", "Criterio ético y consistencia de marca"],
+        "microReto7Dias": {
+          "titulo": "Mini-campaña digital real en 7 días",
+          "duracionHoras": "4 a 6 h",
+          "pasos": "Elige un emprendimiento local, crea 3 piezas visuales o reels piloto (en Canva/CapCut gratis) y mide qué mensaje entendieron mejor 5 personas.",
+          "pruebaCriterioIa": "Genera 3 ideas virales con IA y descarta las que parezcan clichés copiados sin conexión con el público de tu ciudad.",
+          "senalDeAjuste": "Si quieres demostrarle a tu familia que tu creatividad tiene salida comercial concreta en 3 años, esta es una gran aleación vocacional."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C19",
+        "notaHonesta": "3 años prácticos (S/ 350–1,100) con alta demanda de negocios y agencias; luego puedes escalar hacia C19 (Marketing) o C26 (Diseño Gráfico)."
+      },
+      "alertaRealidadEspecifica": "No registra pensión S/ 0 en el catálogo oficial (mín. S/ 350/mes); arma casos reales con resultados medibles para destacar."
+    },
+    "C40": {
+      "id": "C40",
+      "riasec": { "R": 0.3, "I": 0.3, "A": 0.5, "S": 0.95, "E": 0.75, "C": 0.55 },
+      "entornos": ["servicios", "campo", "internacional"],
+      "interesesPuente": ["idiomas", "viajar", "cultura", "ingles", "hoteles", "guiado", "atender personas"],
+      "diaReal": "Diseñar experiencias memorables para visitantes, guiar recorridos culturales, coordinar operaciones hoteleras y resolver imprevistos en vivo en varios idiomas.",
+      "radarIa": {
+        "nivelTransformacion": "media",
+        "automatiza": ["Reservas e itinerarios turísticos estándar", "Check-in móvil", "Respuestas automáticas FAQ"],
+        "habilidadesHumanas": ["Hospitalidad auténtica e inteligencia intercultural", "Resolución empática de crisis e imprevistos en vivo", "Dominio real de idiomas (inglés + otro)", "Conocimiento vivo del patrimonio local y gestión sostenible"],
+        "microReto7Dias": {
+          "titulo": "Ruta turística barrial o regional validada",
+          "duracionHoras": "3 a 5 h",
+          "pasos": "Diseña un recorrido cultural o gastronómico de medio día en tu ciudad (en español y resumen en inglés) verificando horarios, transporte y costos reales.",
+          "pruebaCriterioIa": "Pide a una IA un itinerario por tu ciudad y corrige horarios falsos, distancias imposibles o lugares cerrados.",
+          "senalDeAjuste": "Si te energiza conocer personas, usar idiomas y valorar el patrimonio de tu región sin necesidad de mudarte, encaja excelente."
+        }
+      },
+      "rutaModular": {
+        "tipo": "base_tecnica",
+        "carreraRelacionadaId": "C20",
+        "notaHonesta": "Programa técnico de 3 años con opción pública (S/ 0) disponible en regiones turísticas (como Cusco); luego puedes complementar con gestión o C20 (Negocios Internacionales)."
+      },
+      "alertaRealidadEspecifica": "Estacionalidad turística y turnos en feriados; dominar inglés (y un tercer idioma) eleva notablemente el ingreso y la formalidad."
+    }
+  }
+}

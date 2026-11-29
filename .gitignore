@@ -11,15 +11,19 @@ __pycache__/
 venv/
 ENV/
 
-# Production builds
+# Production builds & TS cache
 .next/
 out/
 build/
 dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
 
-# Environment variables
+# Environment variables (NEVER commit real keys; keep .env.example)
 .env
-.env*.local
+.env.*
+!.env.example
 
 # Logs
 logs

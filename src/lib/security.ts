@@ -1,0 +1,191 @@
+import type { CrisisCardPayload } from "./schemas";
+
+export interface PiiSanitizeResult {
+  sanitizedText: string;
+  piiDetected: boolean;
+  redactedTypes: string[];
+}
+
+export function stripAccents(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+export function sanitizeControlChars(input: string, maxLength = 300): string {
+  return input
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
+/**
+ * PII Shield Pre-LLM (Zero-PII by Design — alineado a Ley 29733 / D.S. 016-2024-JUS).
+ * Redacta identificadores personales comunes en Perú antes de cualquier llamada externa.
+ */
+export function sanitizePii(input: string): PiiSanitizeResult {
+  if (!input) {
+    return { sanitizedText: "", piiDetected: false, redactedTypes: [] };
+  }
+
+  let text = sanitizeControlChars(input, 400);
+  const redactedTypes = new Set<string>();
+
+  const rules: { type: string; regex: RegExp; replacement: string }[] = [
+    {
+      type: "correo",
+      regex: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+      replacement: "[DATO_PROTEGIDO]",
+    },
+    {
+      type: "url",
+      regex: /\b(?:https?:\/\/|www\.)[^\s]+/gi,
+      replacement: "[ENLACE_PROTEGIDO]",
+    },
+    {
+      type: "telefono",
+      regex: /(?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g,
+      replacement: "[DATO_PROTEGIDO]",
+    },
+    {
+      type: "dni",
+      regex: /\b(?:dni\s*[:#-]?\s*)?\d{8}\b/gi,
+      replacement: "[DATO_PROTEGIDO]",
+    },
+    {
+      type: "nombre_declarado",
+      regex:
+        /\b([Mm]e llamo|[Mm]i nombre es|[Ss]oy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2})/g,
+      replacement: "$1 [DATO_PROTEGIDO]",
+    },
+    {
+      type: "colegio_declarado",
+      regex:
+        /\b((?:[Cc]olegio|[Ii]\.?[Ee]\.?|[Ee]scuela)\s+)(?!p[úu]blico|privado|nacional|estatal|t[ée]cnico)([A-ZÁÉÍÓÚÑ0-9][A-Za-zÁÉÍÓÚÑáéíóúñ0-9.\s]{2,36})(?=[,.;\n]|$)/g,
+      replacement: "$1[DATO_PROTEGIDO]",
+    },
+    {
+      type: "direccion",
+      regex:
+        /\b(?:av\.|avenida|jr\.|jiron|jirón|calle|mz\.|manzana)\s+[A-Za-zÁÉÍÓÚÑáéíóúñ0-9.\s#-]{4,40}/gi,
+      replacement: "[DATO_PROTEGIDO]",
+    },
+  ];
+
+  for (const rule of rules) {
+    const before = text;
+    text = text.replace(rule.regex, rule.replacement);
+    if (text !== before) {
+      redactedTypes.add(rule.type);
+    }
+  }
+
+  return {
+    sanitizedText: text,
+    piiDetected: redactedTypes.size > 0,
+    redactedTypes: Array.from(redactedTypes),
+  };
+}
+
+const CRISIS_PATTERNS: RegExp[] = [
+  /\b(suicid|matarme|quitarme la vida|no quiero vivir|ya no quiero seguir viviendo|acabar con mi vida)\b/i,
+  /\b(autolesion|cortarme los brazos|hacerme dano|hacerme daño|me corto)\b/i,
+  /\b(me pegan en casa|me maltratan|abuso sexual|me golpea|violencia en mi casa)\b/i,
+];
+
+/**
+ * Circuit-Breaker Determinista de Crisis Emocional (Pre-LLM).
+ * Si detecta señales de autolesión, ideación suicida o violencia/abuso,
+ * corta completamente cualquier llamada al LLM y muestra ayuda humana gratuita en Perú.
+ */
+export function detectEmotionalCrisis(texts: string[]): boolean {
+  const combined = stripAccents(texts.filter(Boolean).join(" "));
+  if (!combined) return false;
+  return CRISIS_PATTERNS.some((rx) => rx.test(combined));
+}
+
+export function buildPeruCrisisCard(): CrisisCardPayload {
+  return {
+    titulo: "Tu bienestar es primero: aquí hay apoyo humano gratuito y confidencial",
+    mensaje:
+      "Soy una herramienta de orientación vocacional con IA y no puedo acompañarte en momentos de dolor intenso o riesgo. No estás solo/a: por favor conversa hoy mismo con un profesional humano de confianza.",
+    lineasAyuda: [
+      {
+        nombre: "Línea 113 — Opción 5 (MINSA Perú)",
+        contacto: "Llama gratis al 113, opción 5 (24/7)",
+        detalle: "Orientación psicológica gratuita y confidencial del Ministerio de Salud.",
+      },
+      {
+        nombre: "Línea 100 y Chat 100 (MIMP Perú)",
+        contacto: "Llama al 100 o busca Chat 100 (24/7)",
+        detalle: "Apoyo confidencial frente a situaciones de violencia o maltrato familiar.",
+      },
+      {
+        nombre: "Tutor/a o psicólogo/a de tu colegio",
+        contacto: "Presencial en tu institución educativa",
+        detalle: "También puedes pedir ayuda a un adulto de confianza en tu escuela o posta local.",
+      },
+    ],
+    notaPrivacidad:
+      "Esta sesión es 100% anónima: no guardamos ni enviamos tu mensaje a terceros ni a ningún modelo externo.",
+  };
+}
+
+/**
+ * Encapsula texto libre con delimitadores anti-Prompt Injection.
+ */
+export function wrapUntrustedUserText(sanitizedText: string): string {
+  const cleaned = sanitizedText
+    .replace(/<\/?entrada_usuario>/gi, "")
+    .replace(/```/g, "")
+    .slice(0, 300);
+  return `<entrada_usuario>${cleaned}</entrada_usuario>`;
+}
+
+const PRESCRIPTIVE_PATTERNS: RegExp[] = [
+  /tu carrera ideal es/i,
+  /debes estudiar\b/i,
+  /tienes que estudiar\b/i,
+  /\b\d{2,3}%\s*de\s*(?:compatibilidad|afinidad|exito|éxito)/i,
+  /https?:\/\//i,
+];
+
+/**
+ * Valida que la narrativa generada por el LLM cumpla los principios éticos
+ * ("orienta sin decidir", sin porcentajes falsos ni enlaces inventados).
+ */
+export function isNarrativeEthicallySafe(text: string): boolean {
+  if (!text || text.trim().length < 15) return false;
+  return !PRESCRIPTIVE_PATTERNS.some((rx) => rx.test(text));
+}
+
+/**
+ * Rate Limiter ligero en memoria por IP (protección anti-abuso / cuota Free Tier).
+ */
+interface RateEntry {
+  count: number;
+  resetAt: number;
+}
+
+const RATE_STORE = new Map<string, RateEntry>();
+const WINDOW_MS = 60_000;
+const MAX_REQUESTS_PER_WINDOW = 25;
+
+export function checkRateLimit(clientKey: string): { allowed: boolean; remaining: number } {
+  const now = Date.now();
+  const entry = RATE_STORE.get(clientKey);
+
+  if (!entry || now > entry.resetAt) {
+    RATE_STORE.set(clientKey, { count: 1, resetAt: now + WINDOW_MS });
+    return { allowed: true, remaining: MAX_REQUESTS_PER_WINDOW - 1 };
+  }
+
+  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
+    return { allowed: false, remaining: 0 };
+  }
+
+  entry.count += 1;
+  return { allowed: true, remaining: MAX_REQUESTS_PER_WINDOW - entry.count };
+}
