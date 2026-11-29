@@ -6,7 +6,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
-  HelpCircle,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -24,6 +23,7 @@ import {
   SONDA_SCCT_OPCIONES,
   TURNO1_OPCIONES,
 } from "@/lib/sjt-content";
+import { SjtScenarioStep } from "./SjtScenarioStep";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -60,9 +60,10 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
   const [fastClickNotice, setFastClickNotice] = useState<boolean>(false);
   const [lastStepChangeAt, setLastStepChangeAt] = useState<number>(() => Date.now());
 
-  const delegatedPole: RiasecKey = useMemo(() => {
-    return sjt1Worst ?? sjt2Worst ?? "C";
-  }, [sjt1Worst, sjt2Worst]);
+  const delegatedPole: RiasecKey = useMemo(
+    () => sjt1Worst ?? sjt2Worst ?? "C",
+    [sjt1Worst, sjt2Worst]
+  );
 
   const canAdvance = useMemo(() => {
     if (step === 2) return Boolean(sjt1Best && sjt1Worst && sjt1Best !== sjt1Worst);
@@ -72,25 +73,9 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
 
   function handleNext() {
     const now = Date.now();
-    if (now - lastStepChangeAt < 1200) {
-      setFastClickNotice(true);
-    } else {
-      setFastClickNotice(false);
-    }
+    setFastClickNotice(now - lastStepChangeAt < 1200);
     setLastStepChangeAt(now);
     setStep((s) => Math.min(6, s + 1));
-  }
-
-  function handleEscapeAutoFill() {
-    if (step === 2) {
-      setSjt1Best("R");
-      setSjt1Worst("C");
-    } else if (step === 3) {
-      setSjt2Best("I");
-      setSjt2Worst("E");
-    } else if (step === 5 && !horizonte2Anios.trim()) {
-      setHorizonte2Anios(EFT_INSPIRACION_CHIPS[0]);
-    }
   }
 
   function handleSelectSjt1(polo: "R" | "C" | "S", role: "best" | "worst") {
@@ -115,7 +100,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
 
   function handleFinish(e: React.FormEvent) {
     e.preventDefault();
-    const payload: OrientarInput = {
+    onSubmit({
       modo: "conversacional",
       turno1Triaje,
       sjt1: sjt1Best && sjt1Worst ? { best: sjt1Best, worst: sjt1Worst } : undefined,
@@ -136,8 +121,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
         preocupacion,
         presionFamiliar,
       },
-    };
-    onSubmit(payload);
+    });
   }
 
   const progressPct = Math.round((step / 6) * 100);
@@ -147,12 +131,10 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
       aria-label="Diagnóstico conversacional guiado de 6 turnos"
       className="grid grid-cols-1 gap-6 lg:grid-cols-12"
     >
-      {/* Columna principal: Flujo guiado de 6 turnos */}
       <form
         onSubmit={handleFinish}
         className="rounded-2xl border border-[#E4DED4] bg-white p-5 shadow-xs sm:p-7 lg:col-span-8"
       >
-        {/* Barra de progreso y turno */}
         <div className="mb-6">
           <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#4A5A68]">
             <span>Paso {step} de 6 · Exploración guiada</span>
@@ -179,7 +161,6 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
           </div>
         )}
 
-        {/* TURNO 1 */}
         {step === 1 && (
           <div className="space-y-5">
             <div>
@@ -235,167 +216,54 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
               <div className="rounded-xl border border-[#246B4C]/30 bg-[#E9F5EF] p-4 text-sm text-[#16202A]">
                 <p className="font-semibold text-[#246B4C]">Modo Calma activado</p>
                 <p className="mt-1 text-xs leading-relaxed text-[#2D4439]">
-                  Casi 4 de cada 10 adolescentes (39%, OCDE) sienten lo mismo. Iremos paso a paso y, al final, recibirás opciones pequeñas y gratuitas para probar sin compromiso.
+                  Casi 4 de cada 10 adolescentes (39%, OCDE) sienten lo mismo. Iremos paso a paso y recibirás micro-retos gratuitos para probar sin compromiso.
                 </p>
               </div>
             )}
           </div>
         )}
 
-        {/* TURNO 2: SJT #1 */}
         {step === 2 && (
-          <div className="space-y-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#0F5C5C]">
-                {SJT_1.titulo}
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-[#16202A] sm:text-2xl">
-                ¿Qué actividad te daría energía y cuál delegarías?
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4A5A68]">{SJT_1.contexto}</p>
-            </div>
-
-            <div className="space-y-3">
-              {SJT_1.opciones.map((op) => {
-                const isBest = sjt1Best === op.polo;
-                const isWorst = sjt1Worst === op.polo;
-                return (
-                  <div
-                    key={op.polo}
-                    className={`rounded-xl border p-4 transition-all ${
-                      isBest
-                        ? "border-[#0F5C5C] bg-[#E6F2F1]/60"
-                        : isWorst
-                          ? "border-[#C86432]/60 bg-[#FDF1EA]/70"
-                          : "border-[#E4DED4] bg-[#FAF8F4]/50"
-                    }`}
-                  >
-                    <p className="text-sm font-semibold text-[#16202A]">{op.etiqueta}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#4A5A68]">{op.descripcion}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSjt1(op.polo, "best")}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          isBest
-                            ? "bg-[#0F5C5C] text-white"
-                            : "border border-[#D5CEC3] bg-white text-[#16202A] hover:border-[#0F5C5C]"
-                        }`}
-                      >
-                        + Me daría más energía
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSjt1(op.polo, "worst")}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          isWorst
-                            ? "bg-[#C86432] text-white"
-                            : "border border-[#D5CEC3] bg-white text-[#4A5A68] hover:border-[#C86432]"
-                        }`}
-                      >
-                        − Preferiría delegarla
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleEscapeAutoFill}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F5C5C] underline-offset-2 hover:underline"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              No sé por dónde empezar (marcar una opción guía para editar)
-            </button>
-          </div>
+          <SjtScenarioStep
+            eyebrow={SJT_1.titulo}
+            heading="¿Qué actividad te daría energía y cuál delegarías?"
+            contexto={SJT_1.contexto}
+            opciones={SJT_1.opciones}
+            best={sjt1Best}
+            worst={sjt1Worst}
+            onSelect={handleSelectSjt1}
+            onEscapeAutoFill={() => {
+              setSjt1Best("R");
+              setSjt1Worst("C");
+            }}
+          />
         )}
 
-        {/* TURNO 3: SJT #2 + Mini-síntesis */}
         {step === 3 && (
-          <div className="space-y-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#0F5C5C]">
-                {SJT_2.titulo}
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-[#16202A] sm:text-2xl">
-                Segundo escenario: elige 1 rol para liderar y 1 para delegar
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#4A5A68]">{SJT_2.contexto}</p>
-            </div>
-
-            <div className="space-y-3">
-              {SJT_2.opciones.map((op) => {
-                const isBest = sjt2Best === op.polo;
-                const isWorst = sjt2Worst === op.polo;
-                return (
-                  <div
-                    key={op.polo}
-                    className={`rounded-xl border p-4 transition-all ${
-                      isBest
-                        ? "border-[#0F5C5C] bg-[#E6F2F1]/60"
-                        : isWorst
-                          ? "border-[#C86432]/60 bg-[#FDF1EA]/70"
-                          : "border-[#E4DED4] bg-[#FAF8F4]/50"
-                    }`}
-                  >
-                    <p className="text-sm font-semibold text-[#16202A]">{op.etiqueta}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#4A5A68]">{op.descripcion}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSjt2(op.polo, "best")}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          isBest
-                            ? "bg-[#0F5C5C] text-white"
-                            : "border border-[#D5CEC3] bg-white text-[#16202A] hover:border-[#0F5C5C]"
-                        }`}
-                      >
-                        + Me daría más energía
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSjt2(op.polo, "worst")}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          isWorst
-                            ? "bg-[#C86432] text-white"
-                            : "border border-[#D5CEC3] bg-white text-[#4A5A68] hover:border-[#C86432]"
-                        }`}
-                      >
-                        − Preferiría delegarla
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {sjt1Best && sjt2Best && (
-              <div className="rounded-xl border border-[#0F5C5C]/25 bg-[#E6F2F1]/55 p-4 text-sm text-[#16202A]">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#0F5C5C]">
-                  Confirmación en vivo (sin caja negra)
-                </p>
-                <p className="mt-1 text-xs leading-relaxed sm:text-sm">
+          <SjtScenarioStep
+            eyebrow={SJT_2.titulo}
+            heading="Segundo escenario: elige 1 rol para liderar y 1 para delegar"
+            contexto={SJT_2.contexto}
+            opciones={SJT_2.opciones}
+            best={sjt2Best}
+            worst={sjt2Worst}
+            onSelect={handleSelectSjt2}
+            onEscapeAutoFill={() => {
+              setSjt2Best("I");
+              setSjt2Worst("E");
+            }}
+            liveConfirmationText={
+              sjt1Best && sjt2Best ? (
+                <>
                   Por tus 2 escenas, te energizan actividades de tipo{" "}
                   <strong>{RIASEC_LABELS[sjt1Best].nombre}</strong> y{" "}
                   <strong>{RIASEC_LABELS[sjt2Best].nombre}</strong>. ¿Te hace sentido? Si quieres cambiar algo, toca otra opción arriba antes de seguir.
-                </p>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleEscapeAutoFill}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F5C5C] underline-offset-2 hover:underline"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              No sé por dónde empezar (marcar una opción guía para editar)
-            </button>
-          </div>
+                </>
+              ) : undefined
+            }
+          />
         )}
 
-        {/* TURNO 4: Sonda SCCT */}
         {step === 4 && (
           <div className="space-y-5">
             <div>
@@ -435,7 +303,6 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
           </div>
         )}
 
-        {/* TURNO 5: Horizonte a 2 años (EFT) + Notas MINEDU */}
         {step === 5 && (
           <div className="space-y-5">
             <div>
@@ -471,10 +338,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
             </div>
 
             <div>
-              <label
-                htmlFor="horizonte-input"
-                className="block text-xs font-semibold text-[#16202A]"
-              >
+              <label htmlFor="horizonte-input" className="block text-xs font-semibold text-[#16202A]">
                 Tu idea o pasiones (opcional — no escribas tu nombre, DNI ni colegio)
               </label>
               <textarea
@@ -533,7 +397,6 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
           </div>
         )}
 
-        {/* TURNO 6: Realidad económica, región y familia */}
         {step === 6 && (
           <div className="space-y-5">
             <div>
@@ -594,9 +457,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold text-[#16202A]">
-                ¿Qué prioridad pesa más hoy?
-              </p>
+              <p className="mb-2 text-xs font-semibold text-[#16202A]">¿Qué prioridad pesa más hoy?</p>
               <div className="flex flex-wrap gap-2">
                 {PREFERENCIAS_CHIPS.map((chip) => {
                   const active = preferencia === chip;
@@ -619,10 +480,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
             </div>
 
             <div>
-              <label
-                htmlFor="preocupacion-select"
-                className="block text-xs font-semibold text-[#16202A]"
-              >
+              <label htmlFor="preocupacion-select" className="block text-xs font-semibold text-[#16202A]">
                 ¿Cuál es tu mayor preocupación al elegir?
               </label>
               <select
@@ -647,17 +505,13 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
                 onChange={(e) => setPresionFamiliar(e.target.checked)}
                 className="mt-0.5 h-4 w-4 rounded accent-[#0F5C5C]"
               />
-              <label
-                htmlFor="presion-familiar-check"
-                className="text-xs leading-relaxed text-[#16202A]"
-              >
+              <label htmlFor="presion-familiar-check" className="text-xs leading-relaxed text-[#16202A]">
                 En casa esperan una carrera específica y quiero preparar una conversación respetuosa con datos (activa el puente <strong>Modo Familia</strong> reforzado).
               </label>
             </div>
           </div>
         )}
 
-        {/* Controles inferiores */}
         <div className="mt-7 flex items-center justify-between border-t border-[#ECE7DF] pt-5">
           <button
             type="button"
@@ -692,11 +546,7 @@ export function GuidedFlow({ onSubmit, isLoading }: GuidedFlowProps) {
         </div>
       </form>
 
-      {/* Panel lateral transparente (en tiempo real) */}
-      <aside
-        aria-label="Resumen transparente de tu exploración"
-        className="space-y-4 lg:col-span-4"
-      >
+      <aside aria-label="Resumen transparente de tu exploración" className="space-y-4 lg:col-span-4">
         <div className="rounded-2xl border border-[#E4DED4] bg-white p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-[#16202A]">
             <Compass className="h-4 w-4 text-[#0F5C5C]" />
