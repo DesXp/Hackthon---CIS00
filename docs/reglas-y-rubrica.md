@@ -76,4 +76,4 @@ Se envían desde `hackcis.lat/equipos/mi-equipo`. **Todos los enlaces deben ser 
 - [ ] App desplegada en español y probada con los 10 perfiles.
 - [ ] Video demo ≤ 1:00 min con acceso público.
 - [ ] PDF ≤ 7 láminas de contenido con acceso público.
-- [ ] Último commit antes del **mié 2 dic, 04:00 a. m.**
+- [ ] Último commit antes del **mié 2 dic, 04:00 p. m.**

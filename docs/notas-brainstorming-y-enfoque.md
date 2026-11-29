@@ -37,7 +37,7 @@
 
 El sponsor proporcionó dos datasets clave en `data/raw/`:
 * **`manantial-carreras.csv` (40 carreras y programas técnicos):**
-  * 26 universitarias (5 años) y 14 programas técnicos (3 años).
+  * 26 universitarias (24 de 5 años, Derecho de 6 años y Medicina Humana de 7 años) y 14 programas técnicos (3 años).
   * 33 de las 40 opciones incluyen oferta pública con pensión referencial `0`.
   * Columnas: `id`, `nombre`, `tipo`, `area`, `duracion_anios`, `pension_mensual_min_soles_ref`, `pension_mensual_max_soles_ref`, `requisitos`, `cursos_relacionados`, `intereses_afines`, `salidas_laborales`.
 * **`manantial-perfiles.csv` (10 perfiles ficticios para evaluación):**

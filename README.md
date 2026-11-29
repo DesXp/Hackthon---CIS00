@@ -12,16 +12,29 @@ Un orientador vocacional inteligente, empático y explicable diseñado para estu
 ## 📂 Estructura del Proyecto
 ```
 ├── data/
-│   └── raw/                   # Datasets oficiales del reto
-│       ├── manantial-carreras.csv
-│       └── manantial-perfiles.csv
-├── docs/                      # Documentación y especificaciones
-│   ├── notas-brainstorming-y-enfoque.md
-│   ├── reglas-y-rubrica.md
-│   └── resumen-video-manantial.md
-├── src/                       # Código fuente de la aplicación (en desarrollo)
+│   └── raw/                             # Datasets oficiales del reto (Manantial)
+│       ├── manantial-carreras.csv       # 40 carreras universitarias y programas técnicos
+│       └── manantial-perfiles.csv       # 10 perfiles ficticios de prueba (0 datos reales)
+├── docs/                                # Documentación, investigación y especificaciones
+│   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
+│   ├── gestion-y-priorizacion.md        # Épicas P0–P3, hitos 112h y alineación Bootcamp
+│   ├── guia-investigacion-deep-research.md # Prompts base de investigación
+│   ├── notas-brainstorming-y-enfoque.md # Problema, 5 Porqués, Persona y diferenciadores
+│   ├── reglas-y-rubrica.md              # Bases, cronograma y rúbricas oficiales
+│   └── resumen-video-manantial.md       # Resumen del kickoff del sponsor
+├── src/                                 # Código fuente de la aplicación (en desarrollo)
+├── LICENSE                              # Licencia MIT
 └── README.md
 ```
+
+## 📚 Mapa de Documentación (Sin Pérdida de Contexto)
+| Documento | Propósito |
+| :--- | :--- |
+| [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch, reglas neuro-simbólicas/UX del agente, matriz IA 2026–2030 por área y auditoría de rigor. |
+| [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma de 112 horas y metodología ágil del equipo. |
+| [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del CSV oficial e ideas diferenciadoras. |
+| [`docs/reglas-y-rubrica.md`](docs/reglas-y-rubrica.md) | Reglas del Track Educación, entregables obligatorios y pesos de evaluación. |
+| [`docs/resumen-video-manantial.md`](docs/resumen-video-manantial.md) | Requerimientos y criterios clave del sponsor (Manantial Tecnológico). |
 
 ## 📜 Licencia
 Este proyecto está bajo la Licencia MIT. Consulta el archivo `LICENSE` para más detalles.
