@@ -16,6 +16,7 @@ Un orientador vocacional inteligente, empático y explicable diseñado para estu
 │       ├── manantial-carreras.csv       # 40 carreras universitarias y programas técnicos
 │       └── manantial-perfiles.csv       # 10 perfiles ficticios de prueba (0 datos reales)
 ├── docs/                                # Documentación, investigación y especificaciones
+│   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
 │   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
 │   ├── gestion-y-priorizacion.md        # Épicas P0–P3, hitos 112h y alineación Bootcamp
 │   ├── guia-investigacion-deep-research.md # Prompts base de investigación
@@ -30,6 +31,7 @@ Un orientador vocacional inteligente, empático y explicable diseñado para estu
 ## 📚 Mapa de Documentación (Sin Pérdida de Contexto)
 | Documento | Propósito |
 | :--- | :--- |
+| [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** arquitectura neuro-simbólica, modelos LLM/privacidad, seguridad OWASP LLM, protocolo de 6 turnos y contratos JSON. |
 | [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch, reglas neuro-simbólicas/UX del agente, matriz IA 2026–2030 por área y auditoría de rigor. |
 | [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma de 112 horas y metodología ágil del equipo. |
 | [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del CSV oficial e ideas diferenciadoras. |

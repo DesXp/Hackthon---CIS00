@@ -64,10 +64,12 @@ Para no perder tiempo creando cuentas externas ni dispersar la información, la 
 * `[DIFF-05]` **Radar de Futuro e IA (2026–2030) por Carrera:** Qué tareas automatiza la IA en cada opción y qué habilidades humanas vuelven irremplazable al egresado (O*NET / WEF).
 * `[DIFF-06]` **Diseño "Anti-Ansiedad" Zalpha:** Flujo de 5–6 turnos ágiles con opciones rápidas (chips) y micro-reto práctico de 7 días sin costo para probar la carrera antes de matricularse.
 
-### ÉPICA 3: Rigor Técnico y Testing SDD (`[P1-Should]` — Hito: Mar 01 18:00)
-* `[TECH-01]` **Motor Determinista Auditable:** Cálculo de afinidad transparente (similitud de intereses + coincidencia de notas + factibilidad económica).
-* `[TECH-02]` **Benchmark Automatizado de los 10 Perfiles:** Script que ejecuta los 10 perfiles oficiales (`manantial-perfiles.csv`) y verifica que todos reciban recomendaciones válidas y coherentes.
-* `[TECH-03]` **Guardrails Anti-Alucinación:** Validación de que ningún costo o duración provenga fuera del CSV oficial.
+### ÉPICA 3: Rigor Técnico, Seguridad y Testing SDD (`[P1-Should]` — Hito: Mar 01 18:00)
+* `[TECH-01]` **Motor Determinista Auditable:** Cálculo de afinidad transparente (similitud RIASEC + coincidencia de notas + factibilidad económica + paridad técnica/universitaria).
+* `[TECH-02]` **Benchmark Automatizado de los 10 Perfiles:** Suite Vitest (`npm test`) que ejecuta los 10 perfiles oficiales (`manantial-perfiles.csv`) y verifica recomendaciones válidas, coherentes y sin sesgo de género.
+* `[TECH-03]` **Guardrails Anti-Alucinación:** Validación Zod + allowlist `C01`–`C40` garantizando que ningún costo, duración o carrera provenga fuera del CSV oficial.
+* `[TECH-04]` **Seguridad del Agente (OWASP LLM) y Privacidad Zero-PII:** PII Shield Pre-LLM, aislamiento anti-*Prompt Injection*, *circuit-breaker* de crisis (Línea 113/100) y headers de seguridad sin `.env` ni keys expuestas.
+* `[TECH-05]` **Resiliencia SLA Multi-Proveedor:** Caché de perfiles demo + cascada automática `Gemini 3.5 Flash-Lite → Groq → OpenRouter (opcional) → Determinista Local` para 0% caídas en demo.
 
 ### ÉPICA 4: Descartado Explícito para Proteger Plazos (`[P3-Wont]`)
 * `[DISCARD-01]` **Entrenamiento de modelos de ML supervisado propios:** Descartado por tamaño del dataset (40 filas) y riesgo de overfitting.
