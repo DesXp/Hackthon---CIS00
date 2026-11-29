@@ -69,8 +69,12 @@ El sponsor proporcionó dos datasets clave en `data/raw/`:
 ### Eje C: Psicología Vocacional, Neuropsicología y Profiling Táctico (Basado en Evidencia)
 * **Preferencia Revelada vs. Declarada (Micro-dilemas SJT):** En lugar de preguntar *"¿te gusta liderar?"* (sesgo de deseabilidad), lanzar 2–3 micro-escenarios situacionales de 20 segundos (*Situational Judgment Tests*) que revelan reacción real y perfil conductual (RIASEC + rasgos Big Five).
 * **Neurociencia del *Flow* y Horizonte de Recompensa:** A los 15–17 años la corteza prefrontal sigue madurando para recompensas lejanas; mapear qué actividades generan *estado de flow* vs. *drenaje mental* y si prefiere **feedback rápido/tangible** (programas técnicos, salud clínica, diseño, dev) o **análisis de largo plazo** (derecho, investigación, datos).
-* **Detección de "Vocación Prestada" (Presión Familiar / SCCT):** Detectar incongruencias entre lo que el joven dice que *debería* estudiar y dónde brillan sus notas (`AD/A`) e intereses reales (ej. perfil `P08` presionado por medicina), devolviendo un espejo empático y respetuoso.
+* **Detección de "Vocación Prestada" y Dinámicas para Presión Familiar (SCCT):** Detectar incongruencias entre lo que el joven dice que *debería* estudiar y dónde brillan sus notas (`AD/A`) e intereses reales (ej. perfil `P08` presionado por medicina). En lugar de respuestas genéricas como *"ve a un psicólogo"*, la propia herramienta ofrece **acciones concretas de puente con los padres**:
+  * *Dinámica Familiar de 15 minutos:* ficha compartida con 3 datos duros (costo público S/ 0, empleabilidad, retorno) + 3 preguntas estructuradas para conversar sin choque generacional.
+  * *Guía de Exploración Conjunta:* sugerencia de actividades concretas para hacer juntos (asistir a ferias vocacionales/laborales, revisar mallas curriculares lado a lado o conversar 10 minutos con un egresado del área).
+  * *Ensayo de Conversación ("Cómo decírselo a tus papás"):* guion breve y respetuoso que ayuda al joven a explicar sus opciones con argumentos reales, no solo gustos.
 * **Grafo Ligero de Habilidades Transferibles:** Modelar en JSON las conexiones `Intereses ↔ Cursos MINEDU ↔ Habilidades ↔ 40 Carreras ↔ Salidas`, permitiendo visualizar puentes entre carreras técnicas y universitarias.
+* **Respaldo Científico y Sociológico:** Ver prompts estructurados para investigación con fuentes oficiales en [guia-investigacion-deep-research.md](./guia-investigacion-deep-research.md).
 
 ### Eje D: Experiencia Web Robusta, Privacidad y Escalabilidad (Alineado a Bases)
 * **Web Robusta + Chatbot Híbrido:** Interfaz guiada que combina chat ágil con un panel estructurado interactivo de los 3 caminos (evitando chats interminables imposibles de revisar).
