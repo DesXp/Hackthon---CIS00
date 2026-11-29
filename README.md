@@ -92,6 +92,7 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 ├── docs/                                # Documentación, investigación y especificaciones
 │   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
 │   ├── UI-GOVERNANCE.md                 # Reglas anti-slop y guardián visual de la interfaz
+│   ├── contexto-maestro-y-prompt-investigacion-ui.md # Resumen total del proyecto + Prompt para investigar UI/UX
 │   ├── diagnostico-ux-y-flujo-chatbot.md # Diagnóstico UX, flujo lúdico y diseño del Chatbot IA en vivo
 │   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
 │   ├── gestion-y-priorizacion.md        # Épicas P0–P3, hitos 112h y alineación Bootcamp
@@ -113,6 +114,7 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 ## 📚 Mapa de Documentación
 | Documento | Propósito |
 | :--- | :--- |
+| [`docs/contexto-maestro-y-prompt-investigacion-ui.md`](docs/contexto-maestro-y-prompt-investigacion-ui.md) | **Resumen Maestro + Prompts UI/UX:** consolida reglas, hallazgos de Drive y prompts listos para investigar plataformas de vanguardia y herramientas frontend. |
 | [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM, 6 turnos y contratos JSON. |
 | [`docs/diagnostico-ux-y-flujo-chatbot.md`](docs/diagnostico-ux-y-flujo-chatbot.md) | **Diseño de Experiencia y Agente en Vivo:** diagnóstico anti-formulario, funciones del chatbot en tiempo real y flujo lúdico. |
 | [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas estrictas anti-slop y verificación automática (`npm run ui:guard`) al editar la interfaz. |
