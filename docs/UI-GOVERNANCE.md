@@ -1,72 +1,73 @@
-# Reglas de Gobernanza Visual y Guardián Anti-Slop v2 (`UI-GOVERNANCE.md`)
+# Reglas de Gobernanza Visual y Guardián Anti-Slop v3 (`UI-GOVERNANCE.md`)
 
-> **Propósito:** Blindar la calidad visual, accesibilidad WCAG AA/AAA, compatibilidad técnica (Next.js 15 + React 19 + Tailwind CSS v4) y carácter peruano auténtico de **Rumbo · Orientador Vocacional IA**, evitando tanto el *AI slop cosmético* como el *AI slop estructural* cada vez que un humano o un agente edite `src/components/` o `src/app/`.
->
-> **Base:** Investigación validada en `Diseño_UI_UX_y_Frontend_Next.js.docx` + benchmark de 12 plataformas de vanguardia (Linear, v0, Duolingo, Brilliant, SchooLinks, CareerExplorer, roadmap.sh, Gemini Notebook, Perplexity Projects, Tally, Granola, The Pudding).
+> **Propósito:** Blindar la calidad visual, accesibilidad WCAG 2.1 AA/AAA, compatibilidad técnica (Next.js 15 + React 19 + Tailwind CSS v4), privacidad Zero-PII y carácter peruano auténtico de **Rumbo · Orientador Vocacional IA** cada vez que se edite `src/components/` o `src/app/`.
 
 ---
 
 ## 1. Reglas Anti-Slop (Cosméticas y Estructurales)
 
-Cualquier intervención en la interfaz **DEBE** cumplir estas 8 reglas estrictas:
+Cualquier intervención en la interfaz **DEBE** cumplir estas 9 reglas estrictas:
 
 1. **Ediciones Quirúrgicas (Cero Reescritura Innecesaria):**
    * Mantener componentes modulares (< 500 líneas por archivo) y modificar solo el bloque objetivo.
-2. **Modo Diurno de Alto Contraste (WCAG 2.1 AA / AAA):**
+2. **Modo Diurno Vivo y Equilibrado (WCAG 2.1 AA / AAA):**
+   * **Con vida, sin saturar:** evitar tanto el lienzo plano completamente blanco como el exceso de color chillón. Usar **bandas de color profundas de alto contraste** (cabecera hero) y franjas semánticas claras sobre un lienzo diurno suave (`#F5F7FA`) con tarjetas limpias (`#FFFFFF`).
    * **Prohibido:** fondos oscuros con morado/neón, *glassmorphism* borroso, textos con gradiente CSS (`bg-clip-text text-transparent`), sombras luminosas o efectos 3D pesados (Three.js/shaders).
-   * **Prohibido también el cliché por rebote:** evitar copiar el combo genérico *"crema + serif + terracota"* sin justificación de contraste.
-3. **Cero Íconos Mágicos Decorativos (`Sparkles` / `✨`):**
+3. **Cinética Ágil y Botones Táctiles:**
+   * Transiciones rápidas y elásticas en `transform`/`opacity` a 60 fps: micro-reacción de **`60ms–160ms`** con curva de desaceleración limpia **`cubic-bezier(0.19, 1, 0.22, 1)`** (nunca animaciones lentas o pesadas).
+   * Botones y cartas interactivas táctiles con relieve sutil (`border-b-[3px]`) y hundimiento físico de `2px` al presionar (`active:translate-y-[2px]`), combinando claridad técnica con cercanía lúdica.
+4. **Cero Íconos Mágicos Decorativos (`Sparkles` / `✨`):**
    * Eliminar `Sparkles` y emojis de estrellitas en botones o cabeceras. Usar iconografía lineal sobria (`lucide-react`, trazo `1.75px`) con sentido funcional real.
-4. **Cero *Over-Pilling* ni Tarjetas Anidadas (*Shadcn Slop*):**
-   * No encerrar cada dato en una pastilla de color ni anidar tarjetas dentro de tarjetas (>2 niveles).
+5. **Cero *Over-Pilling* ni Tarjetas Anidadas:**
+   * No encerrar cada dato en una pastilla de color ni anidar tarjetas dentro de tarjetas (> 2 niveles).
    * Reservar pastillas cromáticas **exclusivamente** para las 3 señales vitales: **`Oferta pública S/ 0`**, **`Duración 3 años / 5–7 años`** y **`Radar IA`**.
-5. **Cero Muro de Texto en el Chat y Cero Gráficos de Araña/Radar Confusos:**
-   * Máximo **2–3 frases por burbuja del agente**; mover cifras y comparativas al panel visual derecho.
-   * Para perfiles de afinidad y tiempos, usar **barras horizontales limpias con etiquetas siempre visibles** y **nodos de línea de tiempo**, nunca gráficos de telaraña/radar difíciles de leer en una demo rápida.
-6. **Transparencia Agéntica (Prohibido *Spinners* Genéricos `"Cargando..."`):**
-   * Reemplazar cualquier círculo giratorio genérico por los 3 patrones de transparencia IA:
+6. **Cero Muro de Texto en el Chat y Cero Gráficos de Telaraña/Radar Confusos:**
+   * Máximo **2–3 frases por burbuja del agente**; trasladar cifras, gráficas y comparativas al panel visual derecho sincronizado en vivo.
+   * Usar **4 visualizaciones limpias y directas** con etiquetas siempre visibles: (1) barras horizontales de afinidad, (2) línea de tiempo escalonada `3 vs. 5–7 años` + costo estimado, (3) medidor doble **Impacto IA vs. Ventaja Humana**, y (4) termómetro interactivo de ajuste al presupuesto.
+7. **Transparencia Agéntica (Prohibido *Spinners* Genéricos `"Cargando..."`):**
+   * Reemplazar cualquier círculo giratorio genérico por transparencia verificable:
      * **Living Breadcrumb** (chat rápido 1–2 s): *"Revisando catálogo oficial Manantial…"* → *"Redactando respuesta simple…"*.
-     * **Dynamic Checklist** (cruce de 40 carreras): lista viva de pasos `[Listo] · [En curso] · [Pendiente]`.
-     * **Audit Trail (`Ver por qué`)**: recibo trazable en cada una de las 3 tarjetas de carrera.
-7. **"Cicatrices Reales" del Contexto Peruano Siempre Visibles:**
-   * Todas las cifras en soles (`S/`) y duraciones deben usar `tabular-nums`.
-   * Mostrar explícitamente oferta pública `S/ 0`, alerta de manutención al migrar (`~S/ 1,260/mes`), verificación de licenciamiento **MINEDU/SUNEDU**, botón fijo **"Borrar sesión"** (Zero-PII) y protocolo **Línea 113 / Línea 100**.
-8. **Accesibilidad DOM, Fronteras Server/Client y Móvil:**
-   * `<html lang="es">`, único `<h1>`, 100% de inputs/selects/textareas con `<label>` o `aria-label`, `0` desborde horizontal en móvil (`390×844` px) y `"use client"` únicamente en islas interactivas.
+     * **Dynamic Checklist** (cruce de 40 carreras): lista viva `[Listo] · [En curso] · [Pendiente]`.
+     * **Audit Trail (`Ver por qué`)**: recibo trazable de puntaje en cada tarjeta de ruta.
+     * **Partial Success:** si un proveedor LLM externo falla, notificar con calma que el motor determinista oficial continúa activo.
+8. **Privacidad Zero-PII, Sin Login y Continuidad Local:**
+   * **Prohibido exigir login o cuentas de usuario** (cero recolección de correos, contraseñas o datos personales de menores).
+   * Permitir **auto-guardado local opcional** en el dispositivo (`localStorage`, solo datos sanitizados sin PII), **Exportar / Importar avance (`.json` anónimo)** para retomar sin repetir la conversación, exportación legible (**WhatsApp / PNG / PDF A4**) y botón fijo **"Borrar sesión"** en 1 clic.
+9. **"Cicatrices Reales" del Perú, Accesibilidad DOM y Fronteras Server/Client:**
+   * `tabular-nums` obligatorio en cifras en soles (`S/`) y años.
+   * Visibilidad explícita de `S/ 0` en públicas, alerta de manutención por migración (`~S/ 1,260/mes`), licenciamiento **MINEDU/SUNEDU** y protocolo de crisis (**Línea 113 op. 5 / Línea 100**).
+   * `<html lang="es">`, único `<h1>`, 100% de inputs/selects/textareas con `<label>` o `aria-label`, `0` desborde horizontal en móvil (`390×844` px) y `"use client"` solo en islas interactivas.
 
 ---
 
-## 2. Direcciones Estéticas Verificadas (WCAG 2.1 AA / AAA)
+## 2. Sistema de Color y Tipografía Oficial — "Estudio Vivo Rumbo" (WCAG AA/AAA)
 
-Definir la paleta elegida en `@theme inline` de `src/app/globals.css`:
+Definido en `@theme inline` de `src/app/globals.css`, calibrado para proyección `16:9` en auditorio y lectura clara en escritorio y móvil:
 
-### Dirección Recomendada — **"Brújula Solar" (Estudio Productivo Diurno 16:9)**
-Ideal para proyectores de auditorio (Final UNI), video demo de 60 s y sensación de web app comercial de primer nivel:
-* **Lienzo y texto:** Fondo `#F8FAFC` · Tarjetas `#FFFFFF` · Tinta `#0F172A` *(17.06:1 AAA)* · Secundario `#475569` *(7.24:1 AAA)*.
-* **Acentos semánticos:**
-  * **Azul Cobalto** `#1D4ED8` *(6.70:1 AA; `#1E40AF` sobre `#EFF6FF` 8.01:1 AAA)* → foco del workspace y rutas universitarias.
-  * **Coral Solar** `#C2410C` *(5.18:1 AA)* → acción principal (CTA) y señales de energía.
-  * **Esmeralda** `#047857` *(5.21:1 AA sobre `#ECFDF5`)* → **exclusivo** para `Oferta pública S/ 0` y rutas técnicas de 3 años.
-  * **Ámbar** `#92400E` *(6.84:1 AA)* → alertas de mudanza y costos ocultos (`~S/ 1,260/mes`).
-* **Bordes táctiles:** Inputs `#64748B` *(4.55:1 AA)* · Foco `#1D4ED8` · Borde inferior táctil (`border-b-[3px]`) en cartas SJT y botones con hundimiento de `1px` al clic.
-* **Tipografía (auto-hospedada sin errores CORS al exportar PNG):** **Bricolage Grotesque** (titulares) + **DM Sans** (interfaz/chat).
-
-### Dirección Alternativa — **"Cuaderno de Ruta" (Editorial Cálido Sereno)**
-* **Lienzo y texto:** Papel cálido `#FAF8F3` · Tarjetas `#FFFFFF` · Tinta `#1C1917` *(16.48:1 AAA)* · Secundario `#57534E` *(7.19:1 AAA)*.
-* **Acentos:** Verde Bosque `#0F5C4E` *(7.89:1 AAA)* + Azul Pizarra `#1E40AF` + Ocre `#9A4208` puntual + Alerta `#B91C1C`.
-* **Tipografía:** **Fraunces** (titulares) + **Plus Jakarta Sans** (interfaz/chat).
+* **Estructura y contraste base:**
+  * **Cabecera / Hero profundo:** Azul Marino Rumbo `#122B5B` con texto blanco `#FFFFFF` *(13.7:1 AAA)* — rompe el blanco plano y aporta jerarquía instantánea.
+  * **Lienzo general:** Gris-hielo cálido `#F5F7FA` · **Tarjetas:** `#FFFFFF` con borde `#E2E8F0` y sombra sutil (*hairline*).
+  * **Texto principal:** Pizarra profundo `#0F172A` *(17.0:1 AAA)* · **Secundario:** `#475569` *(7.2:1 AAA)*.
+* **Acentos vivos con función semántica (sin saturación):**
+  * **Naranja Coral Vivo** `#E04F16` *(hover `#C2410C`, borde táctil `#9A3412`)* → botón de acción principal (CTA), botón flotante del chat y señal `+ Me da energía`.
+  * **Verde Esmeralda Vivo** `#059669` *(tinta `#047857` sobre fondo `#ECFDF5`, 5.2:1 AA)* → rutas técnicas de **3 años**, **`Oferta pública S/ 0`** y señales positivas de ajuste.
+  * **Azul Cobalto** `#1D4ED8` *(tinta `#1E40AF` sobre fondo `#EFF6FF`, 8.0:1 AAA)* → rutas universitarias (`5–7 años`), foco interactivo y controles activos.
+  * **Ámbar Dorado** `#D97706` *(tinta `#92400E` sobre fondo `#FFFBEB`, 6.8:1 AA)* → **Opción C exploratoria** y alertas de presupuesto o migración regional (`~S/ 1,260/mes`).
+* **Tipografía (auto-hospedada con `@fontsource`, cero errores CORS al exportar PNG):**
+  * **Titulares expresivos y cercanos:** `Bricolage Grotesque` (pesos `600`, `700`).
+  * **Interfaz, chat y tablas numéricas:** `DM Sans` (pesos `400`, `500`, `700`) con `font-variant-numeric: tabular-nums`.
 
 ---
 
-## 3. Reglas de Dependencias Frontend (React 19 + Tailwind CSS v4 — Nov 2026)
+## 3. Reglas de Dependencias Frontend (React 19 + Tailwind CSS v4)
 
-| Capa | ✅ Permitido / Recomendado (Gratis MIT) | ❌ Prohibido (Deprecado o Roto en 2026) |
+| Capa | ✅ Permitido / Recomendado (Gratis MIT) | ❌ Prohibido (Deprecado o Incompatible) |
 | :--- | :--- | :--- |
-| **Animaciones** | `motion` (importar desde `motion/react`, solo `transform`/`opacity` a 60 fps) | `framer-motion` legado, `Three.js`, shaders pesados |
-| **UI Base y Avisos** | Componentes accesibles Radix / `shadcn/ui` + `lucide-react` + `sonner` + `tw-animate-css` | `tailwindcss-animate` (deprecado), `toast` antiguo, `vaul` (sin mantenimiento) |
-| **Chat y Streaming** | Endpoint `/api/chat` + renderizado incremental limpio (o Vercel AI SDK + `Streamdown`) | `elements.ai-sdk.dev` (deprecado nov 2026), `react-markdown` sin soporte streaming |
-| **Visualizaciones** | SVG limpio animado con `motion` (barras horizontales + línea de tiempo) | Gráficos radar/telaraña, `Recharts v2` (rompe React 19), `Visx` |
-| **Exportar Modo Familia** | `modern-screenshot` (soporta `oklch()`) + `navigator.share` + `@media print` A4 | `html2canvas` (**falla con `oklch()` de Tailwind v4**) |
+| **Animaciones y micro-interacciones** | `motion` (importar desde `motion/react`, solo `transform`/`opacity` a 60 fps) | `framer-motion` legado, `Three.js`, shaders pesados |
+| **UI Base y Notificaciones** | Componentes accesibles Radix / `shadcn/ui` + `lucide-react` + `sonner` + `tw-animate-css` | `tailwindcss-animate` (deprecado), `vaul` (sin mantenimiento) |
+| **Chat en Vivo** | Endpoint `POST /api/chat` + renderizado incremental seguro sin `dangerouslySetInnerHTML` | `elements.ai-sdk.dev` (deprecado), HTML sin sanitizar |
+| **Visualizaciones** | SVG limpio animado con `motion` (4 gráficas clave) | Gráficos radar/telaraña, `Recharts v2` (incompatible con React 19) |
+| **Exportación y Continuidad** | `modern-screenshot` (soporta `oklch()`) + `navigator.share` + `@media print` A4 + JSON local sanitizado | `html2canvas` (**falla con `oklch()` de Tailwind v4**) |
 
 ---
 

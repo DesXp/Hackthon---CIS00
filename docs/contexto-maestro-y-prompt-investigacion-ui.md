@@ -83,7 +83,7 @@ Te comparto el contexto de nuestro proyecto para una hackathon nacional de IA & 
 Necesito una investigación profunda, concreta y con enlaces reales verificables estructurada en 4 bloques:
 
 1. BENCHMARK GLOBAL DE VANGUARDIA (2023–2026) — PLATAFORMAS REALES A INSPIRARNOS:
-   - Identifica entre 8 y 12 plataformas web o productos digitales de vanguardia en EE. UU., Europa, Asia o Latinoamérica (no tienen que ser solo de orientación vocacional; incluye EdTech interactivo, CareerTech moderno, onboarding lúdico, storytelling interactivo o GenAI workspaces con UI híbrida más allá del chat tradicional: ej. plataformas de exploración de carreras modernas, productos estilo Brilliant, Duolingo, Kinnu, Universe, Linear, Perplexity Spaces, Claude Artifacts, Character/interactive stories, Spotify Wrapped, etc.).
+   - Identifica entre 8 y 12 plataformas web o productos digitales de vanguardia en EE. UU., Europa, Asia o Latinoamérica (no tienen que ser solo de orientación vocacional; incluye EdTech interactivo, CareerTech moderno, onboarding lúdico, storytelling interactivo o espacios de trabajo con IA híbrida más allá del chat tradicional).
    - Para cada referente indica: URL exacta, público objetivo, qué hace extraordinaria su interfaz (layout, micro-interacciones, transiciones, manejo de carga, cómo evita sentirse como un formulario) y qué patrón específico podemos adaptar a nuestro orientador vocacional.
 
 2. PATRONES DE DISEÑO INTERACTIVO Y LÚDICO ("ANTI-FORMULARIO" + "CHATBOT HÍBRIDO EN VIVO"):

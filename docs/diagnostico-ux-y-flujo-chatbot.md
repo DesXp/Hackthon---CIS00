@@ -76,6 +76,8 @@ flowchart LR
 
 ---
 
-## 4. Pendiente Inmediato (Esperando Referencias del Usuario)
-* [ ] Recibir capturas/links de referencia visual del equipo para definir paleta, estilo de tarjetas/chat y micro-interacciones.
-* [ ] Validar boceto visual del flujo híbrido (**Portada con Casos de Uso → Chat IA en Vivo + Mapa Dinámico → 3 Rutas + Modo WhatsApp Familia**) antes de modificar `src/components/`.
+## 4. Decisiones de Producto Acordadas (Listas para Implementación v2)
+* [x] **Identidad visual viva sin saturación:** Cabecera **Azul Marino `#122B5B`**, lienzo luminoso `#F5F7FA`, botones táctiles en **Naranja Coral `#E04F16`**, acentos semánticos **Esmeralda (`S/ 0` / 3 años)**, **Cobalto (universitaria)** y **Ámbar (Opción C / mudanza)**, con cinética rápida (`60–160ms`).
+* [x] **Chat flotante / pop-up acoplable sincronizado:** Ventana emergente compacta que se acopla con 1 clic para actualizar en tiempo real las 4 gráficas y las 3 rutas del lienzo derecho.
+* [x] **Sin login + Continuidad local Zero-PII:** Auto-guardado en navegador (`localStorage` sanitizado), **Exportar / Importar avance (`.json` anónimo)**, ficha **WhatsApp / PNG / PDF A4** y botón fijo **"Borrar sesión"**.
+* [ ] Validar prototipo visual actualizado (o pasar directo a construcción en `src/components/` y `POST /api/chat`).
