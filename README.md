@@ -91,6 +91,8 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 │       └── carreras-enriquecimiento.json # Capa offline separada: RIASEC, Radar IA y micro-retos
 ├── docs/                                # Documentación, investigación y especificaciones
 │   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
+│   ├── UI-GOVERNANCE.md                 # Reglas anti-slop y guardián visual de la interfaz
+│   ├── diagnostico-ux-y-flujo-chatbot.md # Diagnóstico UX, flujo lúdico y diseño del Chatbot IA en vivo
 │   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
 │   ├── gestion-y-priorizacion.md        # Épicas P0–P3, hitos 112h y alineación Bootcamp
 │   ├── guia-investigacion-deep-research.md # Prompts base de investigación
@@ -99,7 +101,7 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 │   └── resumen-video-manantial.md       # Resumen del kickoff del sponsor
 ├── src/
 │   ├── app/                             # Next.js App Router (UI + API /api/orientar, /api/perfiles, /api/health)
-│   ├── components/                      # Flujo guiado 6 turnos, Panel 3 Rutas y Modo Familia
+│   ├── components/                      # Componentes modulares de la interfaz
 │   └── lib/                             # Motor determinista, esquemas Zod, PII Shield y cascada LLM
 ├── tests/
 │   └── eval_benchmark.test.ts           # Benchmark Vitest: P01-P10, PII, crisis y auditoría contrafactual
@@ -112,6 +114,8 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 | Documento | Propósito |
 | :--- | :--- |
 | [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM, 6 turnos y contratos JSON. |
+| [`docs/diagnostico-ux-y-flujo-chatbot.md`](docs/diagnostico-ux-y-flujo-chatbot.md) | **Diseño de Experiencia y Agente en Vivo:** diagnóstico anti-formulario, funciones del chatbot en tiempo real y flujo lúdico. |
+| [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas estrictas anti-slop y verificación automática (`npm run ui:guard`) al editar la interfaz. |
 | [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch, reglas neuro-simbólicas/UX, matriz IA 2026–2030 y auditoría de rigor. |
 | [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma de 112 horas y metodología ágil del equipo. |
 | [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del CSV oficial e ideas diferenciadoras. |
