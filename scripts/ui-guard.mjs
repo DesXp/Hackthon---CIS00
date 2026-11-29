@@ -5,6 +5,25 @@ const ROOT = process.cwd();
 const UI_DIRS = [path.join(ROOT, "src", "app"), path.join(ROOT, "src", "components")];
 const MAX_LINES_PER_UI_FILE = 620;
 
+const BANNED_PACKAGES = [
+  {
+    name: "html2canvas",
+    reason: "Falla fatalmente con los colores oklch() de Tailwind CSS v4. Usar modern-screenshot.",
+  },
+  {
+    name: "tailwindcss-animate",
+    reason: "Deprecado en Tailwind CSS v4. Usar tw-animate-css.",
+  },
+  {
+    name: "vaul",
+    reason: "Sin mantenimiento activo en 2026. Usar Sheet/Dialog de Radix UI.",
+  },
+  {
+    name: "three",
+    reason: "Efecto 3D pesado innecesario para demo de 60s y laptops escolares.",
+  },
+];
+
 const FORBIDDEN_PATTERNS = [
   {
     name: "XSS / DOM inseguro (dangerouslySetInnerHTML o innerHTML)",
@@ -22,6 +41,10 @@ const FORBIDDEN_PATTERNS = [
     name: "Violación ética: lenguaje prescriptivo ('tu carrera ideal es' / 'debes estudiar')",
     regex: /tu carrera ideal es|debes estudiar\b|tienes que estudiar\b/i,
   },
+  {
+    name: "Cliché AI Slop: emoji decorativo mágico (✨)",
+    regex: /✨/,
+  },
 ];
 
 function collectFiles(dir, acc = []) {
@@ -37,9 +60,22 @@ function collectFiles(dir, acc = []) {
   return acc;
 }
 
-const files = UI_DIRS.flatMap((d) => collectFiles(d));
 const violations = [];
 
+// 1. Verificar dependencias prohibidas/rotas en React 19 / Tailwind v4
+const pkgPath = path.join(ROOT, "package.json");
+if (fs.existsSync(pkgPath)) {
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+  const allDeps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+  for (const banned of BANNED_PACKAGES) {
+    if (allDeps[banned.name]) {
+      violations.push(`[DEPENDENCIA PROHIBIDA] "${banned.name}": ${banned.reason}`);
+    }
+  }
+}
+
+// 2. Auditar archivos de interfaz
+const files = UI_DIRS.flatMap((d) => collectFiles(d));
 for (const file of files) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
   const content = fs.readFileSync(file, "utf-8");
@@ -60,7 +96,7 @@ for (const file of files) {
   });
 }
 
-// Verificar que layout.tsx mantenga lang="es"
+// 3. Verificar <html lang="es">
 const layoutPath = path.join(ROOT, "src", "app", "layout.tsx");
 if (fs.existsSync(layoutPath)) {
   const layoutContent = fs.readFileSync(layoutPath, "utf-8");
@@ -70,7 +106,7 @@ if (fs.existsSync(layoutPath)) {
 }
 
 if (violations.length > 0) {
-  console.error("❌ UI Guard detectó problemas que deben corregirse antes de continuar:\n");
+  console.error("❌ UI Guard v2 detectó problemas que deben corregirse antes de continuar:\n");
   for (const v of violations) {
     console.error(`  - ${v}`);
   }
@@ -78,5 +114,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `✅ UI Guard OK: ${files.length} archivos de interfaz auditados (0 patrones AI-slop, 0 riesgos XSS, límites de tamaño e idioma verificados).`
+  `✅ UI Guard v2 OK: ${files.length} archivos UI + package.json auditados (0 patrones AI-slop, 0 paquetes prohibidos, 0 riesgos XSS).`
 );

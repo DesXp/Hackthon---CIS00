@@ -90,8 +90,9 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 │   └── processed/
 │       └── carreras-enriquecimiento.json # Capa offline separada: RIASEC, Radar IA y micro-retos
 ├── docs/                                # Documentación, investigación y especificaciones
+│   ├── PLAN-UI-CHATBOT.md               # Plan maestro de rediseño UI/UX v2 y chatbot híbrido en vivo
 │   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
-│   ├── UI-GOVERNANCE.md                 # Reglas anti-slop y guardián visual de la interfaz
+│   ├── UI-GOVERNANCE.md                 # Reglas anti-slop v2 y guardián visual de la interfaz
 │   ├── contexto-maestro-y-prompt-investigacion-ui.md # Resumen total del proyecto + Prompt para investigar UI/UX
 │   ├── diagnostico-ux-y-flujo-chatbot.md # Diagnóstico UX, flujo lúdico y diseño del Chatbot IA en vivo
 │   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
@@ -114,10 +115,9 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 ## 📚 Mapa de Documentación
 | Documento | Propósito |
 | :--- | :--- |
-| [`docs/contexto-maestro-y-prompt-investigacion-ui.md`](docs/contexto-maestro-y-prompt-investigacion-ui.md) | **Resumen Maestro + Prompts UI/UX:** consolida reglas, hallazgos de Drive y prompts listos para investigar plataformas de vanguardia y herramientas frontend. |
+| [`docs/PLAN-UI-CHATBOT.md`](docs/PLAN-UI-CHATBOT.md) | **Plan Maestro v2:** rediseño landing-a-app `42%/58%`, chatbot en vivo (`POST /api/chat`), coreografía 60 s y librerías React 19 / Tailwind v4. |
+| [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas estrictas anti-slop v2 (WCAG AA/AAA, transparencia agéntica y verificación `npm run ui:guard`). |
 | [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM, 6 turnos y contratos JSON. |
-| [`docs/diagnostico-ux-y-flujo-chatbot.md`](docs/diagnostico-ux-y-flujo-chatbot.md) | **Diseño de Experiencia y Agente en Vivo:** diagnóstico anti-formulario, funciones del chatbot en tiempo real y flujo lúdico. |
-| [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas estrictas anti-slop y verificación automática (`npm run ui:guard`) al editar la interfaz. |
 | [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch, reglas neuro-simbólicas/UX, matriz IA 2026–2030 y auditoría de rigor. |
 | [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma de 112 horas y metodología ágil del equipo. |
 | [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del CSV oficial e ideas diferenciadoras. |
