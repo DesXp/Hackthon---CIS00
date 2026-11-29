@@ -66,9 +66,29 @@ El sponsor proporcionó dos datasets clave en `data/raw/`:
 * **"Modo Familia" con Traductor de Objeciones:** Resumen visual de 1 página sin tecnicismos para sentarse con mamá y papá, comparando inversión estimada, tiempo al primer empleo y 3 preguntas clave para conversar en casa sin discutir.
 * **Explicabilidad Transparente Anti-Alucinación:** Cero cajas negras; desglose de compatibilidad citando datos oficiales del CSV (duración, requisitos, costos y salidas).
 
+### Eje C: Psicología Vocacional, Neuropsicología y Profiling Táctico (Basado en Evidencia)
+* **Preferencia Revelada vs. Declarada (Micro-dilemas SJT):** En lugar de preguntar *"¿te gusta liderar?"* (sesgo de deseabilidad), lanzar 2–3 micro-escenarios situacionales de 20 segundos (*Situational Judgment Tests*) que revelan reacción real y perfil conductual (RIASEC + rasgos Big Five).
+* **Neurociencia del *Flow* y Horizonte de Recompensa:** A los 15–17 años la corteza prefrontal sigue madurando para recompensas lejanas; mapear qué actividades generan *estado de flow* vs. *drenaje mental* y si prefiere **feedback rápido/tangible** (programas técnicos, salud clínica, diseño, dev) o **análisis de largo plazo** (derecho, investigación, datos).
+* **Detección de "Vocación Prestada" (Presión Familiar / SCCT):** Detectar incongruencias entre lo que el joven dice que *debería* estudiar y dónde brillan sus notas (`AD/A`) e intereses reales (ej. perfil `P08` presionado por medicina), devolviendo un espejo empático y respetuoso.
+* **Grafo Ligero de Habilidades Transferibles:** Modelar en JSON las conexiones `Intereses ↔ Cursos MINEDU ↔ Habilidades ↔ 40 Carreras ↔ Salidas`, permitiendo visualizar puentes entre carreras técnicas y universitarias.
+
+### Eje D: Experiencia Web Robusta, Privacidad y Escalabilidad (Alineado a Bases)
+* **Web Robusta + Chatbot Híbrido:** Interfaz guiada que combina chat ágil con un panel estructurado interactivo de los 3 caminos (evitando chats interminables imposibles de revisar).
+* **Exportación e Historial sin Vulnerar Privacidad de Menores:** En el prototipo de hackathon, **no exigir cuentas ni guardar datos personales de menores en BD** (regla estricta de bases). En su lugar: historial guardado localmente (`localStorage`) + **Exportar Reporte/Ficha en PDF** para llevar a casa.
+* **Mobile-First y Resiliencia Offline:** Diseño pensado para celular (realidad escolar en Perú); el catálogo de 40 carreras (~10 KB) permite explorar y comparar resultados incluso con conectividad débil.
+* **Visión de Escalabilidad (Fase 2 para Pitch con Manantial):** Arquitectura escalable en nube (cuentas escolares con consentimiento parental, BD relacional + grafo de habilidades, seguimiento longitudinal y red de mentoría con egresados).
+
 ---
 
-## 4. Cronograma de 112 Horas (HACK[CIS] UNI 2026)
+## 4. Consultas Enviadas a Organización / Manantial (Pendientes de Respuesta)
+* [ ] **Consulta 1 (Catálogo cerrado):** ¿Los 3 caminos deben ser estrictamente de las 40 filas del CSV o pueden incluir alternativas complementarias fuera del CSV?
+* [ ] **Consulta 2 (Enriquecimiento offline):** ¿Se permite enriquecer las 40 carreras offline con contexto público (O*NET, WEF, impacto IA) manteniendo intactos los datos oficiales y etiquetando la fuente?
+* [ ] **Consulta 3 (Variables en diálogo):** ¿Puede el agente indagar 2–3 variables extra en la conversación manteniendo compatibilidad directa al cargar cualquiera de los 10 perfiles ficticios?
+* [ ] **Consulta 4 (Perfiles ficticios):** ¿La evaluación usa únicamente los 10 perfiles oficiales intactos o se pueden sumar perfiles sintéticos adicionales para casos borde?
+
+---
+
+## 5. Cronograma de 112 Horas (HACK[CIS] UNI 2026)
 
 * **Sábado 28 nov (00:00) → Domingo 29 nov (12:00 m.):** Kickoff, especificación técnica (`SPEC.md`), arquitectura y contrato de datos.
 * **Domingo 29 nov → Lunes 30 nov:** Implementación del motor de compatibilidad sobre el CSV + agente conversacional con salidas estructuradas (MVP funcional conectado).
