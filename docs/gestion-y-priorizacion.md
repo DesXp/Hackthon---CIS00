@@ -47,31 +47,37 @@ Para no perder tiempo creando cuentas externas ni dispersar la información, la 
 
 ---
 
-## 4. Banco Completo de Ideas Clasificadas (Sin Pérdida de Información)
+## 4. Tablero de Avance Actualizado (Estado al Dom 29 Nov — ~70% Completado)
 
 ### ÉPICA 1: Core de Cumplimiento Obligatorio (`[P0-Must]` — Hito: Dom 29 23:59)
-* `[CORE-01]` **Diagnóstico Conversacional:** Diálogo empático para capturar intereses, fortalezas, notas (`AD/A/B/C`) y presupuesto.
-* `[CORE-02]` **Motor sobre CSV Oficial:** Filtro y scoring estricto sobre las 40 carreras de Manantial (garantizando al menos 3 caminos).
-* `[CORE-03]` **Tarjetas de Carrera con Datos Oficiales:** Requisitos, duración, costos (destacando pensión `S/ 0` para oferta pública) y salidas laborales.
-* `[CORE-04]` **Explicabilidad Simple:** Texto personalizado que justifica por qué cada camino encaja con el estudiante.
-* `[CORE-05]` **Despliegue Continuo:** Aplicación web en español desplegada y accesible públicamente desde el día 1.
+* [x] `[CORE-01]` **Diagnóstico Conversacional (`src/components/GuidedFlow.tsx`):** Flujo empático en 6 turnos (Triaje IVE/IVC, 2 SJT *Pick Best/Worst*, sonda SCCT, horizonte 2 años, notas `AD/A/B/C` y presupuesto/región).
+* [x] `[CORE-02]` **Motor sobre CSV Oficial (`src/lib/scoring-engine.ts`):** Scoring determinista estricto sobre las 40 carreras de Manantial garantizando 3 caminos reversibles.
+* [x] `[CORE-03]` **Tarjetas de Carrera con Datos Oficiales (`src/components/ResultsView.tsx`):** Requisitos, duración, costos (destacando pensión `S/ 0` pública) y salidas laborales.
+* [x] `[CORE-04]` **Explicabilidad Simple y Trazable:** Texto personalizado + desglose auditable de por qué encaja cada opción.
+* [ ] `[CORE-05]` **Despliegue Continuo en Producción:** Conectar repositorio en Vercel y publicar URL pública en `README.md` y GitHub Homepage.
 
 ### ÉPICA 2: Diferenciadores de Alto Impacto (`[P1-Should]` — Hito: Lun 30 23:59)
-* `[DIFF-01]` **Módulo "Alivio de Preocupación" y Derribo de Mitos:** Cruza la preocupación explícita del estudiante (columna `preocupacion`: costos, mudanza, presión familiar, carreras largas) y responde con datos objetivos para dar tranquilidad.
-* `[DIFF-02]` **Línea de Tiempo Comparativa (3 vs. 5 años):** Gráfico interactivo que contrasta la ruta técnica (inserción laboral al año 3, menor costo) vs. universitaria (5 años).
-* `[DIFF-03]` **Ficha "Modo Familia" con Traductor de Objeciones:** Vista/descarga resumida en 1 página para padres, con retorno de inversión, opciones públicas S/ 0 y 3 preguntas guía para dialogar en casa.
-* `[DIFF-04]` **Traductor de Intereses Reales → "Carreras Puente" y Ruta Modular:** Conexión de gustos atípicos (astronomía, gaming, contenido) con carreras del catálogo (Física, Sistemas, Datos) y opción escalera (técnica 3 años → convalidación).
-* `[DIFF-05]` **Radar de Futuro e IA (2026–2030) por Carrera:** Qué tareas automatiza la IA en cada opción y qué habilidades humanas vuelven irremplazable al egresado (O*NET / WEF).
-* `[DIFF-06]` **Diseño "Anti-Ansiedad" Zalpha:** Flujo de 5–6 turnos ágiles con opciones rápidas (chips) y micro-reto práctico de 7 días sin costo para probar la carrera antes de matricularse.
+* [x] `[DIFF-01]` **Módulo "Alivio de Preocupación" y Derribo de Mitos:** Cruza la preocupación explícita (`costos`, `mudanza`, `presión familiar`, `arte`, `letras`, `carrera larga`, `indecisión`) con evidencia oficial de Perú.
+* [x] `[DIFF-02]` **Línea de Tiempo Comparativa (3 vs. 5–7 años):** Visualización directa que contrasta inserción técnica al año 3 vs. universitaria (5–7 años).
+* [x] `[DIFF-03]` **Ficha "Modo Familia" con Traductor de Objeciones:** Vista de 1 página con botón **Copiar para WhatsApp** e **Imprimir / PDF**, dinámica de 15 min, cláusula de revisión temprana y 5 preguntas de entrevista.
+* [x] `[DIFF-04]` **Traductor de Intereses Reales → "Carreras Puente" y Ruta Modular:** Conexión de gustos atípicos (`videojuegos`, `música`, `astronomía`) con carreras del catálogo y rutas escalonadas (`C01`–`C40`).
+* [x] `[DIFF-05]` **Radar de Futuro e IA (2026–2030) por Carrera (`data/processed/carreras-enriquecimiento.json`):** Tareas que absorbe la IA, habilidades humanas clave y micro-reto gratuito de 7 días con Prueba de Criterio vs. IA.
+* [x] `[DIFF-06]` **Diseño "Anti-Ansiedad" Zalpha:** Flujo de 6 turnos con opciones rápidas (chips), escape cognitivo, Modo Calma y barra 1-clic de los 10 perfiles ficticios (`P01`–`P10`).
 
 ### ÉPICA 3: Rigor Técnico, Seguridad y Testing SDD (`[P1-Should]` — Hito: Mar 01 18:00)
-* `[TECH-01]` **Motor Determinista Auditable:** Cálculo de afinidad transparente (similitud RIASEC + coincidencia de notas + factibilidad económica + paridad técnica/universitaria).
-* `[TECH-02]` **Benchmark Automatizado de los 10 Perfiles:** Suite Vitest (`npm test`) que ejecuta los 10 perfiles oficiales (`manantial-perfiles.csv`) y verifica recomendaciones válidas, coherentes y sin sesgo de género.
-* `[TECH-03]` **Guardrails Anti-Alucinación:** Validación Zod + allowlist `C01`–`C40` garantizando que ningún costo, duración o carrera provenga fuera del CSV oficial.
-* `[TECH-04]` **Seguridad del Agente (OWASP LLM) y Privacidad Zero-PII:** PII Shield Pre-LLM, aislamiento anti-*Prompt Injection*, *circuit-breaker* de crisis (Línea 113/100) y headers de seguridad sin `.env` ni keys expuestas.
-* `[TECH-05]` **Resiliencia SLA Multi-Proveedor:** Caché de perfiles demo + cascada automática `Gemini 3.5 Flash-Lite → Groq → OpenRouter (opcional) → Determinista Local` para 0% caídas en demo.
+* [x] `[TECH-01]` **Motor Determinista Auditable:** Similitud RIASEC + notas MINEDU + intereses puente + viabilidad + paridad técnica/universitaria + Opción C.
+* [x] `[TECH-02]` **Benchmark Automatizado de los 10 Perfiles (`tests/eval_benchmark.test.ts`):** Suite Vitest (`npm test`) validando `P01`–`P10` y auditoría contrafactual (0% sesgo de género).
+* [x] `[TECH-03]` **Guardrails Anti-Alucinación:** Validación Zod + allowlist `C01`–`C40` garantizando 0 costos o carreras fuera del CSV oficial.
+* [x] `[TECH-04]` **Seguridad del Agente (OWASP LLM) y Privacidad Zero-PII (`src/lib/security.ts`):** PII Shield Pre-LLM, anti-*Prompt Injection*, *circuit-breaker* de crisis (Línea 113 / Línea 100), CSP y 0 `.env` expuestos.
+* [x] `[TECH-05]` **Resiliencia SLA Multi-Proveedor (`src/lib/llm-orchestrator.ts`):** Caché + cascada `Gemini 3.5 Flash-Lite → Groq → OpenRouter → Determinista Local`.
 
-### ÉPICA 4: Descartado Explícito para Proteger Plazos (`[P3-Wont]`)
+### ÉPICA 4: Cierre, Pitch y Entregables Oficiales (`[P0-Must]` — Hito: Mar 01 → Mié 02 16:00)
+* [ ] `[DELIV-01]` **Pruebas de Equipo y Pulido UX / Narrativa LLM en Producción (Vercel).**
+* [ ] `[DELIV-02]` **Presentación PDF (≤ 7 láminas de contenido)** con cifras verificadas de Perú y arquitectura.
+* [ ] `[DELIV-03]` **Video Demo (≤ 1:00 min)** narrado mostrando flujo + caso estrella (`P08` / Modo Familia) con enlace público.
+* [ ] `[DELIV-04]` **Verificación Final y Envío en `hackcis.lat/equipos/mi-equipo`** antes del *code freeze* (**Mié 2 dic, 4:00 p. m.**).
+
+### ÉPICA 5: Descartado Explícito para Proteger Plazos (`[P3-Wont]`)
 * `[DISCARD-01]` **Entrenamiento de modelos de ML supervisado propios:** Descartado por tamaño del dataset (40 filas) y riesgo de overfitting.
 * `[DISCARD-02]` **Web Scraping en vivo durante la demo:** Descartado por riesgo de caídas de red o bloqueos de sitios externos.
 * `[DISCARD-03]` **Sistemas de login complejos o base de datos de usuarios:** Innecesario para el prototipo y riesgoso por privacidad de menores.
