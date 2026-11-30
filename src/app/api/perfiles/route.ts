@@ -1,21 +1,16 @@
-import { NextResponse } from "next/server";
 import { loadDemoProfiles, loadOfficialCareers } from "@/lib/data-loader";
+import { jsonApiResponse } from "@/lib/api-security";
 
 export async function GET() {
   const perfiles = loadDemoProfiles();
   const carreras = loadOfficialCareers();
 
-  return NextResponse.json(
+  return jsonApiResponse(
     {
       totalCarrerasOficiales: carreras.length,
       totalPerfilesDemo: perfiles.length,
       perfiles,
     },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    }
+    200
   );
 }

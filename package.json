@@ -8,8 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "test": "npx vitest run --watch=false",
+    "typecheck": "npx tsc --noEmit",
     "ui:guard": "node scripts/ui-guard.mjs && npm run typecheck && npm test"
   },
   "dependencies": {
