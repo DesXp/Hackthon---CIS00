@@ -258,7 +258,7 @@ export function SjtScenarioStep<T extends string>({
       {liveConfirmationText && (
         <div className="rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
           <p className="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
-            Síntesis en vivo de tus señales
+            Tus áreas con mayor afinidad
           </p>
           <p className="mt-1 text-sm leading-relaxed text-[#0F172A]">
             {liveConfirmationText}

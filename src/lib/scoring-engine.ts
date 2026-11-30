@@ -908,7 +908,7 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
 
   const introduccionEmpatica =
     estado === "modo_calma"
-      ? `Respira tranquilo/a: no tienes que decidir tu vida hoy. Armamos 3 hipótesis reversibles pensadas para explorar con calma desde ${profile.ciudad}, combinando tus señales en ${ejesEtiquetas.slice(0, 2).join(" y ")} con opciones realistas.`
+      ? `Explora a tu ritmo: no tienes que decidir tu vida hoy. Armamos 3 caminos reversibles pensados para tu realidad en ${profile.ciudad}, combinando tus preferencias en ${ejesEtiquetas.slice(0, 2).join(" y ")} con opciones oficiales reales.`
       : `A partir de tus respuestas y tu realidad en ${profile.ciudad}, cruzamos las 40 opciones oficiales para proponerte 3 caminos contrastados (técnico y universitario) alineados con ${ejesEtiquetas.slice(0, 2).join(" y ")}.`;
 
   return {

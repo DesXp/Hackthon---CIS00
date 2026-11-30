@@ -77,7 +77,7 @@ flowchart LR
 ---
 
 ## 4. Decisiones de Producto Acordadas (Listas para Implementación v2)
-* [x] **Identidad visual viva sin saturación:** Cabecera **Azul Marino `#122B5B`**, lienzo luminoso `#F5F7FA`, botones táctiles en **Naranja Coral `#E04F16`**, acentos semánticos **Esmeralda (`S/ 0` / 3 años)**, **Cobalto (universitaria)** y **Ámbar (Opción C / mudanza)**, con cinética rápida (`60–160ms`).
+* [x] **Identidad visual viva sin saturación:** Cabecera **Azul Marino `#0B1B3A`**, lienzo luminoso `#F8FAFC`, botones táctiles en **Naranja de Acción `#F25C1F`**, acentos semánticos **Verde de Éxito (`#16A34A` / `S/ 0` / 3 años)**, **Cobalto (universitaria)** y **Ámbar (Opción C / mudanza)**, con cinética rápida (`60–160ms`).
 * [x] **Chat flotante / pop-up acoplable sincronizado:** Ventana emergente compacta que se acopla con 1 clic para actualizar en tiempo real las 4 gráficas y las 3 rutas del lienzo derecho.
 * [x] **Sin login + Continuidad local Zero-PII:** Auto-guardado en navegador (`localStorage` sanitizado), **Exportar / Importar avance (`.json` anónimo)**, ficha **WhatsApp / PNG / PDF A4** y botón fijo **"Borrar sesión"**.
 * [ ] Validar prototipo visual actualizado (o pasar directo a construcción en `src/components/` y `POST /api/chat`).

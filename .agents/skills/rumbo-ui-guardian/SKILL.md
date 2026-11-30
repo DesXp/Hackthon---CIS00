@@ -8,7 +8,7 @@ Usa siempre este protocolo antes y después de cualquier cambio en `src/componen
 
 1. **Cambio quirúrgico y modular:** Edita solo los bloques necesarios; mantén cada archivo UI por debajo de 500–620 líneas y respeta la frontera Server/Client de Next.js 15 (`"use client"` solo en islas interactivas).
 2. **Estética oficial "Estudio Vivo Rumbo" (`docs/UI-GOVERNANCE.md`):**
-   - Modo diurno con vida y sin saturar (WCAG AA/AAA): Hero Azul Marino `#122B5B`, lienzo `#F5F7FA`, tarjetas `#FFFFFF`, CTA Naranja Coral Vivo `#E04F16` (`#C2410C` hover), Esmeralda `#059669`/`#047857` (3 años y `S/ 0`), Cobalto `#1D4ED8` (universitaria), Ámbar `#D97706`/`#92400E` (Opción C y alertas de mudanza).
+   - Modo diurno con vida y sin saturar (WCAG AA/AAA): Hero Azul Marino `#0B1B3A`, lienzo `#F8FAFC`, tarjetas `#FFFFFF`, CTA Naranja de Acción `#F25C1F` (`#D94A12` hover, borde `#B83B0B`), Verde de Éxito `#16A34A`/`#15803D` (3 años y `S/ 0`), Cobalto `#1D4ED8` (universitaria), Ámbar `#D97706`/`#92400E` (Opción C y alertas de mudanza).
    - Cinética ágil (`60ms–160ms cubic-bezier(0.19, 1, 0.22, 1)` solo en `transform`/`opacity`) y botones táctiles (`border-b-[3px]`, hundimiento `2px`).
    - Tipografía auto-hospedada (`@fontsource/bricolage-grotesque` + `@fontsource/dm-sans`) + `tabular-nums` en montos `S/` y años.
 3. **Prohibiciones estrictas Anti-Slop:**

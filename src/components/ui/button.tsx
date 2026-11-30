@@ -5,22 +5,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-all duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] disabled:pointer-events-none disabled:opacity-45 cursor-pointer select-none",
   {
     variants: {
       variant: {
+        default:
+          "bg-[#F25C1F] text-white border-b-4 border-[#B83B0B] hover:bg-[#D94A12] active:translate-y-[2px] active:border-b-0",
         primary:
-          "bg-[#F25C1F] text-white border-b-4 border-[#B83B0B] hover:bg-[#D94A12] active:translate-y-[2px] active:border-b-2",
+          "bg-[#F25C1F] text-white border-b-4 border-[#B83B0B] hover:bg-[#D94A12] active:translate-y-[2px] active:border-b-0",
         secondary:
-          "bg-[#0B1B3A] text-white border-b-4 border-[#071228] hover:bg-[#162C59] active:translate-y-[2px] active:border-b-2",
+          "bg-[#0B1B3A] text-white border-b-4 border-[#071228] hover:bg-[#162C59] active:translate-y-[2px] active:border-b-0",
         success:
-          "bg-[#16A34A] text-white border-b-4 border-[#15803D] hover:bg-[#15803D] active:translate-y-[2px] active:border-b-2",
+          "bg-[#16A34A] text-white border-b-4 border-[#15803D] hover:bg-[#15803D] active:translate-y-[2px] active:border-b-0",
         outline:
-          "bg-white text-[#0F172A] border border-[#CBD5E1] border-b-4 border-b-[#CBD5E1] hover:bg-[#F8FAFC] hover:border-[#0B1B3A] active:translate-y-[2px]",
+          "bg-white text-[#0F172A] border border-[#CBD5E1] border-b-4 border-b-[#94A3B8] hover:bg-[#F8FAFC] hover:border-[#0B1B3A] active:translate-y-[2px] active:border-b-2",
         outlineDark:
-          "bg-transparent text-white border border-white/30 border-b-4 border-b-white/20 hover:bg-white/10 active:translate-y-[2px]",
+          "bg-transparent text-white border border-white/30 border-b-4 border-b-white/20 hover:bg-white/10 active:translate-y-[2px] active:border-b-2",
         ghost:
           "bg-transparent text-[#0F172A] hover:bg-[#F1F5F9]",
+        link:
+          "bg-transparent text-[#0B1B3A] underline-offset-4 hover:underline hover:text-[#F25C1F] p-0 min-h-0",
       },
       size: {
         default: "min-h-12 px-5 py-3 text-base",
@@ -30,7 +34,7 @@ const buttonVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "primary",
+      variant: "default",
       size: "default",
     },
   }

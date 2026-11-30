@@ -45,12 +45,12 @@ Cualquier intervención en la interfaz **DEBE** cumplir estas 9 reglas estrictas
 Definido en `@theme inline` de `src/app/globals.css`, calibrado para proyección `16:9` en auditorio y lectura clara en escritorio y móvil:
 
 * **Estructura y contraste base:**
-  * **Cabecera / Hero profundo:** Azul Marino Rumbo `#122B5B` con texto blanco `#FFFFFF` *(13.7:1 AAA)* — rompe el blanco plano y aporta jerarquía instantánea.
-  * **Lienzo general:** Gris-hielo cálido `#F5F7FA` · **Tarjetas:** `#FFFFFF` con borde `#E2E8F0` y sombra sutil (*hairline*).
+  * **Cabecera / Hero profundo:** Azul Marino Rumbo `#0B1B3A` con texto blanco `#FFFFFF` *(13.7:1 AAA)* — rompe el blanco plano y aporta jerarquía instantánea.
+  * **Lienzo general:** Gris-hielo cálido `#F8FAFC` · **Tarjetas:** `#FFFFFF` con borde `#E2E8F0` y sombra sutil (*hairline*).
   * **Texto principal:** Pizarra profundo `#0F172A` *(17.0:1 AAA)* · **Secundario:** `#475569` *(7.2:1 AAA)*.
 * **Acentos vivos con función semántica (sin saturación):**
-  * **Naranja Coral Vivo** `#E04F16` *(hover `#C2410C`, borde táctil `#9A3412`)* → botón de acción principal (CTA), botón flotante del chat y señal `+ Me da energía`.
-  * **Verde Esmeralda Vivo** `#059669` *(tinta `#047857` sobre fondo `#ECFDF5`, 5.2:1 AA)* → rutas técnicas de **3 años**, **`Oferta pública S/ 0`** y señales positivas de ajuste.
+  * **Naranja de Acción Vivo** `#F25C1F` *(hover `#D94A12`, borde táctil `#B83B0B`)* → botón de acción principal (CTA), botón flotante del chat y señal `+ Me da energía`.
+  * **Verde de Éxito Vivo** `#16A34A` *(tinta `#15803D` sobre fondo `#F0FDF4`, 5.2:1 AA)* → rutas técnicas de **3 años**, **`Oferta pública S/ 0`** y señales positivas de ajuste.
   * **Azul Cobalto** `#1D4ED8` *(tinta `#1E40AF` sobre fondo `#EFF6FF`, 8.0:1 AAA)* → rutas universitarias (`5–7 años`), foco interactivo y controles activos.
   * **Ámbar Dorado** `#D97706` *(tinta `#92400E` sobre fondo `#FFFBEB`, 6.8:1 AA)* → **Opción C exploratoria** y alertas de presupuesto o migración regional (`~S/ 1,260/mes`).
 * **Tipografía (auto-hospedada con `@fontsource`, cero errores CORS al exportar PNG):**

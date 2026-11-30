@@ -41,9 +41,9 @@ Antes de generar o elegir pantallas en Google Stitch, respeta estas reglas del r
 
 * **Modo diurno con alto contraste (WCAG AA/AAA):**
   * Fondo lienzo: `#F5F7FA` / `#F8FAFC` · Tarjetas limpias: `#FFFFFF` con borde `#E2E8F0`.
-  * Banda Hero / Primario oscuro: Azul Marino `#0B1B3A` o `#122B5B` con texto `#FFFFFF`.
-  * CTA principal (acción / energía): Naranja Coral `#E04F16` / `#F25C1F` con relieve táctil (`border-b-4`).
-  * Esmeralda (técnica 3 años / `S/ 0` / progreso): `#059669` / `#16A34A`.
+  * Banda Hero / Primario oscuro: Azul Marino `#0B1B3A` con texto `#FFFFFF`.
+  * CTA principal (acción / energía): Naranja de Acción `#F25C1F` con relieve táctil (`border-b-4`, borde `#B83B0B`).
+  * Verde de Éxito (técnica 3 años / `S/ 0` / progreso): `#16A34A` / `#15803D`.
   * Cobalto (universitaria / foco): `#1D4ED8`.
   * Ámbar (Opción C / alerta mudanza `~S/ 1,260/mes`): `#D97706`.
 * **Prohibido (*Anti-Slop*):**
@@ -79,7 +79,7 @@ Core value proposition:
 
 Visual & Design System Rules:
 - Aesthetic: Editorial clarity (Cloudflare/Brilliant) + tactile playful energy on interactive controls (Duolingo-style 3D tactile buttons with solid bottom border).
-- Palette: Deep Navy (#0B1B3A / #122B5B) for hero & authority, Warm Ice Canvas (#F5F7FA), Crisp White cards (#FFFFFF, 20px radius, 1px #E2E8F0 border), Vibrant Coral Orange (#E04F16) for primary CTAs, Emerald Green (#059669) for 3-year technical routes & S/ 0 public options, Cobalt Blue (#1D4ED8) for university routes, Amber (#D97706) for exploratory Plan C & relocation alerts.
+- Palette: Deep Navy (#0B1B3A) for hero & authority, Warm Ice Canvas (#F8FAFC), Crisp White cards (#FFFFFF, 20px radius, 1px #E2E8F0 border), Vibrant Action Orange (#F25C1F) for primary CTAs, Success Green (#16A34A) for 3-year technical routes & S/ 0 public options, Cobalt Blue (#1D4ED8) for university routes, Amber (#D97706) for exploratory Plan C & relocation alerts.
 - Typography: Plus Jakarta Sans / Bricolage Grotesque for expressive headings + DM Sans for clean UI & tabular numerals (S/ amounts and years).
 - Strict Anti-Slop: NO dark purple/neon themes, NO glassmorphism, NO gradient text, NO sparkles/magic icons, NO radar/spider charts, NO login buttons, NO more than 3 data pills per career card.
 - Break the monotony of plain white boxes by using clean custom flat/editorial vector illustrations, asymmetric layouts, and clear visual hierarchy.
@@ -132,7 +132,7 @@ Design the Results Screen for "Rumbo · Orientador Vocacional" in Spanish (Peru)
 Requirements:
 - Top section (Hero of Results): 3 prominent side-by-side route cards (stacked on mobile 390px):
   * Plan A (Navy #0B1B3A accent): University route (e.g., Ingeniería de Software · 5 años).
-  * Plan B (Emerald #059669 accent): 3-year Technical route (e.g., Desarrollo de Software · 3 años · Opción pública S/ 0).
+  * Plan B (Success Green #16A34A accent): 3-year Technical route (e.g., Desarrollo de Software · 3 años · Opción pública S/ 0).
   * Plan C (Amber #D97706 accent): Exploratory / Hybrid route (e.g., Diseño Digital / Negocios).
   * Each card MUST have: Area icon, Career Title (24px bold), ONLY 3 clean chips (Duration, Clear Cost e.g. "Pública S/ 0 · Priv. hasta S/ 1,800/mes", and Ref. Initial Salary S/), a compact horizontal AI Transformation vs. Human Advantage bar, and a tactile Coral "Ver ruta" button.
 - Middle section: Clean side-by-side comparison table (desktop) / stacked comparison cards (mobile) + compact 4-step "Tu plan esta semana" progress tracker.

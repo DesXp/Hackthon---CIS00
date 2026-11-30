@@ -551,7 +551,7 @@ export function GuidedFlow({
             turno1Triaje === "bloqueo" && step === 1
               ? "No tienes que decidir hoy. Ocultamos el reloj para ir a tu ritmo."
               : step === 4
-                ? "Ya trazamos tus primeras señales. Responde con total honestidad."
+                ? "Ya identificamos tus áreas con más afinidad. Responde con total libertad."
                 : step === 6
                   ? "Ajusta tu ciudad y presupuesto para armar tus 3 caminos en soles."
                   : "Vas súper bien. No hay respuestas incorrectas."

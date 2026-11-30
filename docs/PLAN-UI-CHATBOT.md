@@ -8,7 +8,7 @@
 
 | Pilar de Producto | Especificación Concreta en Rumbo v2 |
 | :--- | :--- |
-| **Identidad visual viva sin saturación** | Cabecera hero en **Azul Marino Rumbo (`#122B5B`)** sobre lienzo suave (`#F5F7FA`) con tarjetas limpias (`#FFFFFF`), franjas superiores semánticas (**Esmeralda** Técnica/`S/ 0`, **Cobalto** Universitaria, **Ámbar** Opción C) y botones CTA en **Naranja Coral Vivo (`#E04F16`)**. |
+| **Identidad visual viva sin saturación** | Cabecera hero en **Azul Marino Rumbo (`#0B1B3A`)** sobre lienzo suave (`#F8FAFC`) con tarjetas limpias (`#FFFFFF`), franjas superiores semánticas (**Verde de Éxito `#16A34A`** Técnica/`S/ 0`, **Cobalto** Universitaria, **Ámbar** Opción C) y botones CTA en **Naranja de Acción (`#F25C1F`)**. |
 | **Cinética ágil y respuesta táctil** | Transiciones rápidas de **`60ms–160ms`** con curva **`cubic-bezier(0.19, 1, 0.22, 1)`** (solo `transform`/`opacity`), botones y tarjetas con borde táctil (`border-b-[3px]`) que bajan `2px` al presionar y sombras sutiles (*hairline*). |
 | **Chat flotante / pop-up acoplable sincronizado** | Botón/ventana flotante compacta (*"Hablar con Rumbo"*) que con 1 clic se acopla en panel lateral y **actualiza en tiempo real el lienzo visual derecho** (gráficas, filtros y 3 rutas) conforme avanza la conversación. |
 | **Descubrimiento conversacional lúdico (anti-formulario)** | Micro-tarjetas situacionales (SJT) embebidas en el chat con atajos **`1, 2, 3`** (`+ Me da energía`, `− Prefiero delegar`, `Nunca lo probé`), micro-reacciones empáticas de 2–3 frases y traductor de pasiones reales a carreras puente del catálogo. |
@@ -67,7 +67,7 @@ flowchart LR
 * Agregar pruebas unitarias en `tests/eval_benchmark.test.ts` para `/api/chat` y serialización Zero-PII.
 
 ### Bloque 3 — Interfaz Modular (`src/components/`, < 500 líneas c/u)
-* `LandingHero.tsx`: Portada `16:9` con banda superior **Azul Marino `#122B5B`**, selector dual (`Estudiante` / `Mamá o Papá`), sello Zero-PII, botón **"Retomar avance (.json)"** y **Galería Visual de 10 Historias (`P01`–`P10`)**.
+* `LandingHero.tsx`: Portada `16:9` con banda superior **Azul Marino `#0B1B3A`**, selector dual (`Estudiante` / `Mamá o Papá`), sello Zero-PII, botón **"Retomar avance (.json)"** y **Galería Visual de 10 Historias (`P01`–`P10`)**.
 * `WorkspaceShell.tsx`: Lienzo principal dinámico + barra superior de contexto, **Thinking Toggle** sanitizado, botón **"Guardar / Exportar avance"** y botón fijo **"Borrar sesión"**.
 * `FloatingChatAssistant.tsx`: Ventana de chat **flotante/pop-up** con botón de acoplar al costado izquierdo (`1 clic` alterna entre pop-up flotante y panel lateral sincronizado), burbujas cortas (2–3 frases), **Living Breadcrumb**, **cartas SJT táctiles embebidas** (`1, 2, 3`), chips de Modo Familia e historial descargable.
 * `LiveAnalyticsCanvas.tsx`: Las **4 gráficas clave en vivo** (barras horizontales de afinidad, línea de tiempo `3 vs. 5–7 años` + costo/mudanza, medidor doble IA vs. Humano, termómetro de presupuesto), **Dynamic Checklist**, barra **Tuners "¿Qué pasa si...?"** y las 3 `RouteCard` renovadas con *Audit Trail (`Ver por qué`)*.

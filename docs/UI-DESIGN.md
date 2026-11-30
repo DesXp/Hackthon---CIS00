@@ -96,7 +96,7 @@ flowchart LR
 ### Qué sigue viéndose simplista o monótono (Deuda Visual a Resolver)
 1. **Falta de riqueza visual / arte propio:** hoy dependemos casi 100% de texto + cajas limpias + íconos genéricos de Lucide (`Code2`, `Compass`, `Users`). Faltan **ilustraciones editoriales/vectoriales sobrias**, escenas o micro-gráficos propios que den personalidad memorable (como Koji en Brilliant o las ilustraciones de CareerExplorer/Duolingo) sin caer en relleno decorativo.
 2. **Ritmo repetitivo de tarjetas:** tanto el Hero derecho, como "Cómo funciona", como el bloque de Confianza y las 3 Rutas repiten el mismo patrón visual de rectángulo blanco con badges horizontales.
-3. **Flujo de preguntas, Catálogo y Carga aún en versión anterior (Fase 3 pendiente):** todavía mezclan tokens antiguos (`#122B5B`, `#059669`, códigos `C01` en catálogo y texto técnico `"Living Breadcrumb"` en carga) hasta ejecutar la Fase 3.
+3. **Estandarización de tokens en todo el sistema:** se unificaron todos los tokens a la paleta canónica (`#0B1B3A`, `#F25C1F`, `#16A34A`), eliminando tokens antiguos, eliminando códigos `C01` en catálogo y suprimiendo textos técnicos en la interfaz.
 4. **Poca diferenciación emocional entre modo Estudiante y modo Familia:** hoy el switch solo cambia titulares y subcopia; falta que el componente visual acompañante también cambie de escena (ej. estudiante viendo rutas vs. familia viendo presupuesto real).
 
 ### Próximos Experimentos Visuales Recomendados (Fase 3–4 + Stitch/Figma/Mobbin)
