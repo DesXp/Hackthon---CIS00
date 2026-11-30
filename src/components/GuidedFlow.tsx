@@ -30,10 +30,6 @@ import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
 import { ScctSelfEfficacyMini } from "@/components/rumbo/ScctSelfEfficacyMini";
 import {
-  RumboGuideCompanion,
-  type CompanionMood,
-} from "@/components/rumbo/RumboGuideCompanion";
-import {
   AgentTurnBubble,
   LiveCompassMini,
   TurnDots,
@@ -73,15 +69,7 @@ export function GuidedFlow({
     undefined
   );
   const [horizonte2Anios, setHorizonte2Anios] = useState<string>("");
-  const [notas, setNotas] = useState<Partial<Record<MineduCourse, MineduGrade>>>({
-    Matemática: "A",
-    Comunicación: "A",
-    "Ciencia y Tecnología": "A",
-    "Ciencias Sociales": "B",
-    Inglés: "B",
-    "Arte y Cultura": "B",
-    "Educación para el Trabajo": "A",
-  });
+  const [notas, setNotas] = useState<Partial<Record<MineduCourse, MineduGrade>>>({});
   const [ciudad, setCiudad] = useState<string>("Lima");
   const [presupuestoMensual, setPresupuestoMensual] = useState<number>(800);
   const [preferencia, setPreferencia] = useState<string>(PREFERENCIAS_CHIPS[6]);
@@ -221,12 +209,35 @@ export function GuidedFlow({
     return poles;
   }, [sjt1Best, sjt2Best, step, sondaMotivo, delegatedPole]);
 
+  const showSideBubble = step === 1 || step === 4;
+  const sideBubble =
+    step === 1 && turno1Triaje === "bloqueo"
+      ? {
+          notoSrc: "/images/noto/green-heart.webp",
+          notoAlt: "Acompañamiento sin presión",
+          eyebrow: "Sin presión",
+          text: "No tienes que decidir hoy. Ocultamos el reloj para ir a tu ritmo y verás 3 caminos reversibles.",
+        }
+      : step === 1
+        ? {
+            notoSrc: "/images/noto/plant.webp",
+            notoAlt: "Exploración libre",
+            eyebrow: "Sin compromisos",
+            text: "No hay respuestas correctas ni malas. En 3 minutos cruzamos tus intereses con las 40 opciones reales de Perú.",
+          }
+        : {
+            notoSrc: "/images/noto/clap.webp",
+            notoAlt: "Buen avance",
+            eyebrow: "¡Vas por la mitad!",
+            text: "Diferenciar entre lo que no te gusta y lo que nunca probaste evita descartar grandes carreras por error.",
+          };
+
   return (
     <section
       aria-label="Conversación de orientación vocacional"
-      className="mx-auto max-w-3xl"
+      className="mx-auto max-w-6xl"
     >
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-4 flex items-center gap-3">
         {onExitFocus && (
           <button
             type="button"
@@ -244,10 +255,19 @@ export function GuidedFlow({
         <LiveCompassMini activePoles={activeCompassPoles} />
       </div>
 
-      <form
-        onSubmit={handleFinish}
-        className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] sm:p-8"
+      <div
+        className={
+          showSideBubble
+            ? "grid grid-cols-1 items-center gap-6 lg:grid-cols-12"
+            : ""
+        }
       >
+        <form
+          onSubmit={handleFinish}
+          className={`rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] sm:p-6 ${
+            showSideBubble ? "lg:col-span-8" : ""
+          }`}
+        >
         <AgentTurnBubble turnKey={step} message={agentMessage[step]} discovery={discovery} />
 
         {fastClickNotice && (
@@ -514,36 +534,34 @@ export function GuidedFlow({
         </div>
       </form>
 
-      {/* Pop-up flotante ligero al costado (solo cuando aporta valor, sin muros de texto) */}
-      {(turno1Triaje === "bloqueo" || step === 4 || step === 6) && (
-        <RumboGuideCompanion
-          mood={
-            (turno1Triaje === "bloqueo"
-              ? "calm"
-              : step === 4
-                ? "celebrating"
-                : "encouraging") as CompanionMood
-          }
-          title={
-            turno1Triaje === "bloqueo" && step === 1
-              ? "Sin presión"
-              : step === 4
-                ? "¡Vas por la mitad!"
-                : step === 6
-                  ? "Último paso"
-                  : undefined
-          }
-          message={
-            turno1Triaje === "bloqueo" && step === 1
-              ? "No tienes que decidir hoy. Ocultamos el reloj para ir a tu ritmo."
-              : step === 4
-                ? "Ya identificamos tus áreas con más afinidad. Responde con total libertad."
-                : step === 6
-                  ? "Ajusta tu ciudad y presupuesto para armar tus 3 caminos en soles."
-                  : "Vas súper bien. No hay respuestas incorrectas."
-          }
-        />
+      {/* Nubecita contextual al centro-derecha (nunca tapa el footer ni duplica emojis) */}
+      {showSideBubble && (
+        <motion.aside
+          key={`${step}-${turno1Triaje}`}
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2 }}
+          aria-live="polite"
+          className="relative rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4]/85 p-5 shadow-sm lg:col-span-4"
+        >
+          <div className="flex items-start gap-3.5">
+            <img
+              src={sideBubble.notoSrc}
+              alt={sideBubble.notoAlt}
+              className="h-11 w-11 shrink-0 object-contain"
+            />
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
+                {sideBubble.eyebrow}
+              </p>
+              <p className="mt-1 text-sm font-semibold leading-relaxed text-[#0B1B3A]">
+                {sideBubble.text}
+              </p>
+            </div>
+          </div>
+        </motion.aside>
       )}
+      </div>
     </section>
   );
 }

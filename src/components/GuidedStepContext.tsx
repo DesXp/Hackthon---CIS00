@@ -49,125 +49,129 @@ export function GuidedStep5({
   const possiblePii = CLIENT_PII_HINT_REGEX.test(horizonte2Anios);
 
   return (
-    <div className="space-y-6">
-      <div>
-        <span className="inline-block rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
-          Paso 5 · Tu horizonte a 2 años
-        </span>
-        <h2 className="mt-2.5 text-2xl font-extrabold leading-tight text-[#0B1B3A] sm:text-[28px]">
-          Imagina una mañana concreta dentro de 2 años
-        </h2>
-        <p className="mt-1.5 text-base text-[#475569]">
-          Elige qué problema te gustaría resolver y toca tu nivel en cada curso.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {EFT_INSPIRACION_CHIPS.map((chip) => {
-          const active = horizonte2Anios === chip;
-          return (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => onChangeHorizonte(chip)}
-              className={`min-h-10 cursor-pointer rounded-xl border-2 px-3.5 py-2 text-left text-sm font-bold transition-all ${
-                active
-                  ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
-                  : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0B1B3A]"
-              }`}
-            >
-              {chip}
-            </button>
-          );
-        })}
-      </div>
-
-      <div>
-        <label
-          htmlFor="horizonte-input"
-          className="block text-sm font-bold text-[#0F172A]"
-        >
-          O escribe tu propia idea (opcional)
-        </label>
-        <textarea
-          id="horizonte-input"
-          rows={2}
-          maxLength={300}
-          value={horizonte2Anios}
-          onChange={(e) => onChangeHorizonte(e.target.value)}
-          placeholder="Ej. Diseñar apps, trabajar en laboratorio, crear un negocio..."
-          className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:outline-none focus:ring-2 focus:ring-[#0B1B3A]/15"
-        />
-        <div className="mt-1.5 flex items-center justify-between text-xs">
-          <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Sin registro · No escribas tu nombre, DNI ni colegio
-          </span>
-          <span className="tabular-nums text-[#475569]">
-            {horizonte2Anios.length}/300
-          </span>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Columna izquierda: Horizonte cercano (EFT 2 años) + Valor ocupacional */}
+      <div className="space-y-4 lg:col-span-7">
+        <div>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            Elige una actividad o escribe tu idea (horizonte 2 años)
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {EFT_INSPIRACION_CHIPS.map((chip) => {
+              const active = horizonte2Anios === chip;
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => onChangeHorizonte(chip)}
+                  className={`cursor-pointer rounded-xl border-2 px-3 py-2 text-left text-xs font-bold leading-snug transition-all sm:text-sm ${
+                    active
+                      ? "border-[#0B1B3A] bg-[#0B1B3A] text-white shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0B1B3A] hover:bg-[#EEF2F8]/50"
+                  }`}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {possiblePii && (
-          <div
-            role="status"
-            className="mt-2 flex items-start gap-2 rounded-xl border border-[#F25C1F]/35 bg-[#FFF4EE] px-3.5 py-2.5 text-sm text-[#B83B0B]"
+        <div>
+          <label
+            htmlFor="horizonte-input"
+            className="sr-only"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>
-              Detectamos un posible dato personal. Puedes borrarlo; igual lo ocultaremos automáticamente.
+            O escribe tu propia idea (opcional)
+          </label>
+          <textarea
+            id="horizonte-input"
+            rows={2}
+            maxLength={300}
+            value={horizonte2Anios}
+            onChange={(e) => onChangeHorizonte(e.target.value)}
+            placeholder="O escribe con tus palabras (ej. diseñar apps, trabajar en laboratorio, crear un negocio...)"
+            className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:outline-none focus:ring-2 focus:ring-[#0B1B3A]/15"
+          />
+          <div className="mt-1 flex items-center justify-between text-[11px]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Sin registro · No escribas tu nombre, DNI ni colegio
+            </span>
+            <span className="tabular-nums text-[#475569]">
+              {horizonte2Anios.length}/300
             </span>
           </div>
-        )}
-      </div>
 
-      {/* Valor ocupacional prioritario (Dawis & Lofquist, opcional) */}
-      <div>
-        <p className="mb-2 text-sm font-extrabold text-[#0B1B3A]">
-          ¿Qué valoras más en tu futuro trabajo? (Opcional)
-        </p>
-        <div
-          role="radiogroup"
-          aria-label="Valor ocupacional prioritario"
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-        >
-          {VALORES_OCUPACIONALES_OPCIONES.map((op) => {
-            const active = valorOcupacional === op.id;
-            return (
-              <button
-                key={op.id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => onChangeValorOcupacional(op.id)}
-                className={`cursor-pointer rounded-xl border-2 px-3.5 py-2.5 text-left transition-all ${
-                  active
-                    ? "border-[#0B1B3A] bg-[#EEF2F8]/80"
-                    : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
-                }`}
-              >
-                <p className="text-sm font-extrabold text-[#0B1B3A]">{op.titulo}</p>
-                <p className="mt-0.5 text-xs text-[#475569]">{op.subtitulo}</p>
-              </button>
-            );
-          })}
+          {possiblePii && (
+            <div
+              role="status"
+              className="mt-1.5 flex items-start gap-2 rounded-xl border border-[#F25C1F]/35 bg-[#FFF4EE] px-3 py-2 text-xs text-[#B83B0B]"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                Detectamos un posible dato personal. Puedes borrarlo; igual lo ocultaremos automáticamente.
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            ¿Qué valoras más al trabajar? (Opcional)
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Valor ocupacional prioritario"
+            className="grid grid-cols-2 gap-2"
+          >
+            {VALORES_OCUPACIONALES_OPCIONES.map((op) => {
+              const active = valorOcupacional === op.id;
+              return (
+                <button
+                  key={op.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onChangeValorOcupacional(op.id)}
+                  className={`cursor-pointer rounded-xl border-2 px-3 py-2 text-left transition-all ${
+                    active
+                      ? "border-[#0B1B3A] bg-[#EEF2F8]/80"
+                      : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]/50"
+                  }`}
+                >
+                  <p className="text-xs font-extrabold text-[#0B1B3A] sm:text-sm">
+                    {op.titulo}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Notas MINEDU en botones táctiles AD / A / B / C (cero selects aburridos) */}
-      <div>
-        <p className="mb-2.5 text-sm font-extrabold text-[#0B1B3A]">
-          Toca tu nivel en cada curso del colegio (MINEDU)
-        </p>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      {/* Columna derecha: Notas MINEDU (opcionales, sin pre-marcar falso) */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 lg:col-span-5">
+        <div className="mb-3">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            Tus notas del colegio (MINEDU · Opcional)
+          </p>
+          <p className="mt-0.5 text-xs text-[#475569]">
+            Marca solo los cursos que quieras considerar para afinar tus 3 rutas.
+          </p>
+        </div>
+
+        <div className="space-y-2">
           {MINEDU_COURSES.map((course) => {
-            const current = notas[course] ?? "B";
+            const current = notas[course];
             return (
               <div
                 key={course}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5"
               >
-                <span className="text-sm font-bold text-[#0F172A]">{course}</span>
+                <span className="text-xs font-bold text-[#0F172A] sm:text-sm">
+                  {course}
+                </span>
                 <div
                   role="group"
                   aria-label={`Nota en ${course}`}
@@ -181,12 +185,12 @@ export function GuidedStep5({
                         type="button"
                         aria-pressed={active}
                         onClick={() => onChangeNota(course, g.valor)}
-                        className={`h-9 min-w-9 cursor-pointer rounded-lg px-2 text-xs font-extrabold transition-all ${
+                        className={`h-8 min-w-8 cursor-pointer rounded-lg px-1.5 text-xs font-extrabold transition-all ${
                           active
                             ? g.valor === "AD" || g.valor === "A"
                               ? "bg-[#16A34A] text-white shadow-xs"
                               : "bg-[#0B1B3A] text-white shadow-xs"
-                            : "border border-[#CBD5E1] bg-white text-[#475569] hover:border-[#0B1B3A]"
+                            : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:border-[#0B1B3A] hover:bg-white"
                         }`}
                       >
                         {g.label}
@@ -231,69 +235,60 @@ export function GuidedStep6({
   const isOutsideLima = ciudad !== "Lima";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <span className="inline-block rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
-          Último paso · Tu realidad en Perú
-        </span>
-        <h2 className="mt-2.5 text-2xl font-extrabold leading-tight text-[#0B1B3A] sm:text-[28px]">
-          Ajustemos las 3 rutas a tu ciudad y presupuesto
-        </h2>
-      </div>
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Columna izquierda: Presupuesto + Ciudad */}
+      <div className="space-y-4 lg:col-span-6">
+        <div>
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+              Presupuesto mensual aproximado
+            </span>
+            <span className="rounded-full bg-[#F0FDF4] px-3 py-0.5 text-sm font-extrabold tabular-nums text-[#15803D]">
+              S/ {presupuestoMensual.toLocaleString("es-PE")}/mes
+            </span>
+          </div>
 
-      {/* Presets táctiles de presupuesto en soles */}
-      <div>
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-extrabold text-[#0B1B3A]">
-            Presupuesto mensual aproximado
-          </span>
-          <span className="rounded-full bg-[#F0FDF4] px-3 py-0.5 text-sm font-extrabold tabular-nums text-[#15803D]">
-            S/ {presupuestoMensual.toLocaleString("es-PE")}/mes
-          </span>
+          <div className="grid grid-cols-2 gap-2">
+            {BUDGET_PRESETS.map((preset) => {
+              const active = presupuestoMensual === preset.value;
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onChangePresupuesto(preset.value)}
+                  className={`cursor-pointer rounded-xl border-2 p-2.5 text-left transition-all ${
+                    active
+                      ? "border-[#16A34A] bg-[#F0FDF4] shadow-xs"
+                      : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]"
+                  }`}
+                >
+                  <p className="text-sm font-extrabold tabular-nums text-[#0B1B3A]">
+                    {preset.label}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[#475569]">{preset.sub}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <input
+            id="presupuesto-range"
+            aria-label="Ajustar presupuesto mensual en soles"
+            type="range"
+            min={0}
+            max={2500}
+            step={100}
+            value={presupuestoMensual}
+            onChange={(e) => onChangePresupuesto(Number(e.target.value))}
+            className="mt-3 w-full accent-[#16A34A]"
+          />
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {BUDGET_PRESETS.map((preset) => {
-            const active = presupuestoMensual === preset.value;
-            return (
-              <button
-                key={preset.value}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onChangePresupuesto(preset.value)}
-                className={`cursor-pointer rounded-2xl border-2 p-3 text-left transition-all ${
-                  active
-                    ? "border-[#16A34A] bg-[#F0FDF4] shadow-xs"
-                    : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
-                }`}
-              >
-                <p className="text-base font-extrabold tabular-nums text-[#0B1B3A]">
-                  {preset.label}
-                </p>
-                <p className="text-xs font-semibold text-[#475569]">{preset.sub}</p>
-              </button>
-            );
-          })}
-        </div>
-
-        <input
-          id="presupuesto-range"
-          aria-label="Ajustar presupuesto mensual en soles"
-          type="range"
-          min={0}
-          max={2500}
-          step={100}
-          value={presupuestoMensual}
-          onChange={(e) => onChangePresupuesto(Number(e.target.value))}
-          className="mt-3 w-full accent-[#16A34A]"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="ciudad-select"
-            className="block text-sm font-bold text-[#0F172A]"
+            className="block text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]"
           >
             Tu ciudad o región
           </label>
@@ -301,7 +296,7 @@ export function GuidedStep6({
             id="ciudad-select"
             value={ciudad}
             onChange={(e) => onChangeCiudad(e.target.value)}
-            className="mt-1.5 min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
+            className="mt-1.5 min-h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
           >
             {CIUDADES_PERU.map((c) => (
               <option key={c} value={c}>
@@ -311,10 +306,19 @@ export function GuidedStep6({
           </select>
         </div>
 
+        {isOutsideLima && (
+          <div className="rounded-xl border border-[#F25C1F]/30 bg-[#FFF4EE] px-3.5 py-2 text-xs text-[#B83B0B]">
+            <strong>{ciudad}:</strong> incluiremos referencia de mudanza (~S/ 1,260/mes) y opciones locales en tu Modo Familia.
+          </div>
+        )}
+      </div>
+
+      {/* Columna derecha: Duda principal + Prioridad + Modo Familia */}
+      <div className="space-y-4 lg:col-span-6">
         <div>
           <label
             htmlFor="preocupacion-select"
-            className="block text-sm font-bold text-[#0F172A]"
+            className="block text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]"
           >
             Tu mayor duda al elegir
           </label>
@@ -322,7 +326,7 @@ export function GuidedStep6({
             id="preocupacion-select"
             value={preocupacion}
             onChange={(e) => onChangePreocupacion(e.target.value)}
-            className="mt-1.5 min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
+            className="mt-1.5 min-h-10 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
           >
             {PREOCUPACIONES_CHIPS.map((p) => (
               <option key={p} value={p}>
@@ -331,54 +335,48 @@ export function GuidedStep6({
             ))}
           </select>
         </div>
-      </div>
 
-      {isOutsideLima && (
-        <div className="rounded-xl border border-[#F25C1F]/30 bg-[#FFF4EE] px-4 py-2.5 text-sm text-[#B83B0B]">
-          <strong>{ciudad}:</strong> incluiremos referencia de mudanza (~S/ 1,260/mes) y opciones locales en tu Modo Familia.
+        <div>
+          <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            ¿Qué prioridad pesa más hoy?
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {PREFERENCIAS_CHIPS.map((chip) => {
+              const active = preferencia === chip;
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => onChangePreferencia(chip)}
+                  className={`cursor-pointer rounded-xl border-2 px-3 py-1.5 text-xs font-bold transition-all ${
+                    active
+                      ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
+                      : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0B1B3A]"
+                  }`}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
 
-      <div>
-        <p className="mb-2 text-sm font-bold text-[#0F172A]">
-          ¿Qué prioridad pesa más hoy?
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {PREFERENCIAS_CHIPS.map((chip) => {
-            const active = preferencia === chip;
-            return (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => onChangePreferencia(chip)}
-                className={`min-h-10 cursor-pointer rounded-xl border-2 px-3.5 py-2 text-sm font-bold transition-all ${
-                  active
-                    ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
-                    : "border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#0B1B3A]"
-                }`}
-              >
-                {chip}
-              </button>
-            );
-          })}
-        </div>
+        <label
+          htmlFor="presion-familiar-check"
+          className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 hover:border-[#0B1B3A]/40"
+        >
+          <input
+            id="presion-familiar-check"
+            type="checkbox"
+            checked={presionFamiliar}
+            onChange={(e) => onChangePresionFamiliar(e.target.checked)}
+            className="mt-0.5 h-5 w-5 rounded accent-[#0B1B3A]"
+          />
+          <span className="text-xs font-medium leading-snug text-[#0F172A] sm:text-sm">
+            En casa esperan una carrera específica y quiero preparar una guía clara para conversarlo juntos (<strong>Modo Familia</strong>).
+          </span>
+        </label>
       </div>
-
-      <label
-        htmlFor="presion-familiar-check"
-        className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4"
-      >
-        <input
-          id="presion-familiar-check"
-          type="checkbox"
-          checked={presionFamiliar}
-          onChange={(e) => onChangePresionFamiliar(e.target.checked)}
-          className="mt-0.5 h-5 w-5 rounded accent-[#0B1B3A]"
-        />
-        <span className="text-sm font-medium leading-snug text-[#0F172A]">
-          En casa esperan una carrera específica y quiero preparar una guía clara para conversarlo juntos (<strong>Modo Familia</strong>).
-        </span>
-      </label>
     </div>
   );
 }
