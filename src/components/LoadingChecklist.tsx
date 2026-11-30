@@ -19,12 +19,12 @@ interface LoadingChecklistProps {
 const STEPS = [
   {
     id: "interests",
-    title: "Analizando tus intereses y actividades favoritas",
+    title: "Analizando tus respuestas",
     detail: "Identificando qué tipo de retos te dan más energía en el día a día.",
   },
   {
     id: "catalog",
-    title: "Comparando carreras oficiales en Perú",
+    title: "Cruzando con 40 carreras oficiales",
     detail: "Revisando duración, salida laboral y sueldos iniciales referenciales.",
   },
   {
@@ -34,7 +34,7 @@ const STEPS = [
   },
   {
     id: "routes",
-    title: "Armando tus 3 caminos reversibles (Plan A, B y C)",
+    title: "Generando 3 rutas reversibles",
     detail: "Preparando la ficha clara para conversar con calma en casa.",
   },
 ];

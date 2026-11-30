@@ -5,7 +5,8 @@ export const API_SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Strict-Transport-Security":
+    "max-age=63072000; includeSubDomains; preload",
   "Cache-Control": "no-store",
 };
 
