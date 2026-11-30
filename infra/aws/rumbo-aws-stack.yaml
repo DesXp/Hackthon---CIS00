@@ -1,0 +1,216 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Rumbo Vocacional IA (Peru) — Stack AWS serverless minimo privilegio y bajo costo:
+  DynamoDB (sesiones anonimas con TTL + rate limiting), IAM Compute Role para AWS Amplify Hosting
+  (DynamoDB + Amazon Bedrock Nova Lite/Micro + SSM Standard SecureString) y AWS Budgets.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Entorno de despliegue (dev, staging, prod).
+
+  DynamoBillingMode:
+    Type: String
+    Default: PROVISIONED
+    AllowedValues:
+      - PROVISIONED
+      - PAY_PER_REQUEST
+    Description: >
+      PROVISIONED (5 RCU / 5 WCU) entra 100% en AWS Always-Free Tier (USD 0) y actua como techo anti-abuso.
+      PAY_PER_REQUEST (On-Demand) escala automaticamente pero cobra WRU/RRU desde la primera peticion.
+
+  ProvisionedReadCapacity:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    MaxValue: 25
+    Description: RCUs en modo PROVISIONED (hasta 25 gratis en Always-Free Tier por cuenta).
+
+  ProvisionedWriteCapacity:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    MaxValue: 25
+    Description: WCUs en modo PROVISIONED (hasta 25 gratis en Always-Free Tier por cuenta).
+
+  EnablePointInTimeRecovery:
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: >
+      Activar PITR en DynamoDB (~USD 0.20/GB-mes). Mantener en false para piloto gratuito
+      o true en produccion con retencion corta.
+
+  MonthlyBudgetLimitUsd:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 500
+    Description: Tope mensual de alerta en AWS Budgets (USD).
+
+  BudgetAlertEmail:
+    Type: String
+    Default: ""
+    Description: Correo opcional para recibir alertas al 50%, 80% y 100% del presupuesto mensual.
+
+Conditions:
+  IsProvisioned: !Equals [!Ref DynamoBillingMode, "PROVISIONED"]
+  EnablePitr: !Equals [!Ref EnablePointInTimeRecovery, "true"]
+  HasAlertEmail: !Not [!Equals [!Ref BudgetAlertEmail, ""]]
+
+Resources:
+  # 1. Tabla DynamoDB unica para sesiones anonimas (PK=SESSION#<hmac>) y rate limit (PK=RL#<scope>#<ipHash>)
+  RumboSessionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "rumbo-sessions-${Environment}"
+      BillingMode: !Ref DynamoBillingMode
+      ProvisionedThroughput: !If
+        - IsProvisioned
+        - ReadCapacityUnits: !Ref ProvisionedReadCapacity
+          WriteCapacityUnits: !Ref ProvisionedWriteCapacity
+        - !Ref AWS::NoValue
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: !If [EnablePitr, true, false]
+      Tags:
+        - Key: Project
+          Value: rumbo-vocacional-ia
+        - Key: Environment
+          Value: !Ref Environment
+
+  # 2. IAM Compute Role nativo para AWS Amplify Hosting SSR (0 access keys estaticas)
+  RumboAmplifyComputeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "rumbo-amplify-compute-role-${Environment}"
+      Description: Rol de minimo privilegio para Next.js SSR en AWS Amplify Hosting (DynamoDB + Bedrock Nova + SSM).
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - amplify.amazonaws.com
+            Action:
+              - sts:AssumeRole
+      Policies:
+        - PolicyName: !Sub "rumbo-least-privilege-${Environment}"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # DynamoDB: solo operaciones puntuales por clave (PROHIBIDO Scan/DeleteTable)
+              - Sid: DynamoDbPointOperationsOnly
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                Resource:
+                  - !GetAtt RumboSessionsTable.Arn
+
+              # Amazon Bedrock: restringido exclusivamente a modelos Amazon Nova autorizados
+              - Sid: BedrockNovaModelsOnly
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-lite-v1:0"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-micro-v1:0"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0"
+
+              # SSM Parameter Store Standard SecureString (USD 0/mes) para leer SERVER_PEPPER
+              - Sid: SsmReadPepperOnly
+                Effect: Allow
+                Action:
+                  - ssm:GetParameter
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/rumbo/${Environment}/*"
+
+              # CloudWatch Logs basicos para observabilidad SSR sin payloads sensibles
+              - Sid: CloudWatchLogsWrite
+                Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource:
+                  - !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/amplify/*"
+
+  # 3. Alarma financiera preventiva en AWS Budgets (solo si se proporciona correo)
+  RumboMonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasAlertEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "rumbo-vocacional-monthly-${Environment}"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetLimitUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+
+Outputs:
+  DynamoDbTableName:
+    Description: Valor para la variable de entorno RUMBO_DYNAMODB_TABLE en AWS Amplify.
+    Value: !Ref RumboSessionsTable
+
+  AmplifyComputeRoleArn:
+    Description: ARN del IAM Compute Role para asignar en AWS Amplify Hosting -> App Settings -> IAM roles.
+    Value: !GetAtt RumboAmplifyComputeRole.Arn
+
+  SsmPepperParameterPath:
+    Description: Ruta recomendada para crear el parametro SecureString con aws ssm put-parameter.
+    Value: !Sub "/rumbo/${Environment}/session-pepper"
+
+  AwsRegionOutput:
+    Description: Region AWS desplegada.
+    Value: !Ref AWS::Region

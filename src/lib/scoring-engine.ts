@@ -683,8 +683,8 @@ function buildModoFamilia(
     .join("\n");
 
   const resumenPadres =
-    `Hola familia: este resumen busca facilitar una conversación serena y con datos oficiales sobre el futuro de su hijo/a en ${student.ciudad}. ` +
-    `Sus principales señales de energía y fortaleza se alinean con ${rutas[0].datosOficialesCsv.area} y ${rutas[1].datosOficialesCsv.area}, respetando un presupuesto referencial de S/ ${student.presupuestoMensual}/mes. ` +
+    `Hola familia: este resumen busca facilitar una conversación serena y con datos oficiales sobre las opciones vocacionales en ${student.ciudad}. ` +
+    `Las áreas con mayor afinidad exploradas son ${rutas[0].datosOficialesCsv.area} y ${rutas[1].datosOficialesCsv.area}. ` +
     `Proponemos comparar 3 rutas reversibles —incluyendo al menos una alternativa técnica corta de 3 años— antes de comprometer matrícula.`;
 
   const alertaCostosOcultos = isRegional

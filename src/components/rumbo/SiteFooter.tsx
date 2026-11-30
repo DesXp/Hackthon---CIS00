@@ -38,9 +38,8 @@ export function SiteFooter({
             </p>
             <p className="max-w-lg text-xs leading-relaxed text-[#475569]">
               Información basada en fuentes oficiales abiertas del Ministerio de
-              Educación (MINEDU) y SUNEDU. Apoyo emocional gratuito en Perú:{" "}
-              <strong>Línea 113 op. 5 (MINSA)</strong> ·{" "}
-              <strong>Línea 100 (MIMP)</strong>.
+              Educación (MINEDU) y SUNEDU. Apoyo y orientación emocional gratuita en Perú:{" "}
+              <strong>Línea 113 op. 5 (MINSA)</strong>.
             </p>
           </div>
 
