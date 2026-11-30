@@ -23,6 +23,10 @@ import {
 import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
 import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
+import {
+  RumboGuideCompanion,
+  type CompanionMood,
+} from "@/components/rumbo/RumboGuideCompanion";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -235,8 +239,14 @@ export function GuidedFlow({
           })}
         </div>
 
-        <span className="shrink-0 rounded-full bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
-          {REMAINING_MINS[step]}
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums ${
+            turno1Triaje === "bloqueo"
+              ? "bg-[#F0FDF4] text-[#15803D]"
+              : "bg-[#EEF2F8] text-[#0B1B3A]"
+          }`}
+        >
+          {turno1Triaje === "bloqueo" ? "Modo Calma · Sin prisa" : REMAINING_MINS[step]}
         </span>
       </div>
 
@@ -258,13 +268,30 @@ export function GuidedFlow({
           </span>
         </div>
 
-        {step === 4 && (
-          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-[#16A34A]/25 bg-[#F0FDF4] px-4 py-3 text-sm font-bold text-[#15803D]">
-            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden="true" />
-            <span>
-              ¡Excelente avance! Ya vas por la mitad y tenemos tus primeras señales de interés.
-            </span>
-          </div>
+        {step > 1 && (
+          <RumboGuideCompanion
+            compact
+            mood={
+              (turno1Triaje === "bloqueo"
+                ? "calm"
+                : step === 4
+                  ? "celebrating"
+                  : step === 6
+                    ? "encouraging"
+                    : "curious") as CompanionMood
+            }
+            message={
+              step === 2
+                ? "Imagina que estás en esta feria escolar. Primero toca la opción que más energía te daría."
+                : step === 3
+                  ? "¡Buen ritmo! Ahora probemos otra situación práctica para afinar tus intereses."
+                  : step === 4
+                    ? "¡Ya vas por la mitad! Dime con total sinceridad si delegaste esa tarea porque no te gusta o porque nunca la probaste."
+                    : step === 5
+                      ? "No pensemos en 20 años: solo imagina una mañana bonita dentro de 2 años."
+                      : "¡Último paso! Ajustemos tu ciudad y presupuesto para armar tus 3 caminos reales en soles."
+            }
+          />
         )}
 
         {fastClickNotice && (
@@ -346,14 +373,7 @@ export function GuidedFlow({
                   })}
                 </div>
 
-                {turno1Triaje === "bloqueo" && (
-                  <div className="rounded-2xl border border-[#16A34A]/35 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
-                    <p className="font-extrabold text-[#15803D]">Modo Calma activado</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-                      Casi 4 de cada 10 adolescentes (39%, OCDE) sienten lo mismo. Iremos paso a paso y recibirás micro-retos gratuitos de 7 días para probar sin compromiso.
-                    </p>
-                  </div>
-                )}
+                {turno1Triaje === "bloqueo" && <RumboGuideCompanion />}
 
                 <ScienceInsightNote
                   badge="Psicología Adolescente"
