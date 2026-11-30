@@ -366,9 +366,13 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         </main>
       )}
 
-      {/* VISTAS INTERNAS (Catálogo / Preguntas / Carga / Resultados) */}
+      {/* VISTAS INTERNAS (Catálogo ancho max-w-7xl / Preguntas / Carga / Resultados) */}
       {viewMode !== "landing" && (
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+        <main
+          className={`mx-auto w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 ${
+            viewMode === "catalog" ? "max-w-7xl" : "max-w-6xl"
+          }`}
+        >
           {viewMode === "catalog" && (
             <CareerExplorerPanel
               items={catalogItems}

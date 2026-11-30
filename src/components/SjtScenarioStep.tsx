@@ -8,7 +8,6 @@ import {
   MinusCircle,
   RotateCcw,
 } from "lucide-react";
-import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
 
 interface SjtOption<T extends string> {
   polo: T;
@@ -266,13 +265,6 @@ export function SjtScenarioStep<T extends string>({
           </p>
         </div>
       )}
-
-      <ScienceInsightNote
-        badge="Psicometría SJT"
-        question="¿Por qué elegimos 1 actividad que da energía y 1 que delegarías?"
-        explanation="Los tests clásicos de 'del 1 al 5' suelen fallar porque es fácil marcar que todo te gusta. Pedirte elegir el contraste real en una escena concreta (Juicio Situacional Pick Best / Pick Worst) reduce el sesgo y refleja mejor tus preferencias reales sin estereotipos."
-        source="Psicología Vocacional Moderna (SJT · Lee et al., 2025)"
-      />
 
       <button
         type="button"

@@ -3,20 +3,24 @@
 import React, { useMemo, useState } from "react";
 import {
   Check,
-  GraduationCap,
+  Eye,
+  LayoutGrid,
   Plus,
   Scale,
   Search,
-  Wrench,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { CareerCsvRow } from "@/lib/schemas";
-import { getCareerCostInfo } from "@/lib/career-ui-meta";
+import {
+  getCareerCostInfo,
+  getCareerSalaryRange,
+} from "@/lib/career-ui-meta";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
 import { CatalogCareerDetail } from "@/components/rumbo/CatalogCareerDetail";
-import { CatalogComparatorDialog } from "@/components/rumbo/CatalogComparatorDialog";
+import { CatalogCompareGrid } from "@/components/rumbo/CatalogCompareGrid";
 
 export interface CatalogExplorerItem {
   career: CareerCsvRow;
@@ -34,20 +38,25 @@ interface CareerExplorerPanelProps {
 }
 
 type TypeFilter = "todas" | "tecnica" | "universitaria" | "publica";
+type CatalogTab = "explorar" | "comparar";
 
 const SEMANTIC_ALIASES: Record<string, string[]> = {
   programacion: ["software", "sistemas", "computacion", "datos", "informatica", "web", "redes"],
   codigo: ["software", "sistemas", "computacion", "datos", "redes"],
   ti: ["software", "sistemas", "redes", "ciberseguridad", "datos"],
   salud: ["medicina", "enfermeria", "psicologia", "nutricion", "farmacia", "laboratorio"],
-  hospital: ["medicina", "enfermeria", "farmacia", "laboratorio"],
   dinero: ["finanzas", "contabilidad", "economia", "administracion", "negocios"],
   empresa: ["administracion", "negocios", "marketing", "contabilidad", "comercio"],
   dibujo: ["diseno", "arquitectura", "grafico", "audiovisual", "animacion"],
-  videojuegos: ["software", "diseno", "multimedia", "animacion", "sistemas"],
   maquinas: ["mecanica", "mecatronica", "electricidad", "electronica", "industrial"],
-  construccion: ["civil", "arquitectura", "edificaciones", "topografia"],
   gratis: ["publica", "0"],
+};
+
+const AI_SHORT_LABEL: Record<CatalogExplorerItem["nivelTransformacion"], string> = {
+  alta: "Alta transf. IA",
+  "media-alta": "Media-alta IA",
+  media: "Moderada IA",
+  "baja-media": "Alta ventaja presencial",
 };
 
 function normalizeText(value: string): string {
@@ -61,12 +70,12 @@ export function CareerExplorerPanel({
   items,
   onStartGuided,
 }: CareerExplorerPanelProps) {
+  const [tab, setTab] = useState<CatalogTab>("explorar");
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("todas");
   const [areaFilter, setAreaFilter] = useState<string>("todas");
-  const [selectedId, setSelectedId] = useState<string>(items[0]?.career.id ?? "C01");
+  const [detailItem, setDetailItem] = useState<CatalogExplorerItem | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
-  const [comparatorOpen, setComparatorOpen] = useState<boolean>(false);
 
   const areaCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -88,7 +97,7 @@ export function CareerExplorerPanel({
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 3) {
-        toast.info("Puedes comparar hasta 3 carreras a la vez. Quita una para agregar otra.");
+        toast.info("Máximo 3 carreras en el comparador. Quita una para agregar otra.");
         return prev;
       }
       return [...prev, id];
@@ -120,22 +129,15 @@ export function CareerExplorerPanel({
             career.tipo,
             career.intereses_afines.join(" "),
             career.salidas_laborales.join(" "),
-            career.cursos_relacionados.join(" "),
           ].join(" ")
         );
-        const matchesAny = Array.from(expandedTerms).some((term) =>
-          haystack.includes(term)
-        );
-        if (!matchesAny) return false;
+        if (!Array.from(expandedTerms).some((term) => haystack.includes(term))) {
+          return false;
+        }
       }
       return true;
     });
   }, [items, query, typeFilter, areaFilter]);
-
-  const activeItem = useMemo(() => {
-    const found = filtered.find((i) => i.career.id === selectedId);
-    return found ?? filtered[0] ?? items[0];
-  }, [filtered, selectedId, items]);
 
   return (
     <section
@@ -143,279 +145,301 @@ export function CareerExplorerPanel({
       aria-label="Catálogo oficial de 40 carreras en Perú"
       className="no-print space-y-6"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* Cabecera con switch directo Explorar / Comparar */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="inline-block rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
-            Catálogo Oficial Perú
-          </span>
-          <h2 className="mt-2 text-2xl font-extrabold text-[#0B1B3A] sm:text-3xl">
-            Explora por área y compara {items.length} carreras oficiales
+          <h2 className="text-2xl font-extrabold text-[#0B1B3A] sm:text-3xl">
+            Explora y compara {items.length} carreras en Perú
           </h2>
+          <p className="mt-1 text-sm text-[#475569]">
+            Filtra por área, revisa fichas rápidas o compara hasta 3 carreras lado a lado.
+          </p>
         </div>
-        <span className="rounded-full bg-[#EEF2F8] px-3.5 py-1.5 text-sm font-bold tabular-nums text-[#0B1B3A]">
-          Mostrando {filtered.length} de {items.length}
-        </span>
+
+        <div
+          role="tablist"
+          aria-label="Modo del catálogo"
+          className="inline-flex rounded-2xl border border-[#CBD5E1] bg-white p-1 shadow-xs"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "explorar"}
+            onClick={() => setTab("explorar")}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+              tab === "explorar"
+                ? "bg-[#0B1B3A] text-white"
+                : "text-[#475569] hover:text-[#0B1B3A]"
+            }`}
+          >
+            <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+            <span>Explorar ({filtered.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "comparar"}
+            onClick={() => setTab("comparar")}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+              tab === "comparar"
+                ? "bg-[#F25C1F] text-white"
+                : "text-[#475569] hover:text-[#0B1B3A]"
+            }`}
+          >
+            <Scale className="h-4 w-4" aria-hidden="true" />
+            <span>Comparador ({compareItems.length}/3)</span>
+          </button>
+        </div>
       </div>
 
-      {/* Búsqueda, filtros rápidos y selector visual por 8 Áreas */}
-      <div className="space-y-4 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)]">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <label htmlFor="career-search-input" className="sr-only">
-              Buscar carrera, área o tema de interés
-            </label>
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#475569]"
-              aria-hidden="true"
-            />
-            <input
-              id="career-search-input"
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Busca por nombre o interés (ej. programación, salud, diseño, máquinas)..."
-              className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2.5 pr-10 pl-11 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0B1B3A]/15"
-            />
-            {query && (
+      {/* VISTA 1: EXPLORAR EN GRID ANCHO DE 3 CARDS AL MISMO NIVEL */}
+      {tab === "explorar" && (
+        <>
+          <div className="space-y-4 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)]">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="relative flex-1">
+                <label htmlFor="career-search-input" className="sr-only">
+                  Buscar carrera, área o interés
+                </label>
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#475569]"
+                  aria-hidden="true"
+                />
+                <input
+                  id="career-search-input"
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Busca carrera o interés (ej. software, salud, diseño, negocios)..."
+                  className="min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2 pr-10 pl-11 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:bg-white focus:outline-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    aria-label="Limpiar búsqueda"
+                    onClick={() => setQuery("")}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#475569] hover:bg-[#E2E8F0]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Modalidad">
+                {(
+                  [
+                    { id: "todas", label: "Todas" },
+                    { id: "tecnica", label: "Técnicas 3 años" },
+                    { id: "universitaria", label: "Universitarias" },
+                    { id: "publica", label: "Pública S/ 0" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={typeFilter === f.id}
+                    onClick={() => setTypeFilter(f.id)}
+                    className={`min-h-10 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                      typeFilter === f.id
+                        ? "bg-[#0B1B3A] text-white"
+                        : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8]"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 8 Áreas Oficiales clicables */}
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Áreas profesionales">
               <button
                 type="button"
-                aria-label="Limpiar búsqueda"
-                onClick={() => setQuery("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#475569] hover:bg-[#E2E8F0] hover:text-[#0F172A]"
+                aria-pressed={areaFilter === "todas"}
+                onClick={() => setAreaFilter("todas")}
+                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
+                  areaFilter === "todas"
+                    ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
+                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]"
+                }`}
               >
-                <X className="h-4 w-4" />
+                <span>Todas las áreas</span>
+                <span className="text-xs tabular-nums">({items.length})</span>
               </button>
-            )}
-          </div>
-
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filtros rápidos de modalidad"
-          >
-            {(
-              [
-                { id: "todas", label: `Todas (${items.length})` },
-                { id: "tecnica", label: "Técnicas · 3 años" },
-                { id: "universitaria", label: "Universitarias" },
-                { id: "publica", label: "Pública S/ 0" },
-              ] as const
-            ).map((f) => {
-              const active = typeFilter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setTypeFilter(f.id)}
-                  className={`min-h-11 cursor-pointer rounded-full px-3.5 py-2 text-sm font-bold transition-colors ${
-                    active
-                      ? "bg-[#0B1B3A] text-white"
-                      : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#475569]">
-            Explorar por área profesional
-          </p>
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filtrar por área profesional"
-          >
-            <button
-              type="button"
-              aria-pressed={areaFilter === "todas"}
-              onClick={() => setAreaFilter("todas")}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all ${
-                areaFilter === "todas"
-                  ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
-                  : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8] hover:text-[#0B1B3A]"
-              }`}
-            >
-              <span>Todas las áreas</span>
-              <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-xs tabular-nums">
-                {items.length}
-              </span>
-            </button>
-            {areaCounts.map(([area, count]) => {
-              const active = areaFilter === area;
-              return (
-                <button
-                  key={area}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setAreaFilter(area)}
-                  className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all ${
-                    active
-                      ? "border-[#0B1B3A] bg-[#0B1B3A] text-white shadow-xs"
-                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]/40 hover:bg-[#EEF2F8]"
-                  }`}
-                >
-                  <span>{area}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
-                      active ? "bg-white/20 text-white" : "bg-white text-[#475569]"
+              {areaCounts.map(([area, count]) => {
+                const active = areaFilter === area;
+                return (
+                  <button
+                    key={area}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setAreaFilter(area)}
+                    className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
+                      active
+                        ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
+                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]/40"
                     }`}
                   >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+                    <span>{area}</span>
+                    <span className="text-xs tabular-nums opacity-80">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Lista izquierda + Ficha Visual Sticky derecha */}
-      {filtered.length === 0 ? (
-        <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-10 text-center">
-          <p className="text-base font-bold text-[#0F172A]">
-            No encontramos carreras con esa combinación de filtros.
-          </p>
-          <div className="mt-4">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setQuery("");
-                setTypeFilter("todas");
-                setAreaFilter("todas");
-              }}
-            >
-              Restablecer filtros
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          <div
-            role="listbox"
-            aria-label="Lista de carreras filtradas"
-            className="max-h-[640px] space-y-2.5 overflow-y-auto pr-1 lg:col-span-5"
-          >
-            {filtered.map((item) => {
-              const c = item.career;
-              const isSelected = activeItem?.career.id === c.id;
-              const isTech = c.tipo === "Programa técnico";
-              const isComparing = compareIds.includes(c.id);
-              const cost = getCareerCostInfo(
-                c.pension_mensual_min_soles_ref,
-                c.pension_mensual_max_soles_ref
-              );
-
-              return (
-                <div
-                  key={c.id}
-                  className={`flex w-full items-start gap-3 rounded-2xl border p-4 transition-all ${
-                    isSelected
-                      ? "border-[#0B1B3A] border-l-4 bg-[#EEF2F8]/80 shadow-sm"
-                      : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
-                  }`}
+          {filtered.length === 0 ? (
+            <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-10 text-center">
+              <p className="text-base font-bold text-[#0F172A]">
+                No encontramos carreras con esos filtros.
+              </p>
+              <div className="mt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setQuery("");
+                    setTypeFilter("todas");
+                    setAreaFilter("todas");
+                  }}
                 >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedId(c.id)}
-                    className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+                  Restablecer filtros
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((item) => {
+                const c = item.career;
+                const isTech = c.tipo === "Programa técnico";
+                const isComparing = compareIds.includes(c.id);
+                const cost = getCareerCostInfo(
+                  c.pension_mensual_min_soles_ref,
+                  c.pension_mensual_max_soles_ref
+                );
+                const salary = getCareerSalaryRange(c.id);
+
+                return (
+                  <article
+                    key={c.id}
+                    className={`flex flex-col justify-between rounded-[20px] border bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${
+                      isComparing
+                        ? "border-[#16A34A] ring-2 ring-[#16A34A]/20"
+                        : "border-[#E2E8F0]"
+                    }`}
                   >
-                    <CareerAreaIcon
-                      area={c.area}
-                      className="mt-0.5 h-10 w-10 shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-base font-extrabold text-[#0B1B3A]">
-                        {c.nombre}
-                      </p>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">
-                        <span className="inline-flex items-center gap-1 font-semibold">
-                          {isTech ? (
-                            <Wrench className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
-                          ) : (
-                            <GraduationCap className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
-                          )}
-                          <span className="tabular-nums">{c.duracion_anios} años</span>
-                        </span>
-                        <span
-                          className={`font-bold tabular-nums ${
-                            cost.hasPublic ? "text-[#15803D]" : "text-[#475569]"
-                          }`}
-                        >
-                          {cost.chipText}
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <CareerAreaIcon area={c.area} className="h-10 w-10 shrink-0" />
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                              isTech
+                                ? "bg-[#F0FDF4] text-[#15803D]"
+                                : "bg-[#EEF2F8] text-[#0B1B3A]"
+                            }`}
+                          >
+                            {isTech ? "Técnica" : "Univ."} · {c.duracion_anios}a
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-[#475569]">
+                          {c.area}
                         </span>
                       </div>
+
+                      <h3 className="mt-3 text-lg font-extrabold leading-snug text-[#0B1B3A]">
+                        {c.nombre}
+                      </h3>
+
+                      <div className="mt-3 space-y-1.5 rounded-xl bg-[#F8FAFC] p-3 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#475569]">Costo:</span>
+                          <span
+                            className={`text-xs font-extrabold tabular-nums ${
+                              cost.hasPublic ? "text-[#15803D]" : "text-[#0F172A]"
+                            }`}
+                          >
+                            {cost.chipText}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[#475569]">
+                            Ingreso ref.:
+                          </span>
+                          <span className="text-xs font-extrabold tabular-nums text-[#0B1B3A]">
+                            {salary.label}
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </button>
 
-                  <button
-                    type="button"
-                    aria-pressed={isComparing}
-                    aria-label={
-                      isComparing
-                        ? `Quitar ${c.nombre} del comparador`
-                        : `Agregar ${c.nombre} al comparador`
-                    }
-                    onClick={() => toggleCompare(c.id)}
-                    className={`shrink-0 cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                      isComparing
-                        ? "border-[#16A34A] bg-[#16A34A] text-white"
-                        : "border-[#CBD5E1] bg-[#F8FAFC] text-[#0B1B3A] hover:border-[#0B1B3A] hover:bg-white"
-                    }`}
-                  >
-                    {isComparing ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        Listo
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1">
-                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                        Comparar
-                      </span>
-                    )}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-
-          {activeItem && (
-            <CatalogCareerDetail
-              item={activeItem}
-              isComparing={compareIds.includes(activeItem.career.id)}
-              onToggleCompare={toggleCompare}
-              onStartGuided={onStartGuided}
-            />
+                    <div className="mt-4 flex items-center gap-2 border-t border-[#E2E8F0] pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setDetailItem(item)}
+                        className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0B1B3A] transition-colors hover:bg-[#EEF2F8]"
+                      >
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        <span>Ver ficha</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={isComparing}
+                        onClick={() => toggleCompare(c.id)}
+                        className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                          isComparing
+                            ? "bg-[#16A34A] text-white"
+                            : "bg-[#0B1B3A] text-white hover:bg-[#162C59]"
+                        }`}
+                      >
+                        {isComparing ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>Listo</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-4 w-4" aria-hidden="true" />
+                            <span>Comparar</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
-        </div>
+        </>
       )}
 
-      {/* Barra flotante del Comparador */}
-      {compareItems.length > 0 && (
-        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0B1B3A]/20 bg-[#0B1B3A] px-5 py-4 text-white shadow-2xl">
+      {/* VISTA 2: COMPARADOR LADO A LADO — 3 CARDS AL MISMO NIVEL */}
+      {tab === "comparar" && (
+        <CatalogCompareGrid
+          items={compareItems}
+          onRemove={toggleCompare}
+          onOpenDetail={setDetailItem}
+          onBackToExplore={() => setTab("explorar")}
+        />
+      )}
+
+      {/* Barra flotante cuando estás explorando y ya marcaste carreras */}
+      {tab === "explorar" && compareItems.length > 0 && (
+        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0B1B3A] px-5 py-3.5 text-white shadow-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#86EFAC]">
-              <Scale className="h-4 w-4" aria-hidden="true" />
+            <span className="text-sm font-extrabold text-[#86EFAC]">
               Comparador ({compareItems.length}/3):
             </span>
             {compareItems.map((item) => (
               <span
                 key={item.career.id}
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold"
               >
-                <span>{item.career.nombre}</span>
+                {item.career.nombre}
                 <button
                   type="button"
                   aria-label={`Quitar ${item.career.nombre}`}
                   onClick={() => toggleCompare(item.career.id)}
-                  className="cursor-pointer rounded-full hover:text-[#F25C1F]"
+                  className="cursor-pointer hover:text-[#F25C1F]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -423,43 +447,41 @@ export function CareerExplorerPanel({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCompareIds([])}
-              className="cursor-pointer rounded-xl px-3 py-2 text-xs font-bold text-[#CBD5E1] hover:text-white"
-            >
-              Limpiar
-            </button>
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={compareItems.length < 2}
-              onClick={() => setComparatorOpen(true)}
-            >
-              <Scale className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {compareItems.length < 2
-                  ? "Elige 1 más para comparar"
-                  : `Comparar ${compareItems.length} carreras`}
-              </span>
-            </Button>
-          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setTab("comparar")}
+          >
+            <Scale className="h-4 w-4" aria-hidden="true" />
+            <span>Ver lado a lado</span>
+          </Button>
         </div>
       )}
 
-      <CatalogComparatorDialog
-        items={compareItems}
-        open={comparatorOpen}
-        onOpenChange={setComparatorOpen}
-        onRemove={(id) => {
-          setCompareIds((prev) => {
-            const next = prev.filter((x) => x !== id);
-            if (next.length < 2) setComparatorOpen(false);
-            return next;
-          });
+      {/* Modal limpio de Ficha Completa (no pierdes tu scroll al cerrarlo) */}
+      <Dialog
+        open={Boolean(detailItem)}
+        onOpenChange={(open) => {
+          if (!open) setDetailItem(null);
         }}
-      />
+      >
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0">
+          <DialogTitle className="sr-only">
+            {detailItem?.career.nombre ?? "Detalle de carrera"}
+          </DialogTitle>
+          {detailItem && (
+            <CatalogCareerDetail
+              item={detailItem}
+              isComparing={compareIds.includes(detailItem.career.id)}
+              onToggleCompare={toggleCompare}
+              onStartGuided={() => {
+                setDetailItem(null);
+                onStartGuided();
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

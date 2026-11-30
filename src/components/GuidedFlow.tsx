@@ -22,7 +22,6 @@ import {
 } from "@/lib/sjt-content";
 import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
-import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
 import {
   RumboGuideCompanion,
   type CompanionMood,
@@ -246,7 +245,9 @@ export function GuidedFlow({
               : "bg-[#EEF2F8] text-[#0B1B3A]"
           }`}
         >
-          {turno1Triaje === "bloqueo" ? "Modo Calma · Sin prisa" : REMAINING_MINS[step]}
+          {turno1Triaje === "bloqueo"
+            ? "Sin reloj · A tu ritmo"
+            : `Claridad ${Math.round((step / 6) * 100)}%`}
         </span>
       </div>
 
@@ -267,32 +268,6 @@ export function GuidedFlow({
             Sin registro · Tus datos no se guardan
           </span>
         </div>
-
-        {step > 1 && (
-          <RumboGuideCompanion
-            compact
-            mood={
-              (turno1Triaje === "bloqueo"
-                ? "calm"
-                : step === 4
-                  ? "celebrating"
-                  : step === 6
-                    ? "encouraging"
-                    : "curious") as CompanionMood
-            }
-            message={
-              step === 2
-                ? "Imagina que estás en esta feria escolar. Primero toca la opción que más energía te daría."
-                : step === 3
-                  ? "¡Buen ritmo! Ahora probemos otra situación práctica para afinar tus intereses."
-                  : step === 4
-                    ? "¡Ya vas por la mitad! Dime con total sinceridad si delegaste esa tarea porque no te gusta o porque nunca la probaste."
-                    : step === 5
-                      ? "No pensemos en 20 años: solo imagina una mañana bonita dentro de 2 años."
-                      : "¡Último paso! Ajustemos tu ciudad y presupuesto para armar tus 3 caminos reales en soles."
-            }
-          />
-        )}
 
         {fastClickNotice && (
           <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#475569]">
@@ -373,14 +348,6 @@ export function GuidedFlow({
                   })}
                 </div>
 
-                {turno1Triaje === "bloqueo" && <RumboGuideCompanion />}
-
-                <ScienceInsightNote
-                  badge="Psicología Adolescente"
-                  question="¿Por qué empezamos preguntando cómo te sientes?"
-                  explanation="La investigación distingue entre 'indecisión por falta de información' y 'bloqueo por presión o ansiedad'. Detectar esto al inicio nos permite adaptar el tono, evitar sobrecarga y proponerte 3 caminos reversibles en vez de un veredicto único."
-                  source="Indecisión Vocacional Evolutiva vs. Crónica (IVE/IVC · OCDE PISA 2022)"
-                />
               </div>
             )}
 
@@ -482,29 +449,17 @@ export function GuidedFlow({
                 </div>
 
                 {sondaMotivo === "falta_exposicion" && (
-                  <div className="flex items-start gap-3.5 rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
+                  <div className="flex items-center gap-3 rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-3 text-sm font-bold text-[#15803D]">
                     <img
                       src="/images/noto/plant.webp"
-                      alt="Planta creciendo, representando una nueva opción abierta"
-                      className="h-10 w-10 shrink-0 object-contain"
+                      alt="Opción abierta"
+                      className="h-8 w-8 shrink-0 object-contain"
                     />
-                    <div>
-                      <p className="font-extrabold text-[#15803D]">
-                        ¡Excelente señal! Sembramos esta opción abierta
-                      </p>
-                      <p className="mt-1 text-sm text-[#475569]">
-                        Al indicar falta de exposición, Rumbo neutraliza la penalización y mantiene abierta la puerta para mostrarte una ruta exploratoria (Plan C).
-                      </p>
-                    </div>
+                    <span>
+                      ¡Genial! No descartaremos esta área; la dejaremos abierta como opción exploratoria.
+                    </span>
                   </div>
                 )}
-
-                <ScienceInsightNote
-                  badge="Teoría SCCT"
-                  question="¿Por qué diferenciamos 'no me gusta' de 'nunca lo probé'?"
-                  explanation="Según la Teoría Social Cognitiva de Carrera (SCCT), muchos jóvenes en Perú descartan carreras de tecnología, ciencias o industria solo por falta de acceso en el colegio, no por falta de talento. Neutralizar ese sesgo amplía tus horizontes reales."
-                  source="Teoría Social Cognitiva de Carrera (SCCT · Lent, Brown & Hackett)"
-                />
               </div>
             )}
 
@@ -571,23 +526,36 @@ export function GuidedFlow({
         </div>
       </form>
 
-      {/* Pie contextual ultra-compacto: muestra tus señales acumuladas sin ocupar una columna lateral */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#475569]">
-        <span>
-          Señales detectadas:{" "}
-          <strong className="text-[#0F172A]">
-            {[
-              sjt1Best ? RIASEC_LABELS[sjt1Best].nombre : null,
-              sjt2Best ? RIASEC_LABELS[sjt2Best].nombre : null,
-            ]
-              .filter(Boolean)
-              .join(" + ") || "En exploración"}
-          </strong>
-        </span>
-        <span className="tabular-nums">
-          {ciudad} · S/ {presupuestoMensual.toLocaleString("es-PE")}/mes
-        </span>
-      </div>
+      {/* Pop-up flotante ligero al costado (solo cuando aporta valor, sin muros de texto) */}
+      {(turno1Triaje === "bloqueo" || step === 4 || step === 6) && (
+        <RumboGuideCompanion
+          mood={
+            (turno1Triaje === "bloqueo"
+              ? "calm"
+              : step === 4
+                ? "celebrating"
+                : "encouraging") as CompanionMood
+          }
+          title={
+            turno1Triaje === "bloqueo" && step === 1
+              ? "Sin presión"
+              : step === 4
+                ? "¡Vas por la mitad!"
+                : step === 6
+                  ? "Último paso"
+                  : undefined
+          }
+          message={
+            turno1Triaje === "bloqueo" && step === 1
+              ? "No tienes que decidir hoy. Ocultamos el reloj para ir a tu ritmo."
+              : step === 4
+                ? "Ya trazamos tus primeras señales. Responde con total honestidad."
+                : step === 6
+                  ? "Ajusta tu ciudad y presupuesto para armar tus 3 caminos en soles."
+                  : "Vas súper bien. No hay respuestas incorrectas."
+          }
+        />
+      )}
     </section>
   );
 }
