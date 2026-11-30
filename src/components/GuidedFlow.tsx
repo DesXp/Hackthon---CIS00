@@ -505,6 +505,7 @@ export function GuidedFlow({
 
           {step < 6 ? (
             <button
+              key="btn-next-step"
               type="button"
               disabled={!canAdvance}
               onClick={handleNext}
@@ -515,6 +516,7 @@ export function GuidedFlow({
             </button>
           ) : (
             <button
+              key="btn-submit-guidance"
               type="submit"
               disabled={isLoading}
               className="btn-tactile-coral inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-50"
