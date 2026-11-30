@@ -4,16 +4,21 @@ import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
+  BookmarkCheck,
+  BookmarkPlus,
   BookOpenCheck,
   CheckCircle2,
   Compass,
   FileSpreadsheet,
   HeartHandshake,
+  Printer,
   RotateCcw,
   Scale,
+  Share2,
   ShieldAlert,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { OrientarResponse, RutaRecomendada } from "@/lib/schemas";
 import { cleanUiCopy } from "@/lib/career-ui-meta";
 import { Button } from "@/components/ui/button";
@@ -26,6 +31,7 @@ import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareer
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
 import { ResultsAssistantWidget } from "@/components/rumbo/ResultsAssistantWidget";
 import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
+import { CareerActionResources } from "@/components/rumbo/CareerActionResources";
 import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
@@ -57,6 +63,46 @@ export function ResultsView({
   const [selectedRoute, setSelectedRoute] = useState<RutaRecomendada | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [completedSteps, setCompletedSteps] = useState<string[]>(["rutas"]);
+  const [savedLocally, setSavedLocally] = useState<boolean>(false);
+
+  function handleSaveLocalProfile() {
+    try {
+      const key = "rumbo_saved_profiles_v1";
+      const existing = JSON.parse(window.localStorage.getItem(key) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      const snapshot = {
+        id: `run-${Date.now()}`,
+        fecha: new Date().toLocaleDateString("es-PE"),
+        ciudad: result.resumenPerfil.ciudad,
+        rutas: result.rutas.map((r) => r.datosOficialesCsv.nombre),
+        result,
+      };
+      const updated = [snapshot, ...list].slice(0, 5);
+      window.localStorage.setItem(key, JSON.stringify(updated));
+      setSavedLocally(true);
+      markStepDone("compartir");
+      toast.success(
+        `Perfil guardado en este navegador (${updated.length}/5 en tu historial local).`
+      );
+    } catch {
+      toast.error("No se pudo guardar en este navegador.");
+    }
+  }
+
+  function handleShareWhatsapp() {
+    const summary =
+      result.modoFamilia?.mensajeWhatsapp ??
+      `Mis 3 caminos en Rumbo Perú (${result.resumenPerfil.ciudad}):\n` +
+        result.rutas
+          .map(
+            (r) =>
+              `• ${r.datosOficialesCsv.nombre} (${r.datosOficialesCsv.duracion_anios} años)`
+          )
+          .join("\n");
+    const url = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+    markStepDone("compartir");
+  }
 
   useEffect(() => {
     if (defaultTab === "familia") {
@@ -206,15 +252,53 @@ export function ResultsView({
             </p>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRestart}
-            className="no-print border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Nueva exploración</span>
-          </Button>
+          <div className="no-print flex flex-wrap items-center gap-2">
+            <Button
+              variant="success"
+              size="sm"
+              onClick={handleShareWhatsapp}
+            >
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <span>Enviar por WhatsApp</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                markStepDone("compartir");
+                window.print();
+              }}
+              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>PDF / Imprimir</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleSaveLocalProfile}
+              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              {savedLocally ? (
+                <BookmarkCheck className="h-4 w-4 text-[#86EFAC]" aria-hidden="true" />
+              ) : (
+                <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{savedLocally ? "Guardado" : "Guardar perfil"}</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRestart}
+              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Nueva exploración</span>
+            </Button>
+          </div>
         </div>
 
         {result.resumenPerfil.ejesEtiquetas.length > 0 && (
@@ -282,15 +366,15 @@ export function ResultsView({
         <div className="min-w-0 space-y-8 lg:col-span-9">
           {/* SECCIÓN 1: TUS 3 CAMINOS */}
           {activeSection === "caminos" && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+            <div className="space-y-7">
+              <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {result.rutas.map((ruta, idx) => (
                   <motion.div
                     key={ruta.carreraId}
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.22, delay: idx * 0.08 }}
-                    className="flex"
+                    className="flex min-w-0"
                   >
                     <RouteCard
                       ruta={ruta}
@@ -326,6 +410,11 @@ export function ResultsView({
                   brechaExposicion={result.resumenPerfil.brechaExposicion}
                 />
               )}
+
+              <CareerActionResources
+                rutas={result.rutas}
+                ciudad={result.resumenPerfil.ciudad}
+              />
 
               {result.alternativasComplementarias &&
                 result.alternativasComplementarias.length > 0 && (

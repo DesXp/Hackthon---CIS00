@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { MessageCircle, Send, X } from "lucide-react";
 import type { OrientarResponse } from "@/lib/schemas";
 import { Trace, type TraceStep } from "@/components/ui/trace";
+import { LottieVisual } from "@/components/rumbo/LottieVisual";
 
 interface ChatMessage {
   id: string;
@@ -185,10 +186,12 @@ export function ResultsAssistantWidget({
               ))}
 
               {loading && (
-                <div className="flex items-start">
-                  <div className="rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-bold text-[#475569]">
-                    Consultando tus datos oficiales del CSV…
-                  </div>
+                <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#475569]">
+                  <LottieVisual
+                    src="/lottie/thinking.lottie"
+                    className="h-8 w-8 shrink-0"
+                  />
+                  <span>Consultando tus datos oficiales del CSV…</span>
                 </div>
               )}
 

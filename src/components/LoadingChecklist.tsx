@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { LottieVisual } from "@/components/rumbo/LottieVisual";
 import {
   CheckCircle2,
   Compass,
@@ -66,9 +67,10 @@ export function LoadingChecklist({ totalCareers }: LoadingChecklistProps) {
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0B1B3A] text-white">
-              <Compass className="h-6 w-6 text-[#F25C1F]" aria-hidden="true" />
-            </span>
+            <LottieVisual
+              src="/lottie/mapping-ml.lottie"
+              className="h-16 w-16 shrink-0"
+            />
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
                 Preparando tu resultado
