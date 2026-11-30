@@ -1,8 +1,14 @@
 "use client";
 
-import React from "react";
-import { ArrowRight, Compass } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowRight, Compass, Menu, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { SessionManagementPanel } from "@/components/SessionManagementPanel";
 
 export type ViewMode = "landing" | "catalog" | "focus" | "results";
@@ -28,6 +34,18 @@ export function SiteNavbar({
   onTriggerImport,
   onClearSession,
 }: SiteNavbarProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // En modo enfoque (cuestionario conversacional), ocultar la navbar para cero distracciones
+  if (viewMode === "focus") {
+    return null;
+  }
+
+  function handleMobileNav(mode: ViewMode) {
+    setMobileMenuOpen(false);
+    onNavigate(mode);
+  }
+
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <nav
@@ -56,11 +74,7 @@ export function SiteNavbar({
           <button
             type="button"
             onClick={() => onNavigate("focus")}
-            className={`cursor-pointer text-sm font-semibold transition-colors ${
-              viewMode === "focus"
-                ? "font-bold text-[#0B1B3A]"
-                : "text-[#475569] hover:text-[#0B1B3A]"
-            }`}
+            className="cursor-pointer text-sm font-semibold text-[#475569] transition-colors hover:text-[#0B1B3A]"
           >
             Orientador (3 min)
           </button>
@@ -114,6 +128,65 @@ export function SiteNavbar({
             onTriggerImport={onTriggerImport}
             onClearSession={onClearSession}
           />
+
+          {/* Menú móvil Sheet de shadcn/ui (< 768px) */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Abrir menú de navegación"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] md:hidden"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetTitle className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1B3A] text-[#F25C1F]">
+                  <Compass className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span>Rumbo Perú</span>
+              </SheetTitle>
+
+              <div className="mt-6 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleMobileNav("focus")}
+                  className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
+                >
+                  <span>Orientador (3 min)</span>
+                  <ArrowRight className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMobileNav("catalog")}
+                  className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
+                >
+                  <span>Catálogo {totalCareers} Carreras</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onJumpToFamily();
+                  }}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
+                >
+                  <Users className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+                  <span>Modo Familia</span>
+                </button>
+                {hasResult && (
+                  <button
+                    type="button"
+                    onClick={() => handleMobileNav("results")}
+                    className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
+                  >
+                    <span>Ver mis rutas guardadas</span>
+                  </button>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </nav>
     </header>

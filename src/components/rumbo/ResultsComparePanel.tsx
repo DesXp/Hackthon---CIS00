@@ -9,6 +9,7 @@ import {
 } from "@/lib/career-ui-meta";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { CostVsSalaryChart } from "@/components/rumbo/ResultsCharts";
 
 interface ResultsComparePanelProps {
   rutas: RutaRecomendada[];
@@ -25,6 +26,9 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
           Duración, costo mensual real en soles, sueldo inicial referencial y salidas laborales.
         </p>
       </div>
+
+      {/* Gráfico shadcn/ui: Pensión referencial vs. Sueldo inicial (S/) */}
+      <CostVsSalaryChart rutas={rutas} />
 
       {/* Vista tarjetas comparativas en móvil (< 768px) */}
       <div className="grid grid-cols-1 gap-4 md:hidden">

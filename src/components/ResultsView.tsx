@@ -25,6 +25,7 @@ import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
 import { ResultsAssistantWidget } from "@/components/rumbo/ResultsAssistantWidget";
+import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
 
@@ -318,6 +319,13 @@ export function ResultsView({
                 </div>
               )}
 
+              {result.resumenPerfil.ejesDominantes.length > 0 && (
+                <RiasecRadarChart
+                  ejesDominantes={result.resumenPerfil.ejesDominantes}
+                  brechaExposicion={result.resumenPerfil.brechaExposicion}
+                />
+              )}
+
               {result.alternativasComplementarias &&
                 result.alternativasComplementarias.length > 0 && (
                   <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
@@ -337,6 +345,8 @@ export function ResultsView({
           {/* SECCIÓN 3: MODO FAMILIA Y COSTOS */}
           {activeSection === "familia" && (
             <div className="space-y-6">
+              <RoiTimelineChart rutas={result.rutas} />
+
               <FamilySimulator
                 result={result}
                 onShareAction={() => markStepDone("compartir")}
