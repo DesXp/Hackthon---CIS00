@@ -1,47 +1,68 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Compass, ShieldCheck, Trash2, Users } from "lucide-react";
-import type { DemoProfileCsvRow, OrientarInput, OrientarResponse } from "@/lib/schemas";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Toaster, toast } from "sonner";
+import {
+  Compass,
+  Download,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
+import { Button } from "@/components/ui/button";
+import { LandingHero, type AudienceMode } from "./LandingHero";
+import {
+  CareerExplorerPanel,
+  type CatalogExplorerItem,
+} from "./CareerExplorerPanel";
 import { GuidedFlow } from "./GuidedFlow";
+import { LoadingChecklist } from "./LoadingChecklist";
 import { ResultsView } from "./ResultsView";
 
 interface OrientadorAppProps {
-  demoProfiles: DemoProfileCsvRow[];
-  totalOfficialCareers: number;
+  catalogItems: CatalogExplorerItem[];
 }
 
-const SESSION_KEY = "rumbo_sesion_efimera_v1";
+type ViewMode = "landing" | "catalog" | "focus" | "results";
 
-export function OrientadorApp({
-  demoProfiles,
-  totalOfficialCareers,
-}: OrientadorAppProps) {
+const STORAGE_KEY = "rumbo_sesion_local_v2";
+const LEGACY_SESSION_KEY = "rumbo_sesion_efimera_v1";
+
+export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("landing");
+  const [audience, setAudience] = useState<AudienceMode>("estudiante");
   const [result, setResult] = useState<OrientarResponse | null>(null);
-  const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [sessionClearedBanner, setSessionClearedBanner] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+
+  const totalOfficialCareers = catalogItems.length;
+  const publicCareersCount = catalogItems.filter(
+    (i) => i.career.pension_mensual_min_soles_ref === 0
+  ).length;
 
   useEffect(() => {
     try {
-      const saved = window.sessionStorage.getItem(SESSION_KEY);
+      const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as OrientarResponse;
-        if (parsed && Array.isArray(parsed.rutas)) {
+        if (parsed && Array.isArray(parsed.rutas) && parsed.rutas.length > 0) {
           setResult(parsed);
-          setActiveProfileId(parsed.resumenPerfil?.perfilDemoCargado ?? null);
         }
       }
     } catch {
-      // Ignorar si sessionStorage no está disponible
+      // Ignorar si localStorage no está disponible
     }
   }, []);
 
   async function requestGuidance(payload: OrientarInput) {
     setIsLoading(true);
     setErrorMsg(null);
-    setSessionClearedBanner(false);
+    setViewMode("results");
 
     try {
       const res = await fetch("/api/orientar", {
@@ -56,13 +77,12 @@ export function OrientadorApp({
       }
 
       setResult(data);
-      setActiveProfileId(data.resumenPerfil?.perfilDemoCargado ?? null);
 
       if (data.estado !== "crisis_derivacion") {
         try {
-          window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch {
-          // Modo navegación privada estricta
+          // Navegación privada estricta
         }
       }
     } catch (err) {
@@ -71,197 +91,284 @@ export function OrientadorApp({
           ? err.message
           : "Hubo un problema de conexión. Intenta nuevamente."
       );
+      setViewMode("landing");
     } finally {
       setIsLoading(false);
     }
   }
 
-  function handleLoadDemoProfile(profileId: string) {
-    requestGuidance({
-      modo: "perfil_demo",
-      perfilDemoId: profileId,
-      turno1Triaje: "comparar",
-      horizonte2Anios: "",
-      interesesLibres: [],
-      fortalezasLibres: [],
-      notas: {},
-      contexto: {
-        ciudad: "Lima",
-        presupuestoMensual: 800,
-        preferencia: "comparar opciones",
-        preocupacion: "",
-        presionFamiliar: false,
-      },
-    });
-  }
-
   function handleClearSession() {
     try {
-      window.sessionStorage.removeItem(SESSION_KEY);
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem("rumbo_misiones_v1");
+      window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
     } catch {
       // Sin acción requerida
     }
     setResult(null);
-    setActiveProfileId(null);
     setErrorMsg(null);
-    setSessionClearedBanner(true);
+    setMenuOpen(false);
+    setViewMode("landing");
+    toast.success("Sesión borrada. Tus datos no se guardaron en ningún servidor.");
+  }
+
+  function handleExportJson() {
+    if (!result) return;
+    const blob = new Blob([JSON.stringify(result, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rumbo-mi-avance.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success("Avance descargado en tu dispositivo.");
+  }
+
+  function handleImportJson(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as OrientarResponse;
+        if (!parsed || !Array.isArray(parsed.rutas) || parsed.rutas.length === 0) {
+          throw new Error("Formato inválido");
+        }
+        setResult(parsed);
+        setViewMode("results");
+        setMenuOpen(false);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        toast.success("Avance cargado correctamente.");
+      } catch {
+        toast.error("Este archivo no corresponde a una sesión guardada de Rumbo.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      {/* Cabecera semántica fija, limpia y móvil */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#E4DED4] bg-[#FAF8F4]/95 backdrop-blur-xs">
+    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+      <Toaster position="bottom-right" richColors />
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json,.json"
+        onChange={handleImportJson}
+        aria-label="Importar archivo de avance guardado"
+        className="hidden"
+      />
+
+      {/* Header limpio: solo logo + 2 o 3 acciones */}
+      <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-xs">
         <nav
           aria-label="Navegación principal"
-          className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
+          className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F5C5C] text-[#FAF8F4]">
+          <button
+            type="button"
+            onClick={() => setViewMode("landing")}
+            className="flex min-h-11 cursor-pointer items-center gap-2.5 text-left"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1B3A] text-white">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </span>
-            <div>
-              <p className="text-sm font-extrabold leading-tight text-[#16202A]">
-                Rumbo Vocacional IA
-              </p>
-              <p className="text-[11px] text-[#4A5A68]">
-                {totalOfficialCareers} carreras oficiales · Perú
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-lg border border-[#E4DED4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#246B4C] sm:inline-flex">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              100% anónimo · Sin registro
+            <span className="text-lg font-extrabold tracking-tight text-[#0B1B3A]">
+              Rumbo
             </span>
+          </button>
 
-            <button
-              type="button"
-              onClick={handleClearSession}
-              aria-label="Borrar sesión local y empezar desde cero"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D5CEC3] bg-white px-3 py-1.5 text-xs font-semibold text-[#16202A] transition-colors hover:border-[#C86432] hover:text-[#C86432]"
+          <div className="relative flex items-center gap-2">
+            {result && viewMode === "landing" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setViewMode("results")}
+                className="hidden sm:inline-flex"
+              >
+                Ver mis rutas
+              </Button>
+            )}
+
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setViewMode("focus")}
             >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Borrar sesión</span>
-            </button>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Nueva exploración</span>
+              <span className="sm:hidden">Empezar</span>
+            </Button>
+
+            {result && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportJson}
+                aria-label="Exportar mi avance guardado"
+                className="hidden sm:inline-flex"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>Exportar</span>
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="Más opciones de sesión"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+            </Button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute top-13 right-0 z-40 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setViewMode("catalog");
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                >
+                  <Compass className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                  <span>Explorar catálogo (40)</span>
+                </button>
+                {result && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      handleExportJson();
+                    }}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] sm:hidden"
+                  >
+                    <Download className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                    <span>Exportar avance</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                >
+                  <Upload className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                  <span>Importar avance</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleClearSession}
+                  className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#B83B0B] hover:bg-[#FFF4EE]"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Borrar sesión</span>
+                </button>
+              </div>
+            )}
           </div>
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Hero sobrio con único H1 */}
-        <section className="no-print mb-6 max-w-3xl">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#16202A] sm:text-4xl">
-            Explora 3 caminos reales para tu futuro, sin presión y con datos claros
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#4A5A68] sm:text-base">
-            Para estudiantes de 4.° y 5.° de secundaria en Perú y sus familias. Conversa en 6 pasos breves, contrasta rutas técnicas (3 años) y universitarias (5–7 años) del catálogo oficial y llévate una ficha lista para conversar en casa.
-          </p>
-        </section>
-
-        {/* Barra de 1 clic para probar los 10 perfiles ficticios oficiales */}
-        <section
-          aria-label="Selector rápido de los 10 perfiles ficticios oficiales"
-          className="no-print mb-7 rounded-2xl border border-[#E4DED4] bg-white p-4"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#16202A]">
-              <Users className="h-4 w-4 text-[#0F5C5C]" aria-hidden="true" />
-              <span>Modo Demo · Prueba los 10 perfiles ficticios oficiales (0 datos reales de menores)</span>
+      {/* LANDING COMPLETA (Bandas alternando oscuro/claro estilo Cloudflare) */}
+      {viewMode === "landing" && (
+        <main className="flex-1">
+          {errorMsg && (
+            <div
+              role="alert"
+              className="mx-auto mt-6 max-w-6xl px-5 sm:px-8"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F25C1F]/30 bg-[#FFF4EE] px-5 py-4 text-base font-medium text-[#B83B0B]">
+                <span>{errorMsg}</span>
+                <Button variant="outline" size="sm" onClick={() => setErrorMsg(null)}>
+                  Cerrar
+                </Button>
+              </div>
             </div>
-            <span className="text-[11px] text-[#64748B]">
-              Haz clic en un perfil para evaluar en 1 segundo o completa tus 6 pasos abajo
-            </span>
-          </div>
+          )}
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {demoProfiles.map((p) => {
-              const isSelected = activeProfileId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  disabled={isLoading}
-                  onClick={() => handleLoadDemoProfile(p.id)}
-                  className={`rounded-xl border px-3 py-1.5 text-left text-xs transition-all ${
-                    isSelected
-                      ? "border-[#0F5C5C] bg-[#0F5C5C] font-semibold text-white"
-                      : "border-[#E4DED4] bg-[#FAF8F4] text-[#16202A] hover:border-[#0F5C5C] hover:bg-white"
-                  }`}
-                >
-                  <span className="font-bold">{p.id}</span> · {p.ciudad} (S/ {p.presupuesto_mensual_soles})
-                </button>
-              );
-            })}
-          </div>
-        </section>
+          <LandingHero
+            audience={audience}
+            onAudienceChange={setAudience}
+            totalCareers={totalOfficialCareers}
+            publicCareersCount={publicCareersCount}
+            onStartExploration={() => setViewMode("focus")}
+            onOpenExplorer={() => setViewMode("catalog")}
+          />
+        </main>
+      )}
 
-        {sessionClearedBanner && (
-          <div
-            role="status"
-            className="no-print mb-5 rounded-xl border border-[#246B4C]/30 bg-[#E9F5EF] px-4 py-3 text-xs font-medium text-[#1E3B2E]"
-          >
-            Sesión local borrada correctamente. No se almacenó ningún dato personal.
-          </div>
-        )}
+      {/* VISTAS INTERNAS (Catálogo / Preguntas / Carga / Resultados) */}
+      {viewMode !== "landing" && (
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
+          {viewMode === "catalog" && (
+            <CareerExplorerPanel
+              items={catalogItems}
+              onStartGuided={() => setViewMode("focus")}
+            />
+          )}
 
-        {errorMsg && (
-          <div
-            role="alert"
-            className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#C86432]/40 bg-[#FDF1EA] px-4 py-3 text-sm text-[#7A2E14]"
-          >
-            <span>{errorMsg}</span>
+          {viewMode === "focus" && !isLoading && (
+            <GuidedFlow
+              onSubmit={requestGuidance}
+              onExitFocus={() => setViewMode("landing")}
+              isLoading={isLoading}
+            />
+          )}
+
+          {isLoading && <LoadingChecklist totalCareers={totalOfficialCareers} />}
+
+          {viewMode === "results" && !isLoading && result && (
+            <ResultsView
+              result={result}
+              defaultTab={audience === "familia" ? "familia" : "alivio"}
+              onRestart={() => setViewMode("focus")}
+            />
+          )}
+        </main>
+      )}
+
+      <footer className="no-print border-t border-[#E2E8F0] bg-white py-8 text-sm text-[#475569]">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-center sm:flex-row sm:px-8 sm:text-left">
+          <p className="max-w-xl">
+            <strong className="text-[#0F172A]">Rumbo</strong> orienta con datos oficiales de carreras en Perú (MINEDU / SUNEDU), pero la decisión siempre es tuya. Sin registro, tus datos no se guardan.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
             <button
               type="button"
-              onClick={() => setErrorMsg(null)}
-              className="rounded-lg border border-[#C86432]/40 bg-white px-3 py-1 text-xs font-semibold text-[#7A2E14]"
+              onClick={() => setViewMode("catalog")}
+              className="cursor-pointer text-[#0B1B3A] underline-offset-4 hover:underline"
             >
-              Cerrar aviso
+              Catálogo de carreras
+            </button>
+            <Link
+              href="/demo"
+              className="text-[#475569] underline-offset-4 hover:text-[#0B1B3A] hover:underline"
+            >
+              Ver ejemplos (/demo)
+            </Link>
+            <button
+              type="button"
+              onClick={handleClearSession}
+              className="cursor-pointer text-[#475569] underline-offset-4 hover:text-[#B83B0B] hover:underline"
+            >
+              Borrar sesión
             </button>
           </div>
-        )}
-
-        {/* Estado de carga explícito */}
-        {isLoading && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="rounded-2xl border border-[#E4DED4] bg-white p-8 text-center"
-          >
-            <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-[#E6F2F1] border-t-[#0F5C5C]" />
-            <p className="mt-4 text-sm font-bold text-[#16202A]">
-              Cruzando tus respuestas con las {totalOfficialCareers} carreras oficiales…
-            </p>
-            <p className="mt-1 text-xs text-[#4A5A68]">
-              Verificando costos públicos S/ 0, paridad técnica/universitaria y guardrails anti-alucinación.
-            </p>
-          </div>
-        )}
-
-        {/* Flujo de 6 turnos o Resultados */}
-        {!isLoading && !result && (
-          <GuidedFlow onSubmit={requestGuidance} isLoading={isLoading} />
-        )}
-
-        {!isLoading && result && (
-          <ResultsView
-            result={result}
-            onRestart={() => {
-              setResult(null);
-              setActiveProfileId(null);
-            }}
-          />
-        )}
-      </main>
-
-      <footer className="no-print border-t border-[#E4DED4] bg-white/80 py-5 text-center text-xs text-[#64748B]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <p>
-            <strong>Rumbo Vocacional IA</strong> · Track IA &amp; Educación (Manantial Tecnológico) — HACK[CIS] UNI 2026 · Licencia MIT.
-          </p>
-          <p className="mt-1">
-            Esta herramienta orienta con base en el catálogo oficial de 40 carreras, pero nunca decide por el estudiante. Cero recolección de datos personales de menores.
-          </p>
         </div>
       </footer>
     </div>

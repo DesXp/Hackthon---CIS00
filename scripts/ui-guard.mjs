@@ -45,6 +45,14 @@ const FORBIDDEN_PATTERNS = [
     name: "Cliché AI Slop: emoji decorativo mágico (✨)",
     regex: /✨/,
   },
+  {
+    name: "Cliché AI Slop: ícono Sparkles de lucide-react prohibido",
+    regex: /\bSparkles\b/,
+  },
+  {
+    name: "Transparencia Agéntica: prohibido spinner genérico con texto 'Cargando...'",
+    regex: /["'`]Cargando\.\.\.["'`]/i,
+  },
 ];
 
 function collectFiles(dir, acc = []) {

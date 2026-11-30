@@ -1,23 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/plus-jakarta-sans/600.css";
-import "@fontsource/plus-jakarta-sans/700.css";
-import "@fontsource/plus-jakarta-sans/800.css";
-import "@fontsource/dm-sans/400.css";
-import "@fontsource/dm-sans/500.css";
-import "@fontsource/dm-sans/600.css";
-import "@fontsource/dm-sans/700.css";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Rumbo · Orientador Vocacional con IA para Secundaria y Familias (Perú)",
+  title: "Rumbo · Orientación Vocacional para Secundaria y Familias (Perú)",
   description:
-    "Explora 3 caminos reversibles (técnicos y universitarios) con datos oficiales, transparencia anti-alucinación, Radar IA 2026–2030 y Modo Familia. 100% anónimo y gratuito.",
+    "Descubre 3 caminos reales después del colegio (carreras universitarias y técnicas de 3 años) con costos en soles y guía para conversar en casa. Gratis y sin registro.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0F5C5C",
+  themeColor: "#0B1B3A",
 };
 
 export default function RootLayout({
@@ -26,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className="min-h-screen antialiased selection:bg-[#0F5C5C]/15 selection:text-[#0F5C5C]">
+    <html lang="es" className={`${plusJakarta.variable} ${inter.variable}`}>
+      <body className="min-h-screen bg-[#F8FAFC] font-sans text-base text-[#0F172A] antialiased">
         {children}
       </body>
     </html>

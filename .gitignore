@@ -25,6 +25,14 @@ next-env.d.ts
 .env.*
 !.env.example
 
+# MCP configs, local secrets & credentials (NEVER commit API keys or tokens)
+*mcp_config*.json
+.agents/mcp_config.json
+*.pem
+*.key
+*credentials*.json
+*secrets*.json
+
 # Logs
 logs
 *.log

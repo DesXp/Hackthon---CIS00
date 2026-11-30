@@ -1,0 +1,163 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Compass, Users } from "lucide-react";
+import { Toaster } from "sonner";
+import type { DemoProfileCsvRow, OrientarResponse } from "@/lib/schemas";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ResultsView } from "@/components/ResultsView";
+import { LoadingChecklist } from "@/components/LoadingChecklist";
+
+interface DemoProfilesViewProps {
+  demoProfiles: DemoProfileCsvRow[];
+}
+
+export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [result, setResult] = useState<OrientarResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  async function handleRunExample(profileId: string) {
+    setSelectedId(profileId);
+    setIsLoading(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/orientar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          modo: "perfil_demo",
+          perfilDemoId: profileId,
+          turno1Triaje: "comparar",
+          horizonte2Anios: "",
+          interesesLibres: [],
+          fortalezasLibres: [],
+          notas: {},
+          contexto: {
+            ciudad: "Lima",
+            presupuestoMensual: 800,
+            preferencia: "comparar opciones",
+            preocupacion: "",
+            presionFamiliar: false,
+          },
+        }),
+      });
+
+      const data = (await res.json()) as OrientarResponse & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "No se pudo cargar este caso de ejemplo.");
+      }
+      setResult(data);
+      setTimeout(() => {
+        document.getElementById("demo-results-anchor")?.scrollIntoView({
+          behavior: "smooth",
+        });
+      }, 80);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Ocurrió un problema de conexión."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <Toaster position="bottom-right" richColors />
+
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1B3A] text-white">
+              <Compass className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="text-lg font-extrabold text-[#0B1B3A]">Rumbo</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-bold text-[#0F172A] transition-colors hover:border-[#0B1B3A]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Volver al inicio</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl space-y-8 px-5 py-10 sm:px-8">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-extrabold text-[#0F172A] sm:text-4xl">
+            Casos de ejemplo para evaluación
+          </h1>
+          <p className="mt-2 text-base text-[#475569]">
+            Selecciona cualquiera de los 10 perfiles ficticios de estudiantes peruanos para ver cómo responde Rumbo en distintos contextos y presupuestos.
+          </p>
+        </div>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 text-base font-bold text-[#0B1B3A]">
+              <Users className="h-5 w-5" aria-hidden="true" />
+              <span>Elige un perfil ficticio</span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {demoProfiles.map((p, idx) => {
+                const active = selectedId === p.id;
+                return (
+                  <Button
+                    key={p.id}
+                    variant={active ? "secondary" : "outline"}
+                    size="sm"
+                    disabled={isLoading}
+                    onClick={() => handleRunExample(p.id)}
+                    className="h-auto flex-col items-start gap-0.5 py-3 text-left"
+                  >
+                    <span className="text-sm font-extrabold">
+                      Ejemplo {idx + 1} · {p.ciudad}
+                    </span>
+                    <span
+                      className={`text-sm font-medium tabular-nums ${
+                        active ? "text-[#CBD5E1]" : "text-[#475569]"
+                      }`}
+                    >
+                      S/ {p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes
+                    </span>
+                  </Button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            className="rounded-[20px] border border-[#F25C1F]/30 bg-[#FFF4EE] px-5 py-4 text-base font-medium text-[#B83B0B]"
+          >
+            {errorMsg}
+          </div>
+        )}
+
+        {isLoading && <LoadingChecklist totalCareers={40} />}
+
+        {!isLoading && result && (
+          <div id="demo-results-anchor">
+            <ResultsView
+              result={result}
+              onRestart={() => {
+                setResult(null);
+                setSelectedId(null);
+              }}
+            />
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

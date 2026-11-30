@@ -52,32 +52,49 @@ flowchart LR
 
 ---
 
-## 🚀 Cómo Ejecutar Localmente (100% Gratuito)
+## 🚀 Puesta en Marcha
 
-Requisitos: **Node.js 20+** y **npm**.
+### Requisitos Previos
+* **Node.js 20+** (LTS recomendado)
+* **npm** 10+
+
+### Instalación y Ejecución Local
 
 ```bash
-# 1. Instalar dependencias
+# Instalar dependencias
 npm install
 
-# 2. (Opcional) Configurar API keys gratuitas en servidor
-cp .env.example .env.local
-# Edita .env.local con GEMINI_API_KEY (gemini-3.5-flash-lite) y/o GROQ_API_KEY.
-# Nota: SIN llaves API, la app funciona al 100% con el Motor Determinista Local.
-
-# 3. Ejecutar suite de pruebas (10 perfiles oficiales + seguridad + 0% sesgo)
-npm test
-
-# 4. Levantar la aplicación web en desarrollo
+# Iniciar servidor de desarrollo
 npm run dev
 ```
 
-Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes probar cualquiera de los **10 perfiles ficticios oficiales (`P01`–`P10`)** en 1 clic o recorrer los 6 turnos completos.
+Abre `http://localhost:3000` en tu navegador. Puedes interactuar con el flujo vocacional completo o acceder a `/demo` para auditar los **10 perfiles oficiales de prueba (`P01`–`P10`)** en 1 clic.
+
+### Variables de Entorno (Opcional)
+El sistema opera de forma **100% determinista y autónoma** sin requerir servicios externos obligatorios. Si se desea habilitar la capa de enriquecimiento semántico y explicabilidad dinámica vía LLM:
+
+```bash
+cp .env.example .env.local
+```
+
+Configurar en `.env.local`:
+* `GEMINI_API_KEY`: Google Gemini Flash Lite (cuota gratuita).
+* `GROQ_API_KEY`: Inferencia Llama 3.3 de respaldo SLA.
+
+### Verificación y Tests
+
+```bash
+# Suite de evaluación integral (benchmark 10 perfiles + seguridad Zero-PII)
+npm test
+
+# Auditoría estricta de Sistema de Diseño y Gobernanza UI
+npm run ui:guard
+```
 
 ### Despliegue en Producción (Vercel)
-1. Importa este repositorio en [Vercel](https://vercel.com) (plan Hobby gratuito).
-2. En *Environment Variables* agrega opcionalmente `GEMINI_API_KEY` (`GEMINI_MODEL=gemini-3.5-flash-lite`) y `GROQ_API_KEY` (`GROQ_MODEL=llama-3.3-70b-versatile`) como respaldo SLA.
-3. **Nunca** subas archivos `.env` ni `.env.local` al repositorio.
+1. Conectar este repositorio en [Vercel](https://vercel.com).
+2. Configurar opcionalmente las variables de entorno (`GEMINI_API_KEY`, `GROQ_API_KEY`).
+3. Desplegar con el comando estándar de Next.js (`npm run build`).
 
 ---
 
@@ -88,26 +105,26 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 │   │   ├── manantial-carreras.csv       # 40 carreras universitarias y programas técnicos
 │   │   └── manantial-perfiles.csv       # 10 perfiles ficticios de prueba (0 datos reales)
 │   └── processed/
-│       └── carreras-enriquecimiento.json # Capa offline separada: RIASEC, Radar IA y micro-retos
-├── docs/                                # Documentación, investigación y especificaciones
-│   ├── PLAN-UI-CHATBOT.md               # Plan maestro de rediseño UI/UX v2 y chatbot híbrido en vivo
+│       └── carreras-enriquecimiento.json # Capa offline: RIASEC, Radar IA y micro-retos
+├── docs/                                # Documentación, arquitectura y especificaciones
+│   ├── UI-REQUIREMENTS.md               # Especificaciones BDD/TDD (Given/When/Then) de la interfaz
+│   ├── UI-DESIGN.md                     # Tokens, contraste WCAG AAA y sistema visual
+│   ├── UI-CORE.md                       # Arquitectura Frontend y frontera Core-UI
 │   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
-│   ├── UI-GOVERNANCE.md                 # Reglas anti-slop v2 y guardián visual de la interfaz
-│   ├── contexto-maestro-y-prompt-investigacion-ui.md # Resumen total del proyecto + Prompt para investigar UI/UX
-│   ├── diagnostico-ux-y-flujo-chatbot.md # Diagnóstico UX, flujo lúdico y diseño del Chatbot IA en vivo
-│   ├── evidencia-investigacion.md       # Síntesis validada (Perú/OCDE/MINEDU/WEF/UX/Ética)
-│   ├── gestion-y-priorizacion.md        # Épicas P0–P3, hitos 112h y alineación Bootcamp
-│   ├── guia-investigacion-deep-research.md # Prompts base de investigación
-│   ├── notas-brainstorming-y-enfoque.md # Problema, 5 Porqués, Persona y diferenciadores
-│   ├── reglas-y-rubrica.md              # Bases, cronograma y rúbricas oficiales
-│   └── resumen-video-manantial.md       # Resumen del kickoff del sponsor
+│   ├── UI-GOVERNANCE.md                 # Reglas de accesibilidad y guardián automatizado
+│   ├── evidencia-investigacion.md       # Sustento estadístico oficial (INEI, MINEDU, OCDE, BID)
+│   ├── gestion-y-priorizacion.md        # Backlog priorizado (P0–P3) y metodología de entrega
+│   ├── notas-brainstorming-y-enfoque.md # Definición del problema, Persona (Lucía) y valor diferencial
+│   ├── reglas-y-rubrica.md              # Bases, cronograma y rúbricas oficiales HACK[CIS]
+│   └── resumen-video-manantial.md       # Requerimientos clave del sponsor (Manantial)
 ├── src/
-│   ├── app/                             # Next.js App Router (UI + API /api/orientar, /api/perfiles, /api/health)
-│   ├── components/                      # Componentes modulares de la interfaz
-│   └── lib/                             # Motor determinista, esquemas Zod, PII Shield y cascada LLM
+│   ├── app/                             # Next.js App Router (Landing, /demo, API /api/orientar)
+│   ├── components/                      # Componentes modulares y primitivas accesibles
+│   └── lib/                             # Motor determinista RIASEC, esquemas Zod y seguridad
 ├── tests/
-│   └── eval_benchmark.test.ts           # Benchmark Vitest: P01-P10, PII, crisis y auditoría contrafactual
-├── .env.example                         # Plantilla segura sin credenciales
+│   └── eval_benchmark.test.ts           # Benchmark Vitest: 10 perfiles, seguridad y anti-sesgo
+├── .env.example                         # Plantilla segura de variables de entorno
+├── DESIGN.md                            # Guía maestra de diseño y tokens visuales
 ├── LICENSE                              # Licencia MIT
 └── README.md
 ```
@@ -115,13 +132,15 @@ Abre `http://localhost:3000` en tu navegador. Desde la barra superior puedes pro
 ## 📚 Mapa de Documentación
 | Documento | Propósito |
 | :--- | :--- |
-| [`docs/PLAN-UI-CHATBOT.md`](docs/PLAN-UI-CHATBOT.md) | **Plan Maestro v2:** rediseño landing-a-app `42%/58%`, chatbot en vivo (`POST /api/chat`), coreografía 60 s y librerías React 19 / Tailwind v4. |
-| [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas estrictas anti-slop v2 (WCAG AA/AAA, transparencia agéntica y verificación `npm run ui:guard`). |
-| [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM, 6 turnos y contratos JSON. |
-| [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch, reglas neuro-simbólicas/UX, matriz IA 2026–2030 y auditoría de rigor. |
-| [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma de 112 horas y metodología ágil del equipo. |
-| [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del CSV oficial e ideas diferenciadoras. |
-| [`docs/reglas-y-rubrica.md`](docs/reglas-y-rubrica.md) | Reglas del Track Educación, entregables obligatorios y pesos de evaluación. |
+| [`docs/UI-REQUIREMENTS.md`](docs/UI-REQUIREMENTS.md) | **Especificaciones Funcionales (TDD/BDD):** Criterios de aceptación para Landing, Resultados, Catálogo y Modo Familia. |
+| [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md) | **Sistema de Diseño Visual:** Paleta (#0B1B3A, #F25C1F, #16A34A), tipografía, contraste WCAG AAA y autocrítica. |
+| [`docs/UI-CORE.md`](docs/UI-CORE.md) | **Arquitectura de Interfaz:** Frontera Server/Client en Next.js 15, integración con el motor y accesibilidad. |
+| [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** Arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM y contratos JSON. |
+| [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas de calidad y verificación automatizada (`npm run ui:guard`). |
+| [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch (Perú/OCDE/MINEDU/WEF) y rigor estadístico. |
+| [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma y metodología ágil del equipo. |
+| [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del catálogo e ideas diferenciales. |
+| [`docs/reglas-y-rubrica.md`](docs/reglas-y-rubrica.md) | Reglas del Track Educación, entregables obligatorios y rúbrica de evaluación. |
 | [`docs/resumen-video-manantial.md`](docs/resumen-video-manantial.md) | Requerimientos y criterios clave del sponsor (Manantial Tecnológico). |
 
 ## 📜 Licencia

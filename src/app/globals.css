@@ -1,49 +1,125 @@
 @import "tailwindcss";
 
+@theme inline {
+  /* Marca principal (Azul Marino) */
+  --color-brand-950: #071228;
+  --color-brand-900: #0b1b3a;
+  --color-brand-800: #162c59;
+  --color-brand-100: #dce5f4;
+  --color-brand-50: #eef2f8;
+
+  /* Acento de acción (Naranja) */
+  --color-accent-700: #b83b0b;
+  --color-accent-600: #d94a12;
+  --color-accent-500: #f25c1f;
+  --color-accent-50: #fff4ee;
+
+  /* Éxito y opción pública gratuita (Verde) */
+  --color-success-700: #166534;
+  --color-success-600: #15803d;
+  --color-success-500: #16a34a;
+  --color-success-50: #f0fdf4;
+
+  /* Neutros con contraste WCAG AA/AAA */
+  --color-surface: #ffffff;
+  --color-canvas: #f8fafc;
+  --color-subtle: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+
+  /* Tipografía única: Plus Jakarta Sans + Inter respaldo */
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+
+  /* Radios consistentes */
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-pill: 9999px;
+
+  /* Sombra única de tarjeta */
+  --shadow-card: 0 6px 24px -8px rgba(11, 27, 58, 0.08);
+  --shadow-card-hover: 0 14px 32px -10px rgba(11, 27, 58, 0.14);
+}
+
 :root {
-  --bg-canvas: #faf8f4;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2efe9;
-  --ink-primary: #16202a;
-  --ink-secondary: #4a5a68;
-  --brand-teal: #0f5c5c;
-  --brand-teal-hover: #0a4646;
-  --brand-teal-soft: #e6f2f1;
-  --accent-terracotta: #c86432;
-  --accent-terracotta-soft: #fdf1ea;
-  --accent-sage: #246b4c;
-  --accent-sage-soft: #e9f5ef;
-  --border-subtle: #e4ded4;
+  --brand-950: #071228;
+  --brand-900: #0b1b3a;
+  --brand-800: #162c59;
+  --brand-50: #eef2f8;
+  --accent-700: #b83b0b;
+  --accent-600: #d94a12;
+  --accent-500: #f25c1f;
+  --accent-50: #fff4ee;
+  --success-700: #166534;
+  --success-600: #15803d;
+  --success-500: #16a34a;
+  --success-50: #f0fdf4;
+  --surface: #ffffff;
+  --canvas: #f8fafc;
+  --subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #475569;
 }
 
 @layer base {
   html {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
+    background-color: var(--canvas);
+    color: var(--ink);
     scroll-behavior: smooth;
+    font-size: 16px;
   }
 
   body {
-    background-color: var(--bg-canvas);
-    color: var(--ink-primary);
-    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    caret-color: var(--accent-500);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(242, 92, 31, 0.18);
+    color: var(--brand-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-500);
+    outline-offset: 2px;
   }
 }
 
-/* Impresión limpia de 1 página para la Ficha Modo Familia */
+/* Respetar preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Impresión limpia A4 para Modo Familia */
 @media print {
   body {
     background: #ffffff !important;
-    color: #111827 !important;
+    color: #0f172a !important;
     font-size: 11pt;
   }
 
@@ -53,7 +129,7 @@
 
   .print-only-clean {
     box-shadow: none !important;
-    border: 1px solid #d1d5db !important;
+    border: 1px solid #cbd5e1 !important;
     break-inside: avoid;
   }
 }

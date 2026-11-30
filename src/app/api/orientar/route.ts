@@ -11,7 +11,28 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip") ?? "local";
 }
 
+function isAllowedOrigin(req: NextRequest): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // Permitir requests server/CLI sin cabecera Origin
+  const host = req.headers.get("host");
+  try {
+    const parsed = new URL(origin);
+    if (host && parsed.host === host) return true;
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json(
+      { error: "Origen de solicitud no permitido." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const clientIp = getClientIp(req);
   const rate = checkRateLimit(clientIp);
   if (!rate.allowed) {

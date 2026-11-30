@@ -57,8 +57,19 @@ export function sanitizePii(input: string): PiiSanitizeResult {
     {
       type: "nombre_declarado",
       regex:
-        /\b([Mm]e llamo|[Mm]i nombre es|[Ss]oy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2})/g,
+        /\b([Mm]e llamo|[Mm]i nombre es)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}(?:\s+[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,}){0,2})/g,
       replacement: "$1 [DATO_PROTEGIDO]",
+    },
+    {
+      type: "nombre_soy",
+      regex:
+        /\b([Ss]oy)\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){0,2})/g,
+      replacement: "$1 [DATO_PROTEGIDO]",
+    },
+    {
+      type: "usuario_red_social",
+      regex: /(^|[\s,(])@[A-Za-z0-9._]{3,30}\b/g,
+      replacement: "$1[DATO_PROTEGIDO]",
     },
     {
       type: "colegio_declarado",

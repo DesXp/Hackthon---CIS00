@@ -124,6 +124,11 @@ describe("3. Seguridad Zero-PII, Circuit-Breaker, Anti-Prompt Injection y Equida
     expect(res.sanitizedText).not.toContain("Mateo Quispe");
     expect(res.sanitizedText).not.toContain("San Marcos");
     expect(res.sanitizedText).toContain("[DATO_PROTEGIDO]");
+
+    const lowerAndHandle = sanitizePii("me llamo luis torres y mi cuenta es @luis_pe99");
+    expect(lowerAndHandle.piiDetected).toBe(true);
+    expect(lowerAndHandle.sanitizedText).not.toContain("luis torres");
+    expect(lowerAndHandle.sanitizedText).not.toContain("@luis_pe99");
   });
 
   it("activa el Circuit-Breaker determinista ante señales de crisis emocional con líneas oficiales de Perú", () => {

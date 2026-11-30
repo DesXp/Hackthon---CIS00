@@ -1,14 +1,25 @@
-import { loadDemoProfiles, loadOfficialCareers } from "@/lib/data-loader";
+import {
+  loadCareerEnrichment,
+  loadOfficialCareers,
+} from "@/lib/data-loader";
 import { OrientadorApp } from "@/components/OrientadorApp";
 
 export default function HomePage() {
-  const demoProfiles = loadDemoProfiles();
   const careers = loadOfficialCareers();
+  const enrichmentFile = loadCareerEnrichment();
 
-  return (
-    <OrientadorApp
-      demoProfiles={demoProfiles}
-      totalOfficialCareers={careers.length}
-    />
-  );
+  const catalogItems = careers.map((career) => {
+    const enr = enrichmentFile.carreras[career.id];
+    return {
+      career,
+      diaReal: enr?.diaReal ?? "",
+      nivelTransformacion: enr?.radarIa.nivelTransformacion ?? "media",
+      automatiza: enr?.radarIa.automatiza ?? [],
+      habilidadesHumanas: enr?.radarIa.habilidadesHumanas ?? [],
+      microRetoTitulo: enr?.radarIa.microReto7Dias.titulo ?? "",
+      microRetoDuracion: enr?.radarIa.microReto7Dias.duracionHoras ?? "",
+    };
+  });
+
+  return <OrientadorApp catalogItems={catalogItems} />;
 }
