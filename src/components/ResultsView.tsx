@@ -25,6 +25,7 @@ import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
 import { ResultsAssistantWidget } from "@/components/rumbo/ResultsAssistantWidget";
+import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
 import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
@@ -389,6 +390,8 @@ export function ResultsView({
           {/* SECCIÓN 4: MI PLAN DE 7 DÍAS Y DUDAS */}
           {activeSection === "plan" && (
             <div className="space-y-6">
+              <RecoveryCodeCard result={result} />
+
               <ProgressStepper
                 steps={WEEKLY_STEPS}
                 completedIds={completedSteps}
