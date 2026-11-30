@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Pause, Wind } from "lucide-react";
+import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
 
 export type CompanionMood = "curious" | "calm" | "encouraging" | "celebrating";
 
@@ -34,7 +35,7 @@ function RumboMascotSvg({
       }
       transition={
         breathing
-          ? { duration: 12, repeat: Infinity, times: [0, 0.33, 0.66, 1], ease: "easeInOut" }
+          ? { duration: 12, repeat: Infinity, times: [0, 0.33, 0.5, 1], ease: "easeInOut" }
           : { duration: 3.4, repeat: Infinity, ease: "easeInOut" }
       }
       className={`relative flex shrink-0 items-center justify-center ${dim}`}
@@ -48,7 +49,7 @@ function RumboMascotSvg({
           }}
           transition={
             breathing
-              ? { duration: 12, repeat: Infinity, times: [0, 0.33, 0.66, 1], ease: "easeInOut" }
+              ? { duration: 12, repeat: Infinity, times: [0, 0.33, 0.5, 1], ease: "easeInOut" }
               : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
           }
           className="absolute inset-0 rounded-full bg-[#16A34A]"
@@ -61,13 +62,9 @@ function RumboMascotSvg({
         xmlns="http://www.w3.org/2000/svg"
         className="relative z-10 h-full w-full drop-shadow-xs"
       >
-        {/* Aro exterior brújula */}
         <circle cx="32" cy="32" r="29" fill="#0B1B3A" stroke={ringColor} strokeWidth="3" />
-        {/* Rostro interior claro */}
         <circle cx="32" cy="33" r="21" fill="#FFFFFF" />
-        {/* Cresta / aguja superior naranja */}
         <path d="M32 4L37 13H27L32 4Z" fill="#F25C1F" />
-        {/* Ojos expresivos */}
         {mood === "calm" ? (
           <>
             <path
@@ -105,10 +102,8 @@ function RumboMascotSvg({
             />
           </>
         )}
-        {/* Mejillas cálidas */}
         <circle cx="19.5" cy="35" r="2.6" fill="#F25C1F" fillOpacity="0.28" />
         <circle cx="44.5" cy="35" r="2.6" fill="#F25C1F" fillOpacity="0.28" />
-        {/* Sonrisa amigable */}
         {mood === "celebrating" ? (
           <path
             d="M25 37C27 41.5 37 41.5 39 37"
@@ -129,10 +124,11 @@ function RumboMascotSvg({
   );
 }
 
+// Protocolo de exhalación prolongada 4-2-6 (12 s): activa respuesta parasimpática
 const BREATH_PHASES = [
-  { label: "Inhala despacio...", seconds: 4 },
-  { label: "Sostén suave...", seconds: 4 },
-  { label: "Exhala sin prisa...", seconds: 4 },
+  { label: "Inhala suave por la nariz (4 s)", durationMs: 4000, emoji: "/images/noto/relieved.webp", alt: "Respiración tranquila" },
+  { label: "Sostén un instante (2 s)", durationMs: 2000, emoji: "/images/noto/relieved.webp", alt: "Pausa breve" },
+  { label: "Exhala largo y despacio (6 s)", durationMs: 6000, emoji: "/images/noto/exhale.webp", alt: "Exhalación prolongada" },
 ] as const;
 
 interface CalmModeInteractiveCardProps {
@@ -148,23 +144,27 @@ export function RumboGuideCompanion({
 }: CalmModeInteractiveCardProps) {
   const [breathing, setBreathing] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
+  const [cyclesDone, setCyclesDone] = useState(0);
 
   useEffect(() => {
     if (!breathing) {
       setPhaseIdx(0);
       return;
     }
-    const timer = setInterval(() => {
-      setPhaseIdx((prev) => (prev + 1) % BREATH_PHASES.length);
-    }, 4000);
-    return () => clearInterval(timer);
-  }, [breathing]);
+    const timer = setTimeout(() => {
+      setPhaseIdx((prev) => {
+        const next = (prev + 1) % BREATH_PHASES.length;
+        if (next === 0) setCyclesDone((c) => c + 1);
+        return next;
+      });
+    }, BREATH_PHASES[phaseIdx].durationMs);
+    return () => clearTimeout(timer);
+  }, [breathing, phaseIdx]);
 
   if (compact) {
     return (
       <div className="mb-5 flex items-center gap-3.5">
         <RumboMascotSvg mood={mood} size="sm" />
-        {/* Nube / burbuja de diálogo respondiendo */}
         <div className="relative flex-1 rounded-2xl rounded-tl-sm border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-[#0F172A] shadow-xs">
           <span
             aria-hidden="true"
@@ -176,12 +176,14 @@ export function RumboGuideCompanion({
     );
   }
 
+  const activePhase = BREATH_PHASES[phaseIdx];
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="rounded-[20px] border-2 border-[#16A34A]/35 bg-gradient-to-br from-[#F0FDF4] via-white to-[#EEF2F8]/60 p-5 shadow-sm"
+      className="space-y-4 rounded-[20px] border-2 border-[#16A34A]/35 bg-gradient-to-br from-[#F0FDF4] via-white to-[#EEF2F8]/60 p-5 shadow-sm"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex items-center gap-3 sm:flex-col sm:items-center">
@@ -191,22 +193,29 @@ export function RumboGuideCompanion({
           </span>
         </div>
 
-        {/* Nube de diálogo viva respondiendo al estudiante */}
         <div className="relative flex-1 rounded-2xl border border-[#16A34A]/25 bg-white p-4 shadow-xs">
           <span
             aria-hidden="true"
             className="absolute top-5 -left-2 hidden h-3.5 w-3.5 rotate-45 border-b border-l border-[#16A34A]/25 bg-white sm:block"
           />
-          <p className="text-base font-extrabold text-[#0B1B3A]">
-            Respira tranquilo/a: no tienes que decidir tu vida hoy.
-          </p>
-          <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-            Casi 4 de cada 10 escolares en Perú (39%, OCDE) sienten la misma duda.
-            Activamos <strong>Modo Calma</strong>: ocultamos el reloj, iremos sin apuro
-            y al final tendrás 3 caminos reversibles con micro-retos gratuitos de 7 días.
-          </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-base font-extrabold text-[#0B1B3A]">
+                Respira tranquilo/a: no tienes que decidir tu vida hoy.
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[#475569]">
+                Casi 4 de cada 10 escolares en Perú (39%, OCDE) sienten la misma duda.
+                Activamos <strong>Modo Calma</strong>: ocultamos el reloj, iremos sin apuro
+                y al final tendrás 3 caminos reversibles con micro-retos gratuitos de 7 días.
+              </p>
+            </div>
+            <img
+              src={breathing ? activePhase.emoji : "/images/noto/relieved.webp"}
+              alt={breathing ? activePhase.alt : "Expresión de calma y alivio"}
+              className="h-12 w-12 shrink-0 object-contain"
+            />
+          </div>
 
-          {/* Pausa interactiva de respiración guiada (12 segundos) */}
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#E2E8F0] pt-3.5">
             <button
               type="button"
@@ -225,7 +234,7 @@ export function RumboGuideCompanion({
               ) : (
                 <>
                   <Wind className="h-4 w-4" aria-hidden="true" />
-                  <span>Hacer pausa de respiración (12 s)</span>
+                  <span>Hacer pausa de respiración 4–2–6 (12 s)</span>
                 </>
               )}
             </button>
@@ -238,12 +247,26 @@ export function RumboGuideCompanion({
                 className="inline-flex items-center gap-2 rounded-full bg-[#F0FDF4] px-3.5 py-1.5 text-sm font-extrabold text-[#15803D]"
               >
                 <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#16A34A]" />
-                {BREATH_PHASES[phaseIdx].label}
+                {activePhase.label}
               </motion.span>
+            )}
+
+            {!breathing && cyclesDone > 0 && (
+              <span className="text-xs font-bold text-[#15803D]">
+                ✓ ¡Bien hecho! Completaste {cyclesDone}{" "}
+                {cyclesDone === 1 ? "ciclo" : "ciclos"} de calma.
+              </span>
             )}
           </div>
         </div>
       </div>
+
+      <ScienceInsightNote
+        badge="Regulación Autonómica"
+        question="¿Por qué una exhalación más larga (4–2–6) ayuda antes de elegir?"
+        explanation="Cuando sientes presión por tu futuro, el cerebro entra en alerta y bloquea la reflexión creativa. Alargar la exhalación (6 s vs. 4 s de inhalación) activa el sistema nervioso parasimpático en menos de 15 segundos, despejando la mente para explorar opciones con claridad."
+        source="Neuropsicología de regulación emocional pre-decisional · Emoji animado: Google Noto (CC BY 4.0)"
+      />
     </motion.div>
   );
 }

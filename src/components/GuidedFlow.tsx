@@ -482,13 +482,20 @@ export function GuidedFlow({
                 </div>
 
                 {sondaMotivo === "falta_exposicion" && (
-                  <div className="rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
-                    <p className="font-extrabold text-[#15803D]">
-                      ¡Excelente señal! No descartaremos esta área
-                    </p>
-                    <p className="mt-1 text-sm text-[#475569]">
-                      Al indicar falta de exposición, Rumbo neutraliza la penalización y mantiene abierta la puerta para mostrarte una ruta exploratoria (Plan C).
-                    </p>
+                  <div className="flex items-start gap-3.5 rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
+                    <img
+                      src="/images/noto/plant.webp"
+                      alt="Planta creciendo, representando una nueva opción abierta"
+                      className="h-10 w-10 shrink-0 object-contain"
+                    />
+                    <div>
+                      <p className="font-extrabold text-[#15803D]">
+                        ¡Excelente señal! Sembramos esta opción abierta
+                      </p>
+                      <p className="mt-1 text-sm text-[#475569]">
+                        Al indicar falta de exposición, Rumbo neutraliza la penalización y mantiene abierta la puerta para mostrarte una ruta exploratoria (Plan C).
+                      </p>
+                    </div>
                   </div>
                 )}
 
