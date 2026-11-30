@@ -187,24 +187,24 @@ export function GuidedFlow({
 
   return (
     <section
-      aria-label="Modo Enfoque: Diagnóstico guiado de 6 pasos"
-      className="mx-auto max-w-3xl"
+      aria-label="Exploración vocacional guiada de 6 pasos"
+      className="mx-auto max-w-4xl"
     >
-      {/* Cabecera limpia estilo Duolingo + 3 macro-segmentos estilo Brilliant */}
+      {/* Cabecera limpia estilo Duolingo + 3 macro-segmentos */}
       <div className="mb-5 flex items-center gap-3 sm:gap-4">
         {onExitFocus && (
           <button
             type="button"
             onClick={onExitFocus}
-            aria-label="Salir del modo enfoque y volver al inicio"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:border-[#0F172A] hover:text-[#0F172A]"
+            aria-label="Salir y volver al inicio"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:border-[#0B1B3A] hover:text-[#0B1B3A]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         )}
 
         <div
-          className="grid flex-1 grid-cols-3 gap-2"
+          className="grid flex-1 grid-cols-3 gap-2.5"
           role="progressbar"
           aria-valuenow={step}
           aria-valuemin={1}
@@ -220,13 +220,13 @@ export function GuidedFlow({
                   : 0;
             return (
               <div key={seg.id} className="space-y-1">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                   <div
-                    className="h-full rounded-full bg-[#059669] transition-all duration-200"
+                    className="h-full rounded-full bg-[#16A34A] transition-all duration-200"
                     style={{ width: `${fillPct}%` }}
                   />
                 </div>
-                <p className="hidden truncate text-[11px] font-semibold text-[#475569] sm:block">
+                <p className="hidden truncate text-xs font-bold text-[#475569] sm:block">
                   {seg.label}
                 </p>
               </div>
@@ -234,7 +234,7 @@ export function GuidedFlow({
           })}
         </div>
 
-        <span className="shrink-0 text-xs font-bold tabular-nums text-[#122B5B]">
+        <span className="shrink-0 rounded-full bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
           {REMAINING_MINS[step]}
         </span>
       </div>
@@ -242,24 +242,32 @@ export function GuidedFlow({
       {/* Lienzo de enfoque centrado (cero distracciones) */}
       <form
         onSubmit={handleFinish}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs sm:p-8"
+        className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] sm:p-8"
       >
-        {/* Guía ligero con burbuja breve */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3.5 text-xs">
-          <span className="inline-flex items-center gap-2 font-bold text-[#122B5B]">
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#122B5B] text-white">
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4 text-sm">
+          <span className="inline-flex items-center gap-2 font-extrabold text-[#0B1B3A]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0B1B3A] text-white">
+              <Compass className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
             </span>
-            Paso {step} de 6 · Modo Enfoque
+            Paso {step} de 6
           </span>
-          <span className="inline-flex items-center gap-1 font-medium text-[#047857]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            100% anónimo · Sin cuenta
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D]">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Sin registro · Tus datos no se guardan
           </span>
         </div>
 
+        {step === 4 && (
+          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-[#16A34A]/25 bg-[#F0FDF4] px-4 py-3 text-sm font-bold text-[#15803D]">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden="true" />
+            <span>
+              ¡Excelente avance! Ya vas por la mitad y tenemos tus primeras señales de interés.
+            </span>
+          </div>
+        )}
+
         {fastClickNotice && (
-          <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-xs text-[#475569]">
+          <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#475569]">
             Sin apuro: tómate unos segundos en cada escena para que las 3 rutas reflejen tus intereses reales.
           </div>
         )}

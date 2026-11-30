@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import {
   ArrowRight,
   CheckCircle2,
+  FileSpreadsheet,
   HeartHandshake,
   RotateCcw,
   ShieldAlert,
@@ -24,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionHeader } from "@/components/rumbo/SectionHeader";
 import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
 import { RouteDetailDialog } from "@/components/rumbo/RouteDetailDialog";
+import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
 
@@ -405,6 +407,10 @@ export function ResultsView({
               <Users className="h-4 w-4" aria-hidden="true" />
               <span>Modo Familia y costos</span>
             </TabsTrigger>
+            <TabsTrigger value="roi">
+              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+              <span>Ficha ROI en Soles</span>
+            </TabsTrigger>
             <TabsTrigger value="alivio">
               <HeartHandshake className="h-4 w-4" aria-hidden="true" />
               <span>Si tienes dudas al elegir</span>
@@ -415,6 +421,13 @@ export function ResultsView({
             <FamilySimulator
               result={result}
               onShareAction={() => markStepDone("compartir")}
+            />
+          </TabsContent>
+
+          <TabsContent value="roi">
+            <ExportableRoiSheet
+              rutas={result.rutas}
+              onExported={() => markStepDone("compartir")}
             />
           </TabsContent>
 

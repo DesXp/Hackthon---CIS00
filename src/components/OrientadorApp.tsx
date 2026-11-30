@@ -306,6 +306,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
             onAudienceChange={setAudience}
             totalCareers={totalOfficialCareers}
             publicCareersCount={publicCareersCount}
+            catalogItems={catalogItems}
             onStartExploration={() => setViewMode("focus")}
             onOpenExplorer={() => setViewMode("catalog")}
           />
