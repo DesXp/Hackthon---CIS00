@@ -6,29 +6,25 @@ import {
   ArrowRight,
   BookOpenCheck,
   CheckCircle2,
+  Compass,
   FileSpreadsheet,
   HeartHandshake,
   RotateCcw,
+  Scale,
   ShieldAlert,
   Users,
 } from "lucide-react";
 import type { OrientarResponse, RutaRecomendada } from "@/lib/schemas";
-import {
-  cleanUiCopy,
-  getCareerCostInfo,
-  getCareerSalaryRange,
-  getPlanTheme,
-} from "@/lib/career-ui-meta";
+import { cleanUiCopy } from "@/lib/career-ui-meta";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SectionHeader } from "@/components/rumbo/SectionHeader";
 import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
 import { RouteDetailDialog } from "@/components/rumbo/RouteDetailDialog";
 import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
+import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
+import { ResultsAssistantWidget } from "@/components/rumbo/ResultsAssistantWidget";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
 
@@ -37,6 +33,8 @@ interface ResultsViewProps {
   defaultTab?: "familia" | "alivio";
   onRestart: () => void;
 }
+
+type ResultSection = "caminos" | "comparar" | "familia" | "plan";
 
 const MISSIONS_STORAGE_KEY = "rumbo_misiones_v1";
 
@@ -49,16 +47,19 @@ const WEEKLY_STEPS = [
 
 export function ResultsView({
   result,
-  defaultTab = "familia",
+  defaultTab,
   onRestart,
 }: ResultsViewProps) {
-  const [secondaryTab, setSecondaryTab] = useState<string>(defaultTab);
+  const [activeSection, setActiveSection] = useState<ResultSection>("caminos");
+  const [showRoiSheet, setShowRoiSheet] = useState<boolean>(false);
   const [selectedRoute, setSelectedRoute] = useState<RutaRecomendada | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [completedSteps, setCompletedSteps] = useState<string[]>(["rutas"]);
 
   useEffect(() => {
-    setSecondaryTab(defaultTab);
+    if (defaultTab === "familia") {
+      setActiveSection("familia");
+    }
   }, [defaultTab]);
 
   useEffect(() => {
@@ -105,11 +106,8 @@ export function ResultsView({
   }
 
   function handleJumpToFamily() {
-    setSecondaryTab("familia");
+    setActiveSection("familia");
     markStepDone("familia");
-    document.getElementById("seccion-secundaria-resultados")?.scrollIntoView({
-      behavior: "smooth",
-    });
   }
 
   if (result.estado === "crisis_derivacion" && result.crisisCard) {
@@ -152,358 +150,308 @@ export function ResultsView({
     );
   }
 
+  const navItems: {
+    id: ResultSection;
+    label: string;
+    icon: React.ReactNode;
+    badge?: string;
+  }[] = [
+    {
+      id: "caminos",
+      label: "Tus 3 caminos",
+      icon: <Compass className="h-4 w-4" aria-hidden="true" />,
+      badge: "3",
+    },
+    {
+      id: "comparar",
+      label: "Comparar",
+      icon: <Scale className="h-4 w-4" aria-hidden="true" />,
+    },
+    {
+      id: "familia",
+      label: "Modo Familia",
+      icon: <Users className="h-4 w-4" aria-hidden="true" />,
+    },
+    {
+      id: "plan",
+      label: "Mi plan 7 días",
+      icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
+      badge: `${completedSteps.length}/4`,
+    },
+  ];
+
   return (
-    <section
-      aria-label="Tus 3 rutas sugeridas"
-      className="space-y-10"
-    >
-      {/* Celebración breve + título directo */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.25 }}
-            className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#F0FDF4] px-3.5 py-1.5 text-sm font-bold text-[#15803D]"
-          >
-            <img
-              src="/images/noto/clap.webp"
-              alt="Celebración de avance completado"
-              className="h-5 w-5 shrink-0 object-contain"
-            />
-            <span>¡Listo! Basado en datos oficiales del MINEDU y SUNEDU</span>
-          </motion.div>
+    <section aria-label="Panel de resultados vocacionales" className="space-y-8">
+      {/* Banner superior limpio estilo dashboard */}
+      <div className="rounded-[24px] bg-[#0B1B3A] p-6 text-white shadow-md sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#86EFAC]">
+              <img
+                src="/images/noto/clap.webp"
+                alt=""
+                aria-hidden="true"
+                className="h-4 w-4 object-contain"
+              />
+              <span>Basado en las 40 opciones oficiales · {result.resumenPerfil.ciudad}</span>
+            </div>
 
-          <h1 className="text-3xl font-extrabold leading-tight text-[#0F172A] sm:text-4xl">
-            Tus 3 caminos para explorar
-          </h1>
-          <p className="mt-2.5 text-base leading-relaxed text-[#475569]">
-            {result.introduccionEmpatica}
-          </p>
-        </div>
-
-        <Button variant="outline" size="sm" onClick={onRestart} className="no-print">
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          <span>Nueva exploración</span>
-        </Button>
-      </div>
-
-      {/* 1. PROTAGONISTA ARRIBA: Las 3 Rutas (A, B y C) como tarjetas grandes */}
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3">
-        {result.rutas.map((ruta, idx) => (
-          <RouteCard
-            key={ruta.carreraId}
-            ruta={ruta}
-            index={idx}
-            onViewRoute={handleOpenRoute}
-          />
-        ))}
-      </div>
-
-      {/* Nota amable y no invasiva si hay expectativas distintas en casa */}
-      {result.resumenPerfil.senialVocacionPrestada && (
-        <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#E2E8F0] bg-[#EEF2F8] px-6 py-4">
-          <div className="flex items-center gap-3">
-            <img
-              src="/images/noto/green-heart.webp"
-              alt="Apoyo familiar respetuoso"
-              className="h-7 w-7 shrink-0 object-contain"
-            />
-            <p className="text-base font-semibold text-[#0B1B3A]">
-              ¿Quieres conversarlo en casa? Mira el Modo Familia para revisar datos juntos con calma.
+            <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-4xl">
+              Tus 3 caminos para explorar
+            </h1>
+            <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
+              {result.introduccionEmpatica}
             </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={handleJumpToFamily}>
-            <span>Ir a Modo Familia</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRestart}
+            className="no-print border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <span>Nueva exploración</span>
           </Button>
         </div>
-      )}
 
-      {/* 2. COMPARATIVA CLARA (reemplaza el gráfico de barras de línea de tiempo) */}
-      <div className="space-y-5">
-        <SectionHeader
-          title="Compara tus 3 rutas de un vistazo"
-          subtitle="Duración, costo mensual real en soles y dónde podrías trabajar al terminar."
-        />
-
-        {/* Vista tarjetas comparativas en móvil (< 768px) */}
-        <div className="grid grid-cols-1 gap-4 md:hidden">
-          {result.rutas.map((r) => {
-            const c = r.datosOficialesCsv;
-            const theme = getPlanTheme(r.rol);
-            const cost = getCareerCostInfo(
-              c.pension_mensual_min_soles_ref,
-              c.pension_mensual_max_soles_ref
-            );
-            const salary = getCareerSalaryRange(r.carreraId);
-            return (
-              <Card key={r.carreraId}>
-                <CardContent className="space-y-3 p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge
-                      variant={
-                        theme.key === "A"
-                          ? "solidBrand"
-                          : theme.key === "B"
-                            ? "solidSuccess"
-                            : "solidAccent"
-                      }
-                    >
-                      {theme.shortTitle}
-                    </Badge>
-                    <span className="text-sm font-bold tabular-nums text-[#0F172A]">
-                      {c.duracion_anios} años
-                    </span>
-                  </div>
-                  <p className="text-lg font-extrabold text-[#0F172A]">{c.nombre}</p>
-                  <dl className="space-y-2 text-sm">
-                    <div>
-                      <dt className="font-semibold text-[#475569]">Costo mensual</dt>
-                      <dd className="font-bold tabular-nums text-[#0F172A]">
-                        {cost.tableText}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-[#475569]">Sueldo ref. inicial*</dt>
-                      <dd className="font-bold tabular-nums text-[#0F172A]">
-                        {salary.label}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-[#475569]">Salidas laborales</dt>
-                      <dd className="text-[#0F172A]">
-                        {c.salidas_laborales.slice(0, 2).join(" · ")}
-                      </dd>
-                    </div>
-                  </dl>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-
-        {/* Vista tabla comparativa limpia en tablet/escritorio (>= 768px) */}
-        <Card className="hidden overflow-hidden md:block">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-base">
-              <thead className="bg-[#F8FAFC]">
-                <tr className="border-b border-[#E2E8F0]">
-                  <th className="w-48 px-6 py-4 text-sm font-bold text-[#475569]">
-                    Qué comparar
-                  </th>
-                  {result.rutas.map((r) => {
-                    const theme = getPlanTheme(r.rol);
-                    return (
-                      <th key={r.carreraId} className="px-6 py-4">
-                        <Badge
-                          variant={
-                            theme.key === "A"
-                              ? "solidBrand"
-                              : theme.key === "B"
-                                ? "solidSuccess"
-                                : "solidAccent"
-                          }
-                        >
-                          {theme.shortTitle}
-                        </Badge>
-                        <p className="mt-2 text-lg font-extrabold text-[#0F172A]">
-                          {r.datosOficialesCsv.nombre}
-                        </p>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
-                <tr>
-                  <td className="px-6 py-4 text-sm font-bold text-[#475569]">
-                    Duración
-                  </td>
-                  {result.rutas.map((r) => (
-                    <td
-                      key={r.carreraId}
-                      className="px-6 py-4 font-bold tabular-nums text-[#0F172A]"
-                    >
-                      {r.datosOficialesCsv.duracion_anios} años{" "}
-                      <span className="block text-sm font-medium text-[#475569]">
-                        {r.datosOficialesCsv.tipo}
-                      </span>
-                    </td>
-                  ))}
-                </tr>
-
-                <tr>
-                  <td className="px-6 py-4 text-sm font-bold text-[#475569]">
-                    Costo mensual
-                  </td>
-                  {result.rutas.map((r) => {
-                    const cost = getCareerCostInfo(
-                      r.datosOficialesCsv.pension_mensual_min_soles_ref,
-                      r.datosOficialesCsv.pension_mensual_max_soles_ref
-                    );
-                    return (
-                      <td key={r.carreraId} className="px-6 py-4">
-                        <span
-                          className={`inline-block text-sm font-bold ${
-                            cost.hasPublic ? "text-[#15803D]" : "text-[#0F172A]"
-                          }`}
-                        >
-                          {cost.publicBadge}
-                        </span>
-                        <span className="mt-0.5 block whitespace-nowrap text-sm tabular-nums text-[#475569]">
-                          {cost.privateDetail}
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                <tr>
-                  <td className="px-6 py-4 text-sm font-bold text-[#475569]">
-                    Sueldo ref. inicial*
-                  </td>
-                  {result.rutas.map((r) => {
-                    const salary = getCareerSalaryRange(r.carreraId);
-                    return (
-                      <td
-                        key={r.carreraId}
-                        className="px-6 py-4 font-bold tabular-nums text-[#0F172A]"
-                      >
-                        {salary.label}
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                <tr>
-                  <td className="px-6 py-4 text-sm font-bold text-[#475569]">
-                    Salidas laborales
-                  </td>
-                  {result.rutas.map((r) => (
-                    <td key={r.carreraId} className="px-6 py-4 text-sm text-[#475569]">
-                      {r.datosOficialesCsv.salidas_laborales.join(" · ")}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <p className="text-sm text-[#475569]">
-          *Sueldos referenciales iniciales para jóvenes egresados en Perú (MTPE / Mi Carrera). Las pensiones provienen del catálogo oficial de referencia.
-        </p>
-
-        {/* Alternativas complementarias oficiales (fuera del CSV base) */}
-        {result.alternativasComplementarias && result.alternativasComplementarias.length > 0 && (
-          <div className="pt-2">
-            <ComplementaryCareersView items={result.alternativasComplementarias as any} />
+        {result.resumenPerfil.ejesEtiquetas.length > 0 && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+            <span className="text-xs font-bold text-[#94A3B8]">Tu brújula destaca:</span>
+            {result.resumenPerfil.ejesEtiquetas.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
         )}
       </div>
 
-      {/* 3. STEPPER COMPACTO DE 4 PASOS */}
-      <div className="no-print">
-        <ProgressStepper
-          steps={WEEKLY_STEPS}
-          completedIds={completedSteps}
-          onToggleStep={toggleStep}
-        />
-      </div>
+      {/* Layout de panel profesional: sidebar izquierda en desktop + espacio limpio a la derecha */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <aside className="no-print lg:col-span-3">
+          <div
+            role="tablist"
+            aria-label="Secciones de tus resultados"
+            className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible lg:rounded-2xl lg:border lg:border-[#E2E8F0] lg:bg-white lg:p-3 lg:shadow-xs"
+          >
+            {navItems.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveSection(item.id);
+                    if (item.id === "familia") markStepDone("familia");
+                  }}
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold transition-all lg:w-full ${
+                    active
+                      ? "bg-[#0B1B3A] text-white shadow-xs"
+                      : "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A] lg:border-transparent"
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-[#F1F5F9] text-[#0B1B3A]"
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
 
-      {/* 4. CONTENIDO SECUNDARIO EN TABS LIMPIOS (Modo Familia / Dudas y Alivio) */}
-      <div id="seccion-secundaria-resultados" className="space-y-4">
-        <Tabs
-          value={secondaryTab}
-          onValueChange={(val) => {
-            setSecondaryTab(val);
-            if (val === "familia") markStepDone("familia");
-          }}
-        >
-          <TabsList className="no-print">
-            <TabsTrigger value="familia">
-              <Users className="h-4 w-4" aria-hidden="true" />
-              <span>Modo Familia y costos</span>
-            </TabsTrigger>
-            <TabsTrigger value="roi">
-              <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-              <span>Ficha ROI en Soles</span>
-            </TabsTrigger>
-            <TabsTrigger value="alivio">
-              <HeartHandshake className="h-4 w-4" aria-hidden="true" />
-              <span>Si tienes dudas al elegir</span>
-            </TabsTrigger>
-          </TabsList>
+        <div className="min-w-0 space-y-8 lg:col-span-9">
+          {/* SECCIÓN 1: TUS 3 CAMINOS */}
+          {activeSection === "caminos" && (
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+                {result.rutas.map((ruta, idx) => (
+                  <motion.div
+                    key={ruta.carreraId}
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.08 }}
+                    className="flex"
+                  >
+                    <RouteCard
+                      ruta={ruta}
+                      index={idx}
+                      onViewRoute={handleOpenRoute}
+                    />
+                  </motion.div>
+                ))}
+              </div>
 
-          <TabsContent value="familia">
-            <FamilySimulator
-              result={result}
-              onShareAction={() => markStepDone("compartir")}
-            />
-          </TabsContent>
-
-          <TabsContent value="roi">
-            <ExportableRoiSheet
-              rutas={result.rutas}
-              onExported={() => markStepDone("compartir")}
-            />
-          </TabsContent>
-
-          <TabsContent value="alivio">
-            {result.alivioPreocupacion && (
-              <Card>
-                <CardContent className="space-y-5 p-6 sm:p-8">
-                  <h3 className="text-2xl font-extrabold text-[#0F172A]">
-                    {cleanUiCopy(result.alivioPreocupacion.titulo)}
-                  </h3>
-                  <p className="text-base leading-relaxed text-[#475569]">
-                    {cleanUiCopy(result.alivioPreocupacion.validacion)}
-                  </p>
-
-                  <div className="rounded-2xl bg-[#EEF2F8] p-5">
-                    <p className="text-sm font-extrabold text-[#0B1B3A]">
-                      Lo que muestran los datos reales en Perú
-                    </p>
-                    <p className="mt-2 text-base leading-relaxed text-[#0F172A]">
-                      {cleanUiCopy(result.alivioPreocupacion.datosVerificados)}
-                    </p>
-                    <p className="mt-2 text-sm text-[#475569]">
-                      Fuentes: {result.alivioPreocupacion.fuente}
+              {result.resumenPerfil.senialVocacionPrestada && (
+                <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-[#EEF2F8] px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/images/noto/green-heart.webp"
+                      alt="Apoyo familiar respetuoso"
+                      className="h-7 w-7 shrink-0 object-contain"
+                    />
+                    <p className="text-sm font-bold text-[#0B1B3A] sm:text-base">
+                      ¿Quieres conversarlo en casa? Mira el Modo Familia para revisar datos juntos con calma.
                     </p>
                   </div>
+                  <Button variant="secondary" size="sm" onClick={handleJumpToFamily}>
+                    <span>Ir a Modo Familia</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
 
-                  <div className="rounded-2xl bg-[#F0FDF4] p-5">
-                    <p className="text-sm font-extrabold text-[#15803D]">
-                      Algo concreto que puedes hacer esta semana sin gastar un sol
-                    </p>
-                    <p className="mt-1.5 text-base leading-relaxed text-[#0F172A]">
-                      {cleanUiCopy(result.alivioPreocupacion.accionConcreta)}
-                    </p>
+              {result.alternativasComplementarias &&
+                result.alternativasComplementarias.length > 0 && (
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+                    <ComplementaryCareersView
+                      items={result.alternativasComplementarias as never}
+                    />
                   </div>
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
-        </Tabs>
+                )}
+            </div>
+          )}
+
+          {/* SECCIÓN 2: COMPARAR */}
+          {activeSection === "comparar" && (
+            <ResultsComparePanel rutas={result.rutas} />
+          )}
+
+          {/* SECCIÓN 3: MODO FAMILIA Y COSTOS */}
+          {activeSection === "familia" && (
+            <div className="space-y-6">
+              <FamilySimulator
+                result={result}
+                onShareAction={() => markStepDone("compartir")}
+              />
+
+              <div className="no-print rounded-2xl border border-[#E2E8F0] bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <FileSpreadsheet className="h-5 w-5 text-[#0B1B3A]" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-extrabold text-[#0B1B3A]">
+                        Ficha ROI en Soles (Retorno referencial)
+                      </p>
+                      <p className="text-xs text-[#475569]">
+                        Compara años de estudio vs. años generando ingresos.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowRoiSheet((v) => !v)}
+                  >
+                    {showRoiSheet ? "Ocultar ficha ROI" : "Ver ficha ROI"}
+                  </Button>
+                </div>
+
+                {showRoiSheet && (
+                  <div className="mt-5 border-t border-[#E2E8F0] pt-5">
+                    <ExportableRoiSheet
+                      rutas={result.rutas}
+                      onExported={() => markStepDone("compartir")}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* SECCIÓN 4: MI PLAN DE 7 DÍAS Y DUDAS */}
+          {activeSection === "plan" && (
+            <div className="space-y-6">
+              <ProgressStepper
+                steps={WEEKLY_STEPS}
+                completedIds={completedSteps}
+                onToggleStep={toggleStep}
+              />
+
+              {result.alivioPreocupacion && (
+                <Card>
+                  <CardContent className="space-y-5 p-6 sm:p-7">
+                    <div className="flex items-center gap-2.5">
+                      <HeartHandshake
+                        className="h-6 w-6 text-[#0B1B3A]"
+                        aria-hidden="true"
+                      />
+                      <h2 className="text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+                        {cleanUiCopy(result.alivioPreocupacion.titulo)}
+                      </h2>
+                    </div>
+
+                    <p className="text-base leading-relaxed text-[#475569]">
+                      {cleanUiCopy(result.alivioPreocupacion.validacion)}
+                    </p>
+
+                    <div className="rounded-2xl bg-[#EEF2F8] p-5">
+                      <p className="text-sm font-extrabold text-[#0B1B3A]">
+                        Lo que muestran los datos reales en Perú
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#0F172A] sm:text-base">
+                        {cleanUiCopy(result.alivioPreocupacion.datosVerificados)}
+                      </p>
+                      <p className="mt-2 text-xs text-[#475569]">
+                        Fuentes: {result.alivioPreocupacion.fuente}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-[#F0FDF4] p-5">
+                      <p className="text-sm font-extrabold text-[#15803D]">
+                        Algo concreto que puedes hacer esta semana sin gastar un sol
+                      </p>
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#0F172A] sm:text-base">
+                        {cleanUiCopy(result.alivioPreocupacion.accionConcreta)}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+
+          {/* Pie transparente de ética y metodología */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
+            <p className="max-w-2xl text-xs leading-relaxed text-[#475569] sm:text-sm">
+              {result.avisoEtico}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setMethodologyOpen(true)}
+              className="shrink-0"
+            >
+              <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Metodología y fuentes</span>
+            </Button>
+          </div>
+        </div>
       </div>
 
-      {/* Aviso breve de apoyo, transparencia de fuentes y metodología */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
-        <p className="max-w-3xl text-sm leading-relaxed text-[#475569]">
-          {result.avisoEtico}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setMethodologyOpen(true)}
-          className="shrink-0"
-        >
-          <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
-          <span>Metodología y fuentes</span>
-        </Button>
-      </div>
+      {/* Asistente flotante estilo Tito con respuestas ancladas al CSV */}
+      <ResultsAssistantWidget
+        result={result}
+        onJumpToFamily={handleJumpToFamily}
+      />
 
       {/* Dialog enfocado de "Ver ruta" */}
       <RouteDetailDialog

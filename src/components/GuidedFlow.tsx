@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -7,7 +7,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import type {
@@ -34,7 +33,12 @@ import {
   RumboGuideCompanion,
   type CompanionMood,
 } from "@/components/rumbo/RumboGuideCompanion";
-import { SelfDiscoveryProgressBadge } from "@/components/rumbo/SelfDiscoveryProgressBadge";
+import {
+  AgentTurnBubble,
+  LiveCompassMini,
+  TurnDots,
+  type AgentDiscovery,
+} from "@/components/rumbo/AgentTurnBubble";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -42,39 +46,11 @@ interface GuidedFlowProps {
   isLoading: boolean;
 }
 
-const MACRO_SEGMENTS = [
-  { id: 1, label: "1. Tu punto de partida", steps: [1, 2] },
-  { id: 2, label: "2. Escenarios y oportunidades", steps: [3, 4] },
-  { id: 3, label: "3. Horizonte y realidad S/", steps: [5, 6] },
-];
-
-const REMAINING_MINS: Record<number, string> = {
-  1: "~3 min",
-  2: "~2.5 min",
-  3: "~2 min",
-  4: "~1.5 min",
-  5: "~1 min",
-  6: "Último paso",
+const TRIAJE_NOTO: Record<"descubrir" | "comparar" | "bloqueo", { src: string; alt: string }> = {
+  descubrir: { src: "/images/noto/globe.webp", alt: "Explorar caminos" },
+  comparar: { src: "/images/noto/thinking.webp", alt: "Comparar ideas" },
+  bloqueo: { src: "/images/noto/relieved.webp", alt: "Ir con calma" },
 };
-
-function SignalBars({ level }: { level: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-5 items-end gap-[2px] rounded-md bg-[#F1F5F9] px-1.5 py-1"
-    >
-      {[1, 2, 3].map((bar) => (
-        <span
-          key={bar}
-          style={{ height: `${bar * 3 + 3}px` }}
-          className={`w-[3px] rounded-xs ${
-            bar <= level ? "bg-[#16A34A]" : "bg-[#CBD5E1]"
-          }`}
-        />
-      ))}
-    </span>
-  );
-}
 
 export function GuidedFlow({
   onSubmit,
@@ -205,96 +181,74 @@ export function GuidedFlow({
     });
   }
 
+  const agentMessage: Record<number, React.ReactNode> = {
+    1: "Hola, soy tu guía. ¿Cómo te sientes hoy con elegir qué estudiar?",
+    2: "Imagina la feria de tu colegio. Faltan manos: ¿qué agarras tú y qué le pasas a otro?",
+    3: "Ahora un reto de agua en tu barrio. ¿Qué rol tomas y cuál delegas?",
+    4: `Pasaste de ${RIASEC_LABELS[delegatedPole].nombre.split("/")[0].trim()}. ¿Nunca lo probaste o de verdad no te gusta?`,
+    5: "Imagina un martes dentro de 2 años. ¿Qué estás haciendo?",
+    6: "Última: ¿desde dónde estudiarías y cuánto pueden pagar al mes en casa?",
+  };
+
+  const discovery: AgentDiscovery | null =
+    step === 3 && sjt1Best
+      ? {
+          notoSrc: "/images/noto/fire.webp",
+          notoAlt: "Energía",
+          text: `Te energiza: ${RIASEC_LABELS[sjt1Best].eje.toLowerCase()}`,
+        }
+      : step === 4 && sjt2Best
+        ? {
+            notoSrc: "/images/noto/lightbulb.webp",
+            notoAlt: "Idea",
+            text: `También te mueve: ${RIASEC_LABELS[sjt2Best].eje.toLowerCase()}`,
+          }
+        : step >= 5 && sondaMotivo === "falta_exposicion"
+          ? {
+              notoSrc: "/images/noto/plant.webp",
+              notoAlt: "Mente abierta",
+              text: "Dejamos un área abierta para explorar",
+            }
+          : null;
+
+  const activeCompassPoles = useMemo(() => {
+    const poles: RiasecKey[] = [];
+    if (sjt1Best) poles.push(sjt1Best);
+    if (sjt2Best) poles.push(sjt2Best);
+    if (step >= 4 && sondaMotivo === "falta_exposicion" && !poles.includes(delegatedPole)) {
+      poles.push(delegatedPole);
+    }
+    return poles;
+  }, [sjt1Best, sjt2Best, step, sondaMotivo, delegatedPole]);
+
   return (
     <section
-      aria-label="Exploración vocacional guiada de 6 pasos"
-      className="mx-auto max-w-4xl"
+      aria-label="Conversación de orientación vocacional"
+      className="mx-auto max-w-3xl"
     >
-      {/* Cabecera limpia estilo Duolingo + 3 macro-segmentos */}
-      <div className="mb-5 flex items-center gap-3 sm:gap-4">
+      <div className="mb-6 flex items-center gap-3">
         {onExitFocus && (
           <button
             type="button"
             onClick={onExitFocus}
             aria-label="Salir y volver al inicio"
-            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#475569] transition-colors hover:border-[#0B1B3A] hover:text-[#0B1B3A]"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#475569] transition-colors hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
           >
             <X className="h-5 w-5" />
           </button>
         )}
-
-        <div
-          className="grid flex-1 grid-cols-3 gap-2.5"
-          role="progressbar"
-          aria-valuenow={step}
-          aria-valuemin={1}
-          aria-valuemax={6}
-          aria-label="Progreso en 3 bloques de la exploración vocacional"
-        >
-          {MACRO_SEGMENTS.map((seg) => {
-            const fillPct =
-              step >= seg.steps[1]
-                ? 100
-                : step === seg.steps[0]
-                  ? 55
-                  : 0;
-            return (
-              <div key={seg.id} className="space-y-1">
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                  <div
-                    className="h-full rounded-full bg-[#16A34A] transition-all duration-200"
-                    style={{ width: `${fillPct}%` }}
-                  />
-                </div>
-                <p className="hidden truncate text-xs font-bold text-[#475569] sm:block">
-                  {seg.label}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold tabular-nums ${
-            turno1Triaje === "bloqueo"
-              ? "bg-[#F0FDF4] text-[#15803D]"
-              : "bg-[#EEF2F8] text-[#0B1B3A]"
-          }`}
-        >
-          {turno1Triaje === "bloqueo"
-            ? "Sin reloj · A tu ritmo"
-            : `Claridad ${Math.round((step / 6) * 100)}%`}
+        <TurnDots step={step} />
+        <span className="shrink-0 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
+          {turno1Triaje === "bloqueo" ? `Paso ${step} de 6 · A tu ritmo` : `Paso ${step} de 6`}
         </span>
+        <LiveCompassMini activePoles={activeCompassPoles} />
       </div>
 
-      {/* Gamificación: Barra de fortalezas y descubrimientos en tiempo real */}
-      <SelfDiscoveryProgressBadge
-        step={step}
-        sjt1Best={sjt1Best}
-        sjt2Best={sjt2Best}
-        sondaMotivo={sondaMotivo}
-        horizonte2Anios={horizonte2Anios}
-        ciudad={ciudad}
-        presupuestoMensual={presupuestoMensual}
-      />
-
-      {/* Lienzo de enfoque centrado (cero distracciones) */}
       <form
         onSubmit={handleFinish}
         className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] sm:p-8"
       >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-4 text-sm">
-          <span className="inline-flex items-center gap-2 font-extrabold text-[#0B1B3A]">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0B1B3A] text-white">
-              <Compass className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
-            </span>
-            Paso {step} de 6
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-bold text-[#15803D]">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Sin registro · Tus datos no se guardan
-          </span>
-        </div>
+        <AgentTurnBubble turnKey={step} message={agentMessage[step]} discovery={discovery} />
 
         {fastClickNotice && (
           <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#475569]">
@@ -311,26 +265,19 @@ export function GuidedFlow({
             transition={{ duration: 0.14, ease: [0.19, 1, 0.22, 1] }}
           >
             {step === 1 && (
-              <div className="space-y-5">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#047857]">
-                    Paso 1 · Punto de partida
-                  </p>
-                  <h2 className="mt-1.5 text-2xl font-extrabold leading-tight text-[#0F172A] sm:text-[26px]">
-                    ¿Cómo te sientes hoy respecto a elegir qué estudiar?
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                    No tienes que decidir tu vida hoy. Exploraremos <strong>3 caminos reversibles</strong> con datos oficiales de Perú.
-                  </p>
-                </div>
+              <div className="space-y-4">
+                <p className="text-sm text-[#475569]">
+                  No tienes que decidir tu vida hoy. Armaremos <strong>3 caminos reversibles</strong> con datos reales de Perú.
+                </p>
 
                 <div
                   className="space-y-3"
                   role="radiogroup"
                   aria-label="Estado inicial frente a la elección"
                 >
-                  {TURNO1_OPCIONES.map((op, idx) => {
+                  {TURNO1_OPCIONES.map((op) => {
                     const selected = turno1Triaje === op.id;
+                    const noto = TRIAJE_NOTO[op.id];
                     return (
                       <button
                         key={op.id}
@@ -338,16 +285,20 @@ export function GuidedFlow({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setTurno1Triaje(op.id)}
-                        className={`card-tactile flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left sm:p-5 ${
+                        className={`card-tactile flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left sm:p-5 ${
                           selected
                             ? "border-[#16A34A] bg-[#F0FDF4]/70"
                             : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]/50"
                         }`}
                       >
-                        <div className="flex items-start gap-3">
-                          <SignalBars level={idx + 1} />
+                        <div className="flex items-center gap-3.5">
+                          <img
+                            src={noto.src}
+                            alt={noto.alt}
+                            className="h-10 w-10 shrink-0 object-contain"
+                          />
                           <div>
-                            <p className="text-sm font-bold text-[#0F172A] sm:text-base">
+                            <p className="text-sm font-extrabold text-[#0F172A] sm:text-base">
                               {op.titulo}
                             </p>
                             <p className="mt-0.5 text-xs leading-relaxed text-[#475569] sm:text-sm">
@@ -356,25 +307,19 @@ export function GuidedFlow({
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2">
-                          <kbd className="hidden rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] font-bold text-[#64748B] sm:inline-block">
-                            {idx + 1}
-                          </kbd>
-                          <span
-                            className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                              selected
-                                ? "border-[#16A34A] bg-[#16A34A] text-white"
-                                : "border-[#CBD5E1] bg-white"
-                            }`}
-                          >
-                            {selected && <CheckCircle2 className="h-3.5 w-3.5" />}
-                          </span>
-                        </div>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? "border-[#16A34A] bg-[#16A34A] text-white"
+                              : "border-[#CBD5E1] bg-white"
+                          }`}
+                        >
+                          {selected && <CheckCircle2 className="h-4 w-4" />}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
-
               </div>
             )}
 
@@ -428,25 +373,17 @@ export function GuidedFlow({
             )}
 
             {step === 4 && (
-              <div className="space-y-5">
-                <div>
-                  <span className="inline-block rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
-                    Desinterés real vs. falta de oportunidad
-                  </span>
-                  <h2 className="mt-2.5 text-2xl font-extrabold leading-tight text-[#0B1B3A] sm:text-[28px]">
-                    Sobre la tarea que delegaste ({RIASEC_LABELS[delegatedPole].nombre})…
-                  </h2>
-                  <p className="mt-2 text-base leading-relaxed text-[#475569]">
-                    A veces descartamos un área solo porque nunca tuvimos oportunidad de probarla. Siendo sincero/a, ¿por qué preferiste delegarla?
-                  </p>
-                </div>
+              <div className="space-y-4">
+                <p className="text-sm text-[#475569]">
+                  A veces descartamos un área solo porque nunca tuvimos oportunidad de probarla.
+                </p>
 
                 <div
                   className="space-y-3"
                   role="radiogroup"
                   aria-label="Motivo de descarte"
                 >
-                  {SONDA_SCCT_OPCIONES.map((op, idx) => {
+                  {SONDA_SCCT_OPCIONES.map((op) => {
                     const selected = sondaMotivo === op.id;
                     return (
                       <button
@@ -455,7 +392,7 @@ export function GuidedFlow({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setSondaMotivo(op.id)}
-                        className={`flex w-full cursor-pointer items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                           selected
                             ? "border-[#0B1B3A] bg-[#EEF2F8]/75"
                             : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
@@ -467,9 +404,15 @@ export function GuidedFlow({
                           </p>
                           <p className="mt-1 text-sm text-[#475569]">{op.efecto}</p>
                         </div>
-                        <kbd className="hidden shrink-0 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-xs font-bold text-[#475569] sm:inline-block">
-                          {idx + 1}
-                        </kbd>
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                            selected
+                              ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
+                              : "border-[#CBD5E1] bg-white"
+                          }`}
+                        >
+                          {selected && <CheckCircle2 className="h-4 w-4" />}
+                        </span>
                       </button>
                     );
                   })}
@@ -488,12 +431,19 @@ export function GuidedFlow({
                   </div>
                 )}
 
-                <ScctSelfEfficacyMini
-                  values={autoeficaciaScct}
-                  onChange={(key, value) =>
-                    setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
-                  }
-                />
+                <details className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <summary className="cursor-pointer text-sm font-extrabold text-[#0B1B3A]">
+                    ¿Quieres afinar más tu perfil de habilidades? (Opcional)
+                  </summary>
+                  <div className="mt-4">
+                    <ScctSelfEfficacyMini
+                      values={autoeficaciaScct}
+                      onChange={(key, value) =>
+                        setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
+                      }
+                    />
+                  </div>
+                </details>
               </div>
             )}
 
