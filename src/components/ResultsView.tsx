@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
+  BookOpenCheck,
   CheckCircle2,
   FileSpreadsheet,
   HeartHandshake,
@@ -25,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SectionHeader } from "@/components/rumbo/SectionHeader";
 import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
 import { RouteDetailDialog } from "@/components/rumbo/RouteDetailDialog";
+import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
@@ -51,6 +53,7 @@ export function ResultsView({
 }: ResultsViewProps) {
   const [secondaryTab, setSecondaryTab] = useState<string>(defaultTab);
   const [selectedRoute, setSelectedRoute] = useState<RutaRecomendada | null>(null);
+  const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [completedSteps, setCompletedSteps] = useState<string[]>(["rutas"]);
 
   useEffect(() => {
@@ -477,10 +480,22 @@ export function ResultsView({
         </Tabs>
       </div>
 
-      {/* Aviso breve de apoyo y privacidad */}
-      <p className="border-t border-[#E2E8F0] pt-6 text-sm leading-relaxed text-[#475569]">
-        {result.avisoEtico}
-      </p>
+      {/* Aviso breve de apoyo, transparencia de fuentes y metodología */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
+        <p className="max-w-3xl text-sm leading-relaxed text-[#475569]">
+          {result.avisoEtico}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setMethodologyOpen(true)}
+          className="shrink-0"
+        >
+          <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+          <span>Metodología y fuentes</span>
+        </Button>
+      </div>
 
       {/* Dialog enfocado de "Ver ruta" */}
       <RouteDetailDialog
@@ -489,6 +504,12 @@ export function ResultsView({
         onOpenChange={(open) => {
           if (!open) setSelectedRoute(null);
         }}
+      />
+
+      {/* Dialog de Metodología Científica y Alcance Exploratorio */}
+      <MethodologyDialog
+        open={methodologyOpen}
+        onOpenChange={setMethodologyOpen}
       />
     </section>
   );

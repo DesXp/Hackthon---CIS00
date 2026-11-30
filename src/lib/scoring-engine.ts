@@ -18,6 +18,7 @@ import type {
   RiasecKey,
   RutaRecomendada,
   ScoreBreakdown,
+  ValorOcupacional,
 } from "./schemas";
 import { buildPeruCrisisCard, detectEmotionalCrisis, sanitizePii, stripAccents } from "./security";
 import { RIASEC_LABELS } from "./sjt-content";
@@ -48,6 +49,8 @@ interface NormalizedStudentProfile {
   turno1Triaje: "descubrir" | "comparar" | "bloqueo";
   riasecVector: Record<RiasecKey, number>;
   brechaExposicion: RiasecKey[];
+  autoeficaciaBajaConInteres: RiasecKey[];
+  valorOcupacional: ValorOcupacional | null;
   interesesTokens: string[];
   fortalezasTokens: string[];
   horizonteSanitizado: string;
@@ -176,6 +179,8 @@ function normalizeStudentInput(input: OrientarInput): {
           stripAccents(demo.preferencia).includes("todavia no sabe") ? "bloqueo" : "comparar",
         riasecVector,
         brechaExposicion: [],
+        autoeficaciaBajaConInteres: [],
+        valorOcupacional: null,
         interesesTokens: tokenizeList([...demo.intereses, ...demo.fortalezas]),
         fortalezasTokens: tokenizeList(demo.fortalezas),
         horizonteSanitizado: demo.intereses.join(", "),
@@ -198,10 +203,11 @@ function normalizeStudentInput(input: OrientarInput): {
     };
   }
 
-  // Modo conversacional de 6 turnos (neuro-simbólico con SJT + SCCT + EFT)
+  // Modo conversacional de 6 turnos (neuro-simbólico con SJT + SCCT + EFT + Valores)
   const vec: Record<RiasecKey, number> = { R: 0.6, I: 0.6, A: 0.6, S: 0.6, E: 0.6, C: 0.6 };
   const trazabilidadBase: string[] = [];
   const brechaExposicion: RiasecKey[] = [];
+  const autoeficaciaBajaConInteres: RiasecKey[] = [];
 
   if (input.sjt1) {
     vec[input.sjt1.best] += 2.2;
@@ -237,6 +243,56 @@ function normalizeStudentInput(input: OrientarInput): {
         `Sonda SCCT: no penalizamos "${RIASEC_LABELS[input.sondaScct.polo].nombre}" porque aún no lo probaste a fondo.`
       );
     }
+  }
+
+  // Autoeficacia SCCT (escala opcional 1-4): refuerza confianza alta sin castigar intereses con duda de capacidad
+  if (input.autoeficaciaScct) {
+    const scctMap: {
+      key: keyof NonNullable<OrientarInput["autoeficaciaScct"]>;
+      poles: RiasecKey[];
+    }[] = [
+      { key: "analitica", poles: ["I", "C"] },
+      { key: "practica", poles: ["R"] },
+      { key: "creativa", poles: ["A", "E"] },
+      { key: "social", poles: ["S"] },
+    ];
+    const pickedBest = new Set<RiasecKey>(
+      [input.sjt1?.best, input.sjt2?.best].filter((x): x is RiasecKey => Boolean(x))
+    );
+
+    for (const item of scctMap) {
+      const score = input.autoeficaciaScct[item.key];
+      if (!score) continue;
+      for (const pole of item.poles) {
+        if (score >= 3) {
+          vec[pole] += score === 4 ? 0.55 : 0.25;
+        } else if (score <= 2 && pickedBest.has(pole)) {
+          // Patrón SCCT clave: alto interés + baja autoeficacia -> NO penalizamos, marcamos para micro-retos
+          if (!autoeficaciaBajaConInteres.includes(pole)) {
+            autoeficaciaBajaConInteres.push(pole);
+          }
+          trazabilidadBase.push(
+            `Autoeficacia SCCT: mostraste interés en "${RIASEC_LABELS[pole].nombre}" aunque hoy dudas de tu nivel; no lo descartamos porque es una habilidad entrenable.`
+          );
+        }
+      }
+    }
+  }
+
+  // Valores ocupacionales (Dawis & Lofquist, opcional): alimenta el ajuste de intereses y viabilidad
+  const valorOcupacional = input.valorOcupacional ?? null;
+  if (valorOcupacional === "autonomia_creativa") {
+    vec.A += 0.45;
+    vec.E += 0.35;
+    trazabilidadBase.push("Valor ocupacional priorizado: autonomía creativa y proyectos propios.");
+  } else if (valorOcupacional === "impacto_social") {
+    vec.S += 0.55;
+    trazabilidadBase.push("Valor ocupacional priorizado: impacto directo en personas y comunidad.");
+  } else if (valorOcupacional === "profundidad_tecnica") {
+    vec.I += 0.45;
+    trazabilidadBase.push("Valor ocupacional priorizado: profundidad técnica o científica.");
+  } else if (valorOcupacional === "estabilidad_rapida") {
+    trazabilidadBase.push("Valor ocupacional priorizado: ingreso y estabilidad temprana.");
   }
 
   // Refuerzo semántico por horizonte a 2 años (EFT) e intereses
@@ -278,6 +334,8 @@ function normalizeStudentInput(input: OrientarInput): {
       turno1Triaje: input.turno1Triaje,
       riasecVector: vec,
       brechaExposicion,
+      autoeficaciaBajaConInteres,
+      valorOcupacional,
       interesesTokens: extraTokens,
       fortalezasTokens: tokenizeList(input.fortalezasLibres ?? []),
       horizonteSanitizado,
@@ -412,6 +470,23 @@ function scoreCareer(
     matchedReasons.push("Duración corta de 3 años alineada a tu meta de inserción laboral temprana.");
   } else if (explicitlyWantsUni && !isTech) {
     viabilidad += 2.8;
+  }
+
+  // Ajuste por valor ocupacional (Dawis & Lofquist, solo si el estudiante lo respondió)
+  if (student.valorOcupacional === "estabilidad_rapida" && isTech) {
+    viabilidad += 2.0;
+    matchedReasons.push(
+      "Coincide con tu prioridad de estabilidad e ingreso temprano (programa técnico de 3 años)."
+    );
+  } else if (
+    student.valorOcupacional === "profundidad_tecnica" &&
+    !isTech &&
+    ["Tecnología", "Ingeniería", "Salud"].includes(career.area)
+  ) {
+    viabilidad += 1.6;
+    matchedReasons.push(
+      "Alineada a tu interés en profundizar en una especialidad técnica o científica."
+    );
   }
 
   // Protección contra recomendar Medicina (7 años) sin interés explícito en salud/medicina
@@ -702,7 +777,7 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
   const { profile, piiDetected, redactedTypes, rawTextsForCrisis } = normalizeStudentInput(rawInput);
 
   const avisoEtico =
-    "Soy una herramienta de orientación con IA. Te ayudo a explorar 3 hipótesis reversibles con datos oficiales, pero la decisión siempre es tuya y de tu familia.";
+    "Herramienta de orientación exploratoria inicial (no diagnóstica) basada en modelos RIASEC y SCCT. Los montos del catálogo base son referenciales (no tarifas oficiales). No reemplaza una evaluación psicológica integral y la decisión siempre es tuya y de tu familia.";
 
   const puenteHumano = {
     titulo: "Siguiente paso humano (gratuito en Perú)",
@@ -925,6 +1000,8 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
         ejesDominantes,
         ejesEtiquetas,
         brechaExposicion: profile.brechaExposicion,
+        autoeficaciaBajaConInteres: profile.autoeficaciaBajaConInteres,
+        valorOcupacional: profile.valorOcupacional,
         senialVocacionPrestada: profile.senialVocacionPrestada,
         perfilDemoCargado: profile.perfilDemoCargado,
         ciudad: profile.ciudad,

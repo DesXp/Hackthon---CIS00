@@ -10,7 +10,14 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import type { MineduCourse, MineduGrade, OrientarInput, RiasecKey } from "@/lib/schemas";
+import type {
+  AutoeficaciaScct,
+  MineduCourse,
+  MineduGrade,
+  OrientarInput,
+  RiasecKey,
+  ValorOcupacional,
+} from "@/lib/schemas";
 import {
   PREFERENCIAS_CHIPS,
   PREOCUPACIONES_CHIPS,
@@ -22,6 +29,7 @@ import {
 } from "@/lib/sjt-content";
 import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
+import { ScctSelfEfficacyMini } from "@/components/rumbo/ScctSelfEfficacyMini";
 import {
   RumboGuideCompanion,
   type CompanionMood,
@@ -82,6 +90,10 @@ export function GuidedFlow({
   const [sjt2Worst, setSjt2Worst] = useState<"I" | "A" | "E" | null>(null);
   const [sondaMotivo, setSondaMotivo] = useState<"no_gusto" | "falta_exposicion" | "dificultad">(
     "falta_exposicion"
+  );
+  const [autoeficaciaScct, setAutoeficaciaScct] = useState<AutoeficaciaScct>({});
+  const [valorOcupacional, setValorOcupacional] = useState<ValorOcupacional | undefined>(
+    undefined
   );
   const [horizonte2Anios, setHorizonte2Anios] = useState<string>("");
   const [notas, setNotas] = useState<Partial<Record<MineduCourse, MineduGrade>>>({
@@ -165,12 +177,15 @@ export function GuidedFlow({
 
   function handleFinish(e: React.FormEvent) {
     e.preventDefault();
+    const hasAutoeficacia = Object.keys(autoeficaciaScct).length > 0;
     onSubmit({
       modo: "conversacional",
       turno1Triaje,
       sjt1: sjt1Best && sjt1Worst ? { best: sjt1Best, worst: sjt1Worst } : undefined,
       sjt2: sjt2Best && sjt2Worst ? { best: sjt2Best, worst: sjt2Worst } : undefined,
       sondaScct: { polo: delegatedPole, motivo: sondaMotivo },
+      autoeficaciaScct: hasAutoeficacia ? autoeficaciaScct : undefined,
+      valorOcupacional,
       horizonte2Anios: horizonte2Anios.trim(),
       interesesLibres: horizonte2Anios
         .split(/[,.;]+/)
@@ -460,6 +475,13 @@ export function GuidedFlow({
                     </span>
                   </div>
                 )}
+
+                <ScctSelfEfficacyMini
+                  values={autoeficaciaScct}
+                  onChange={(key, value) =>
+                    setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
+                  }
+                />
               </div>
             )}
 
@@ -467,6 +489,8 @@ export function GuidedFlow({
               <GuidedStep5
                 horizonte2Anios={horizonte2Anios}
                 onChangeHorizonte={setHorizonte2Anios}
+                valorOcupacional={valorOcupacional}
+                onChangeValorOcupacional={setValorOcupacional}
                 notas={notas}
                 onChangeNota={(course, grade) =>
                   setNotas((prev) => ({ ...prev, [course]: grade }))

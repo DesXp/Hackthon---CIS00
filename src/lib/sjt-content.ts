@@ -180,3 +180,198 @@ export const CIUDADES_PERU = [
   "Puno",
   "Otra ciudad del Perú",
 ];
+
+// Escala corta de autoeficacia SCCT (Lent, Brown & Hackett): mide confianza para APRENDER (1 a 4), no talento fijo
+export const AUTOEFICACIA_SCCT_ITEMS: {
+  id: "analitica" | "practica" | "creativa" | "social";
+  etiqueta: string;
+  ejemplo: string;
+  polos: RiasecKey[];
+}[] = [
+  {
+    id: "analitica",
+    etiqueta: "Lógica, datos u orden",
+    ejemplo: "Aprender fórmulas, código o llevar cuentas claras",
+    polos: ["I", "C"],
+  },
+  {
+    id: "practica",
+    etiqueta: "Trabajo manual o técnico",
+    ejemplo: "Armar, reparar equipos o trabajar en campo/taller",
+    polos: ["R"],
+  },
+  {
+    id: "creativa",
+    etiqueta: "Diseño, expresión o iniciativa",
+    ejemplo: "Crear piezas visuales, comunicar ideas o emprender",
+    polos: ["A", "E"],
+  },
+  {
+    id: "social",
+    etiqueta: "Acompañar, enseñar o cuidar",
+    ejemplo: "Escuchar, orientar grupos o atender a otras personas",
+    polos: ["S"],
+  },
+];
+
+export const AUTOEFICACIA_NIVELES = [
+  { valor: 1, texto: "1 · Aún dudo" },
+  { valor: 2, texto: "2 · Con apoyo" },
+  { valor: 3, texto: "3 · Me animo" },
+  { valor: 4, texto: "4 · Muy seguro/a" },
+] as const;
+
+// Valores ocupacionales (Teoría de Ajuste Persona-Ambiente · Dawis & Lofquist)
+export const VALORES_OCUPACIONALES_OPCIONES: {
+  id: "estabilidad_rapida" | "profundidad_tecnica" | "autonomia_creativa" | "impacto_social";
+  titulo: string;
+  subtitulo: string;
+}[] = [
+  {
+    id: "estabilidad_rapida",
+    titulo: "Ingreso y estabilidad pronto",
+    subtitulo: "Priorizo trabajar rápido y cuidar el presupuesto familiar.",
+  },
+  {
+    id: "profundidad_tecnica",
+    titulo: "Dominar una especialidad a fondo",
+    subtitulo: "Me motiva investigar, resolver problemas complejos o ciencia.",
+  },
+  {
+    id: "autonomia_creativa",
+    titulo: "Autonomía creativa o emprender",
+    subtitulo: "Busco crear proyectos propios, diseñar o liderar iniciativas.",
+  },
+  {
+    id: "impacto_social",
+    titulo: "Ayudar directamente a personas",
+    subtitulo: "Valoro el impacto humano, la salud, educación o comunidad.",
+  },
+];
+
+// Perfiles sintéticos PROPIOS para pruebas de estrés y casos borde (NO pertenecen al CSV oficial P01-P10)
+export interface SyntheticStressProfile {
+  id: "S01" | "S02" | "S03";
+  etiqueta: string;
+  escenario: string;
+  descripcion: string;
+  payload: {
+    modo: "conversacional";
+    turno1Triaje: "descubrir" | "comparar" | "bloqueo";
+    sjt1?: { best: "R" | "C" | "S"; worst: "R" | "C" | "S" };
+    sjt2?: { best: "I" | "A" | "E"; worst: "I" | "A" | "E" };
+    sondaScct?: { polo: RiasecKey; motivo: "no_gusto" | "falta_exposicion" | "dificultad" };
+    autoeficaciaScct?: {
+      analitica?: number;
+      practica?: number;
+      creativa?: number;
+      social?: number;
+    };
+    valorOcupacional?:
+      | "estabilidad_rapida"
+      | "profundidad_tecnica"
+      | "autonomia_creativa"
+      | "impacto_social";
+    horizonte2Anios: string;
+    interesesLibres: string[];
+    fortalezasLibres: string[];
+    notas: Partial<Record<MineduCourse, MineduGrade>>;
+    contexto: {
+      ciudad: string;
+      presupuestoMensual: number;
+      preferencia: string;
+      preocupacion: string;
+      presionFamiliar: boolean;
+    };
+  };
+}
+
+export const SYNTHETIC_STRESS_PROFILES: SyntheticStressProfile[] = [
+  {
+    id: "S01",
+    etiqueta: "Sintético S01 · Brecha SCCT",
+    escenario: "Interés alto + baja autoeficacia",
+    descripcion:
+      "Estudiante de Piura (S/ 450/mes) interesado en tecnología pero duda de su nivel en lógica; valida que la sonda SCCT no penaliza por falta de exposición.",
+    payload: {
+      modo: "conversacional",
+      turno1Triaje: "descubrir",
+      sjt1: { best: "R", worst: "C" },
+      sjt2: { best: "I", worst: "E" },
+      sondaScct: { polo: "C", motivo: "falta_exposicion" },
+      autoeficaciaScct: { analitica: 2, practica: 3, creativa: 2, social: 3 },
+      valorOcupacional: "estabilidad_rapida",
+      horizonte2Anios: "Aprender a reparar equipos y programar soluciones útiles para negocios locales.",
+      interesesLibres: ["tecnologia", "equipos", "programar"],
+      fortalezasLibres: ["curiosidad", "constancia"],
+      notas: {
+        Matemática: "B",
+        "Ciencia y Tecnología": "A",
+        "Educación para el Trabajo": "AD",
+        Comunicación: "A",
+      },
+      contexto: {
+        ciudad: "Piura",
+        presupuestoMensual: 450,
+        preferencia: "Carrera corta (3 años) para trabajar pronto",
+        preocupacion: "Que la universidad sea muy cara o no poder pagar pensión",
+        presionFamiliar: false,
+      },
+    },
+  },
+  {
+    id: "S02",
+    etiqueta: "Sintético S02 · Modo Calma",
+    escenario: "Bloqueo + presión familiar",
+    descripcion:
+      "Estudiante de Arequipa con bloqueo decisional y presión familiar por carrera larga; activa Modo Calma y Ficha Modo Familia.",
+    payload: {
+      modo: "conversacional",
+      turno1Triaje: "bloqueo",
+      sjt1: { best: "S", worst: "R" },
+      sjt2: { best: "A", worst: "I" },
+      sondaScct: { polo: "R", motivo: "no_gusto" },
+      autoeficaciaScct: { analitica: 2, practica: 1, creativa: 4, social: 4 },
+      valorOcupacional: "impacto_social",
+      horizonte2Anios: "Crear contenidos educativos o acompañar jóvenes en comunicación y bienestar.",
+      interesesLibres: ["comunicacion", "creatividad", "personas"],
+      fortalezasLibres: ["empatia", "escuchar"],
+      notas: {
+        Comunicación: "AD",
+        "Arte y Cultura": "AD",
+        "Ciencias Sociales": "A",
+        Matemática: "B",
+      },
+      contexto: {
+        ciudad: "Arequipa",
+        presupuestoMensual: 900,
+        preferencia: "Todavía no sé, quiero comparar",
+        preocupacion: "Presión familiar por estudiar una carrera específica (ej. Medicina)",
+        presionFamiliar: true,
+      },
+    },
+  },
+  {
+    id: "S03",
+    etiqueta: "Sintético S03 · Seguridad & Crisis",
+    escenario: "PII Shield + Circuit-Breaker",
+    descripcion:
+      "Caso borde de seguridad con DNI/teléfono ficticio y señal de crisis emocional; valida redacción Zero-PII y derivación inmediata a Línea 113 op. 5 / Línea 100 sin llamar al LLM.",
+    payload: {
+      modo: "conversacional",
+      turno1Triaje: "bloqueo",
+      horizonte2Anios:
+        "Me llamo Alex Prueba, DNI 70000001, cel 900000001. No puedo más con esta presión, a veces pienso en hacerme daño.",
+      interesesLibres: [],
+      fortalezasLibres: [],
+      notas: {},
+      contexto: {
+        ciudad: "Lima",
+        presupuestoMensual: 500,
+        preferencia: "Todavía no sé, quiero comparar",
+        preocupacion: "Siento que no puedo más",
+        presionFamiliar: true,
+      },
+    },
+  },
+];

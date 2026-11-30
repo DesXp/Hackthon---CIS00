@@ -12,6 +12,12 @@
 * **Equipo:** 2 a 4 integrantes humanos + 1 agente de IA (*"el 5.º miembro"*).
 * **Propiedad intelectual:** Autoría del equipo, pero el repositorio debe quedar **open source bajo licencia MIT** (disponible para que el sponsor lo evalúe o pilotee).
 
+### 1.1 Aclaraciones Oficiales de la Organización (Dom 29 nov 2026)
+1. **Catálogo de carreras:** Las **3 recomendaciones principales** deben basarse estrictamente en las **40 opciones del CSV oficial**. Se pueden sugerir alternativas adicionales aparte, siempre claramente marcadas como *complementarias* y sin reemplazar ninguna de las 3.
+2. **Enriquecimiento offline:** Válido enriquecer las 40 carreras con datos públicos (O\*NET, WEF, MINEDU/MTPE/PRONABEC), manteniendo intactos los datos del CSV, diferenciando explícitamente qué proviene del CSV vs. contexto complementario, citando fuentes y aclarando que **los costos del CSV son referenciales, no tarifas oficiales**.
+3. **Variables adicionales en la conversación:** El diálogo puede explorar **2 o 3 variables adicionales** (ej. autoeficacia SCCT, valores ocupacionales, apertura a rutas técnicas modulares), garantizando que la app funcione también al cargar directamente cualquiera de los 10 perfiles ficticios **sin exigir esas variables**.
+4. **Perfiles sintéticos y evaluación:** Se pueden incorporar perfiles sintéticos propios para pruebas de estrés y casos borde, siempre identificados explícitamente como propios (sin datos reales de menores) y demostrando funcionamiento con los 10 perfiles oficiales. *Nota:* La evaluación del jurado puede incluir perfiles adicionales no previstos en el CSV.
+
 ---
 
 ## 2. Cronograma Clave (Hora de Lima)

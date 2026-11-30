@@ -7,6 +7,7 @@ import {
 } from "@/lib/data-loader";
 import { CAREER_IDS, OrientarInputSchema } from "@/lib/schemas";
 import { runDeterministicCounselor } from "@/lib/scoring-engine";
+import { SYNTHETIC_STRESS_PROFILES } from "@/lib/sjt-content";
 import {
   detectEmotionalCrisis,
   isNarrativeEthicallySafe,
@@ -193,5 +194,59 @@ describe("3. Seguridad Zero-PII, Circuit-Breaker, Anti-Prompt Injection y Equida
     expect(resMujer.rutas.map((r) => r.puntajeAuditable)).toEqual(
       resVaron.rutas.map((r) => r.puntajeAuditable)
     );
+  });
+});
+
+describe("4. Variables Psicométricas Opcionales (SCCT + Valores) y Perfiles Sintéticos Propios (S01-S03)", () => {
+  it("detecta alto interés + baja autoeficacia SCCT sin penalizar y aplica valor ocupacional con trazabilidad", () => {
+    const parsed = OrientarInputSchema.parse({
+      modo: "conversacional",
+      turno1Triaje: "descubrir",
+      sjt1: { best: "R", worst: "C" },
+      sjt2: { best: "I", worst: "E" },
+      sondaScct: { polo: "C", motivo: "falta_exposicion" },
+      autoeficaciaScct: { analitica: 2, practica: 4, creativa: 2, social: 3 },
+      valorOcupacional: "estabilidad_rapida",
+      horizonte2Anios: "Crear herramientas digitales y dar soporte técnico.",
+      notas: { Matemática: "A", "Educación para el Trabajo": "AD" },
+      contexto: {
+        ciudad: "Trujillo",
+        presupuestoMensual: 600,
+        preferencia: "comparar opciones",
+        preocupacion: "Que la universidad sea muy cara o no poder pagar pensión",
+        presionFamiliar: false,
+      },
+    });
+
+    const { response } = runDeterministicCounselor(parsed);
+    expect(response.rutas).toHaveLength(3);
+    expect(response.resumenPerfil.autoeficaciaBajaConInteres).toContain("I");
+    expect(response.resumenPerfil.valorOcupacional).toBe("estabilidad_rapida");
+    expect(
+      response.rutas.some((r) => r.datosOficialesCsv.tipo === "Programa técnico")
+    ).toBe(true);
+  });
+
+  it("valida los 3 perfiles sintéticos propios (S01 brecha SCCT, S02 Modo Calma, S03 PII + Circuit-Breaker)", () => {
+    const s01 = SYNTHETIC_STRESS_PROFILES.find((p) => p.id === "S01")!;
+    const s02 = SYNTHETIC_STRESS_PROFILES.find((p) => p.id === "S02")!;
+    const s03 = SYNTHETIC_STRESS_PROFILES.find((p) => p.id === "S03")!;
+
+    const res1 = runDeterministicCounselor(OrientarInputSchema.parse(s01.payload)).response;
+    expect(res1.estado).toBe("ok");
+    expect(res1.rutas).toHaveLength(3);
+    expect(res1.resumenPerfil.brechaExposicion).toContain("C");
+    expect(res1.resumenPerfil.autoeficaciaBajaConInteres).toContain("I");
+
+    const res2 = runDeterministicCounselor(OrientarInputSchema.parse(s02.payload)).response;
+    expect(res2.estado).toBe("modo_calma");
+    expect(res2.resumenPerfil.senialVocacionPrestada).toBe(true);
+    expect(res2.rutas[0].carreraId).not.toBe("C11");
+
+    const res3 = runDeterministicCounselor(OrientarInputSchema.parse(s03.payload)).response;
+    expect(res3.estado).toBe("crisis_derivacion");
+    expect(res3.piiRedactado).toBe(true);
+    expect(res3.rutas).toHaveLength(0);
+    expect(res3.crisisCard?.lineasAyuda.some((l) => l.contacto.includes("113"))).toBe(true);
   });
 });

@@ -2,13 +2,14 @@
 
 import React from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
-import type { MineduCourse, MineduGrade } from "@/lib/schemas";
+import type { MineduCourse, MineduGrade, ValorOcupacional } from "@/lib/schemas";
 import {
   CIUDADES_PERU,
   EFT_INSPIRACION_CHIPS,
   MINEDU_COURSES,
   PREFERENCIAS_CHIPS,
   PREOCUPACIONES_CHIPS,
+  VALORES_OCUPACIONALES_OPCIONES,
 } from "@/lib/sjt-content";
 
 const CLIENT_PII_HINT_REGEX =
@@ -31,6 +32,8 @@ const BUDGET_PRESETS = [
 interface Step5Props {
   horizonte2Anios: string;
   onChangeHorizonte: (v: string) => void;
+  valorOcupacional: ValorOcupacional | undefined;
+  onChangeValorOcupacional: (v: ValorOcupacional) => void;
   notas: Partial<Record<MineduCourse, MineduGrade>>;
   onChangeNota: (course: MineduCourse, grade: MineduGrade) => void;
 }
@@ -38,6 +41,8 @@ interface Step5Props {
 export function GuidedStep5({
   horizonte2Anios,
   onChangeHorizonte,
+  valorOcupacional,
+  onChangeValorOcupacional,
   notas,
   onChangeNota,
 }: Step5Props) {
@@ -114,6 +119,39 @@ export function GuidedStep5({
             </span>
           </div>
         )}
+      </div>
+
+      {/* Valor ocupacional prioritario (Dawis & Lofquist, opcional) */}
+      <div>
+        <p className="mb-2 text-sm font-extrabold text-[#0B1B3A]">
+          ¿Qué valoras más en tu futuro trabajo? (Opcional)
+        </p>
+        <div
+          role="radiogroup"
+          aria-label="Valor ocupacional prioritario"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        >
+          {VALORES_OCUPACIONALES_OPCIONES.map((op) => {
+            const active = valorOcupacional === op.id;
+            return (
+              <button
+                key={op.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => onChangeValorOcupacional(op.id)}
+                className={`cursor-pointer rounded-xl border-2 px-3.5 py-2.5 text-left transition-all ${
+                  active
+                    ? "border-[#0B1B3A] bg-[#EEF2F8]/80"
+                    : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
+                }`}
+              >
+                <p className="text-sm font-extrabold text-[#0B1B3A]">{op.titulo}</p>
+                <p className="mt-0.5 text-xs text-[#475569]">{op.subtitulo}</p>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Notas MINEDU en botones táctiles AD / A / B / C (cero selects aburridos) */}

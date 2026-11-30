@@ -112,6 +112,25 @@ export const OrientarInputSchema = z.object({
       motivo: z.enum(["no_gusto", "falta_exposicion", "dificultad"]),
     })
     .optional(),
+  // Variables psicométricas opcionales (SCCT autoeficacia 1-4 + Valores Dawis & Lofquist)
+  // 100% opcionales para que P01-P10 funcionen sin exigirlas
+  autoeficaciaScct: z
+    .object({
+      analitica: z.number().int().min(1).max(4),
+      practica: z.number().int().min(1).max(4),
+      creativa: z.number().int().min(1).max(4),
+      social: z.number().int().min(1).max(4),
+    })
+    .partial()
+    .optional(),
+  valorOcupacional: z
+    .enum([
+      "estabilidad_rapida",
+      "profundidad_tecnica",
+      "autonomia_creativa",
+      "impacto_social",
+    ])
+    .optional(),
   horizonte2Anios: z.string().max(300).optional().default(""),
   interesesLibres: z.array(z.string().max(60)).max(12).optional().default([]),
   fortalezasLibres: z.array(z.string().max(60)).max(10).optional().default([]),
@@ -148,6 +167,8 @@ export const OrientarInputSchema = z.object({
   generoOpcionalSoloTest: z.string().max(30).optional(),
 });
 
+export type AutoeficaciaScct = NonNullable<z.infer<typeof OrientarInputSchema>["autoeficaciaScct"]>;
+export type ValorOcupacional = NonNullable<z.infer<typeof OrientarInputSchema>["valorOcupacional"]>;
 export type OrientarInput = z.infer<typeof OrientarInputSchema>;
 
 export const LlmNarrativeSchema = z.object({
@@ -256,6 +277,8 @@ export interface OrientarResponse {
     ejesDominantes: RiasecKey[];
     ejesEtiquetas: string[];
     brechaExposicion: RiasecKey[];
+    autoeficaciaBajaConInteres?: RiasecKey[];
+    valorOcupacional?: ValorOcupacional | null;
     senialVocacionPrestada: boolean;
     perfilDemoCargado: string | null;
     ciudad: string;

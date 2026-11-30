@@ -1,0 +1,86 @@
+"use client";
+
+import React from "react";
+import { BookOpenCheck, Calculator, Database, ShieldCheck } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+interface MethodologyDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function MethodologyDialog({
+  open,
+  onOpenChange,
+}: MethodologyDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogTitle>Metodología, fuentes y alcance exploratorio</DialogTitle>
+        <DialogDescription>
+          Cómo calcula Rumbo tus 3 rutas reversibles con transparencia, respaldo teórico y sin caja negra.
+        </DialogDescription>
+
+        <div className="mt-5 space-y-4 text-sm leading-relaxed text-[#334155]">
+          <section className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="flex items-center gap-2 font-extrabold text-[#0B1B3A]">
+              <BookOpenCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h3>1. Constructos psicológicos (Tamizaje breve)</h3>
+            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                <strong>Intereses RIASEC (John Holland):</strong> escenarios situacionales (SJT) de elección forzada (<em>qué te da energía</em> vs. <em>qué delegarías</em>) que reducen el sesgo de deseabilidad social.
+              </li>
+              <li>
+                <strong>Autoeficacia y barreras (SCCT · Lent, Brown &amp; Hackett):</strong> distingue entre desinterés real y falta de exposición o duda de capacidad, sin castigar áreas entrenables.
+              </li>
+              <li>
+                <strong>Valores ocupacionales (Dawis &amp; Lofquist):</strong> pondera estabilidad temprana, profundidad técnica, autonomía creativa o impacto social para contrastar Plan A, Plan B y Plan C.
+              </li>
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="flex items-center gap-2 font-extrabold text-[#0B1B3A]">
+              <Calculator className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h3>2. Motor neuro-simbólico auditable (0% alucinación)</h3>
+            </div>
+            <p className="mt-1.5">
+              La IA generativa <strong>nunca</strong> inventa carreras ni calcula puntajes. Un motor matemático determinista evalúa las 40 opciones del catálogo base mediante: <strong>Similitud Coseno RIASEC (40 pts)</strong> + <strong>Cursos MINEDU AD/A/B/C (25 pts)</strong> + <strong>Intereses y propósito a 2 años (20 pts)</strong> + <strong>Viabilidad económica y valores (15 pts)</strong>, garantizando paridad técnica (3 años) y universitaria.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+            <div className="flex items-center gap-2 font-extrabold text-[#0B1B3A]">
+              <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h3>3. Separación transparente de fuentes</h3>
+            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                <strong>Catálogo base (Manantial · 40 opciones C01–C40):</strong> nombre, tipo, duración, requisitos, cursos, salidas laborales y <em>pensiones mensuales referenciales</em> (no tarifas oficiales).
+              </li>
+              <li>
+                <strong>Contexto complementario offline (capa separada):</strong> perfiles RIASEC referenciados en <strong>O*NET</strong>, transformación laboral e IA (<strong>WEF 2025 / OIT</strong>) y contexto educativo peruano (<strong>MINEDU / SUNEDU TUNI.PE / MTPE / PRONABEC / OCDE</strong>).
+              </li>
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-[#D97706]/30 bg-[#FFFBEB] p-4 text-[#78350F]">
+            <div className="flex items-center gap-2 font-extrabold text-[#92400E]">
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <h3>4. Alcance ético y limitaciones</h3>
+            </div>
+            <p className="mt-1.5">
+              Rumbo es una <strong>herramienta de tamizaje exploratorio inicial</strong>, no un diagnóstico psicológico ni clínico. A los 15–17 años los intereses son dinámicos y entrenables. Para una evaluación integral, acude a <strong>SOVIO (MTPE, gratuito)</strong> o al psicólogo/a de tu colegio. En fase de escalamiento se contempla validación de contenido con psicólogos educativos (<em>V de Aiken</em>) y prueba piloto escolar.
+            </p>
+          </section>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

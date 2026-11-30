@@ -2,9 +2,13 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Compass, Users } from "lucide-react";
+import { ArrowLeft, Compass, FlaskConical, Users } from "lucide-react";
 import { Toaster } from "sonner";
 import type { DemoProfileCsvRow, OrientarResponse } from "@/lib/schemas";
+import {
+  SYNTHETIC_STRESS_PROFILES,
+  type SyntheticStressProfile,
+} from "@/lib/sjt-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResultsView } from "@/components/ResultsView";
@@ -20,8 +24,8 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  async function handleRunExample(profileId: string) {
-    setSelectedId(profileId);
+  async function runOrientar(id: string, body: Record<string, unknown>) {
+    setSelectedId(id);
     setIsLoading(true);
     setErrorMsg(null);
 
@@ -29,22 +33,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
       const res = await fetch("/api/orientar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          modo: "perfil_demo",
-          perfilDemoId: profileId,
-          turno1Triaje: "comparar",
-          horizonte2Anios: "",
-          interesesLibres: [],
-          fortalezasLibres: [],
-          notas: {},
-          contexto: {
-            ciudad: "Lima",
-            presupuestoMensual: 800,
-            preferencia: "comparar opciones",
-            preocupacion: "",
-            presionFamiliar: false,
-          },
-        }),
+        body: JSON.stringify(body),
       });
 
       const data = (await res.json()) as OrientarResponse & { error?: string };
@@ -64,6 +53,29 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
     } finally {
       setIsLoading(false);
     }
+  }
+
+  function handleRunExample(profileId: string) {
+    return runOrientar(profileId, {
+      modo: "perfil_demo",
+      perfilDemoId: profileId,
+      turno1Triaje: "comparar",
+      horizonte2Anios: "",
+      interesesLibres: [],
+      fortalezasLibres: [],
+      notas: {},
+      contexto: {
+        ciudad: "Lima",
+        presupuestoMensual: 800,
+        preferencia: "comparar opciones",
+        preocupacion: "",
+        presionFamiliar: false,
+      },
+    });
+  }
+
+  function handleRunSynthetic(profile: SyntheticStressProfile) {
+    return runOrientar(profile.id, profile.payload);
   }
 
   return (
@@ -95,7 +107,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
             Casos de ejemplo para evaluación
           </h1>
           <p className="mt-2 text-base text-[#475569]">
-            Selecciona cualquiera de los 10 perfiles ficticios de estudiantes peruanos para ver cómo responde Rumbo en distintos contextos y presupuestos.
+            Selecciona cualquiera de los 10 perfiles ficticios oficiales del CSV de apoyo (sin exigir variables adicionales) o prueba nuestros 3 casos sintéticos propios de estrés y seguridad.
           </p>
         </div>
 
@@ -103,7 +115,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
           <CardContent className="p-6">
             <div className="flex items-center gap-2 text-base font-bold text-[#0B1B3A]">
               <Users className="h-5 w-5" aria-hidden="true" />
-              <span>Elige un perfil ficticio</span>
+              <span>10 perfiles ficticios oficiales (CSV de apoyo · P01–P10)</span>
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -129,6 +141,45 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
                       S/ {p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes
                     </span>
                   </Button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-base font-bold text-[#0B1B3A]">
+                <FlaskConical className="h-5 w-5" aria-hidden="true" />
+                <span>Perfiles sintéticos propios (pruebas de estrés y casos borde)</span>
+              </div>
+              <span className="rounded-full border border-[#D97706]/30 bg-[#FFFBEB] px-3 py-0.5 text-xs font-bold text-[#92400E]">
+                Sintéticos propios · Fuera del CSV oficial
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              {SYNTHETIC_STRESS_PROFILES.map((sp) => {
+                const active = selectedId === sp.id;
+                return (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleRunSynthetic(sp)}
+                    className={`cursor-pointer rounded-2xl border-2 p-4 text-left transition-all disabled:opacity-50 ${
+                      active
+                        ? "border-[#0B1B3A] bg-[#EEF2F8]/80"
+                        : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]"
+                    }`}
+                  >
+                    <p className="text-sm font-extrabold text-[#0B1B3A]">{sp.etiqueta}</p>
+                    <p className="mt-0.5 text-xs font-bold text-[#1D4ED8]">{sp.escenario}</p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+                      {sp.descripcion}
+                    </p>
+                  </button>
                 );
               })}
             </div>
