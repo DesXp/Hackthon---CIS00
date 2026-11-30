@@ -59,7 +59,7 @@ function SignalBars({ level }: { level: number }) {
           key={bar}
           style={{ height: `${bar * 3 + 3}px` }}
           className={`w-[3px] rounded-xs ${
-            bar <= level ? "bg-[#059669]" : "bg-[#CBD5E1]"
+            bar <= level ? "bg-[#16A34A]" : "bg-[#CBD5E1]"
           }`}
         />
       ))}
@@ -313,8 +313,8 @@ export function GuidedFlow({
                         onClick={() => setTurno1Triaje(op.id)}
                         className={`card-tactile flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left sm:p-5 ${
                           selected
-                            ? "border-[#059669] bg-[#ECFDF5]/65"
-                            : "border-[#E2E8F0] bg-white hover:border-[#1D4ED8]/60"
+                            ? "border-[#16A34A] bg-[#F0FDF4]/70"
+                            : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]/50"
                         }`}
                       >
                         <div className="flex items-start gap-3">
@@ -336,7 +336,7 @@ export function GuidedFlow({
                           <span
                             className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                               selected
-                                ? "border-[#059669] bg-[#059669] text-white"
+                                ? "border-[#16A34A] bg-[#16A34A] text-white"
                                 : "border-[#CBD5E1] bg-white"
                             }`}
                           >

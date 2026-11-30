@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#F5F7FA] px-4 text-center">
       <div className="max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-8 shadow-xs">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#122B5B] text-white">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0B1B3A] text-white">
           <Compass className="h-6 w-6 text-[#34D399]" aria-hidden="true" />
         </span>
         <h1 className="mt-4 text-2xl font-extrabold text-[#0F172A]">

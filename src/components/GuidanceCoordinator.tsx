@@ -8,9 +8,8 @@ import {
   CareerExplorerPanel,
   type CatalogExplorerItem,
 } from "./CareerExplorerPanel";
-import { GuidedFlow } from "./GuidedFlow";
-import { LoadingChecklist } from "./LoadingChecklist";
-import { ResultsView } from "./ResultsView";
+import { GuidanceFlowContainer } from "./GuidanceFlowContainer";
+import { ResultsDisplay } from "./ResultsDisplay";
 import type { ViewMode } from "./rumbo/SiteNavbar";
 
 interface GuidanceCoordinatorProps {
@@ -82,20 +81,19 @@ export function GuidanceCoordinator({
         />
       )}
 
-      {viewMode === "focus" && !isLoading && (
-        <GuidedFlow
+      {(viewMode === "focus" || isLoading) && (
+        <GuidanceFlowContainer
+          totalCareers={totalCareers}
+          isLoading={isLoading}
           onSubmit={onSubmitGuidance}
           onExitFocus={() => onNavigate("landing")}
-          isLoading={isLoading}
         />
       )}
 
-      {isLoading && <LoadingChecklist totalCareers={totalCareers} />}
-
       {viewMode === "results" && !isLoading && result && (
-        <ResultsView
+        <ResultsDisplay
           result={result}
-          defaultTab={audience === "familia" ? "familia" : "alivio"}
+          audience={audience}
           onRestart={() => onNavigate("focus")}
         />
       )}
