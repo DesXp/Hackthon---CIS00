@@ -4,10 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Toaster, toast } from "sonner";
 import {
+  ArrowRight,
   Compass,
   Download,
+  Lock,
   MoreHorizontal,
-  Plus,
+  ShieldCheck,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -162,24 +164,75 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         className="hidden"
       />
 
-      {/* Header limpio: solo logo + 2 o 3 acciones */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-xs">
+      {/* Navbar limpio estilo Stitch (#11): Logo + Perú + 3 accesos + CTA táctil */}
+      <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
         <nav
           aria-label="Navegación principal"
-          className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8"
+          className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8"
         >
-          <button
-            type="button"
-            onClick={() => setViewMode("landing")}
-            className="flex min-h-11 cursor-pointer items-center gap-2.5 text-left"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1B3A] text-white">
-              <Compass className="h-5 w-5" aria-hidden="true" />
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("landing")}
+              className="group flex min-h-11 cursor-pointer items-center gap-2.5 text-left"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12">
+                <Compass className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="text-xl font-extrabold tracking-tight text-[#0B1B3A]">
+                Rumbo
+              </span>
+            </button>
+            <span className="rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D]">
+              Perú
             </span>
-            <span className="text-lg font-extrabold tracking-tight text-[#0B1B3A]">
-              Rumbo
-            </span>
-          </button>
+          </div>
+
+          <div className="hidden items-center gap-7 md:flex">
+            <button
+              type="button"
+              onClick={() => setViewMode("focus")}
+              className={`cursor-pointer text-sm font-semibold transition-colors ${
+                viewMode === "focus"
+                  ? "font-bold text-[#0B1B3A]"
+                  : "text-[#475569] hover:text-[#0B1B3A]"
+              }`}
+            >
+              Orientador (3 min)
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("catalog")}
+              className={`cursor-pointer text-sm font-semibold transition-colors ${
+                viewMode === "catalog"
+                  ? "font-bold text-[#0B1B3A]"
+                  : "text-[#475569] hover:text-[#0B1B3A]"
+              }`}
+            >
+              Catálogo {totalOfficialCareers} Carreras
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (viewMode === "results" && result) {
+                  document
+                    .getElementById("seccion-secundaria-resultados")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                } else {
+                  setAudience("familia");
+                  setViewMode("landing");
+                  setTimeout(() => {
+                    document
+                      .getElementById("para-familias")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }, 60);
+                }
+              }}
+              className="cursor-pointer text-sm font-semibold text-[#475569] transition-colors hover:text-[#0B1B3A]"
+            >
+              Modo Familia
+            </button>
+          </div>
 
           <div className="relative flex items-center gap-2">
             {result && viewMode === "landing" && (
@@ -187,7 +240,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
                 variant="outline"
                 size="sm"
                 onClick={() => setViewMode("results")}
-                className="hidden sm:inline-flex"
+                className="hidden lg:inline-flex"
               >
                 Ver mis rutas
               </Button>
@@ -198,9 +251,9 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
               size="sm"
               onClick={() => setViewMode("focus")}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Nueva exploración</span>
+              <span className="hidden sm:inline">Empezar (3 min)</span>
               <span className="sm:hidden">Empezar</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
 
             {result && (
@@ -343,32 +396,111 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         </main>
       )}
 
-      <footer className="no-print border-t border-[#E2E8F0] bg-white py-8 text-sm text-[#475569]">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-center sm:flex-row sm:px-8 sm:text-left">
-          <p className="max-w-xl">
-            <strong className="text-[#0F172A]">Rumbo</strong> orienta con datos oficiales de carreras en Perú (MINEDU / SUNEDU), pero la decisión siempre es tuya. Sin registro, tus datos no se guardan.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 font-semibold">
-            <button
-              type="button"
-              onClick={() => setViewMode("catalog")}
-              className="cursor-pointer text-[#0B1B3A] underline-offset-4 hover:underline"
-            >
-              Catálogo de carreras
-            </button>
-            <Link
-              href="/demo"
-              className="text-[#475569] underline-offset-4 hover:text-[#0B1B3A] hover:underline"
-            >
-              Ver ejemplos (/demo)
-            </Link>
-            <button
-              type="button"
-              onClick={handleClearSession}
-              className="cursor-pointer text-[#475569] underline-offset-4 hover:text-[#B83B0B] hover:underline"
-            >
-              Borrar sesión
-            </button>
+      {/* Footer editorial de 3 columnas estilo Stitch */}
+      <footer className="no-print border-t border-[#E2E8F0] bg-white text-sm text-[#475569]">
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+          <div className="grid grid-cols-1 gap-8 pb-8 md:grid-cols-12">
+            {/* Columna 1: Marca y respaldo oficial */}
+            <div className="space-y-3 md:col-span-6">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1B3A] text-[#F25C1F]">
+                  <Compass className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-base font-extrabold text-[#0B1B3A]">
+                  Rumbo Perú
+                </span>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-[#475569]">
+                Orientación vocacional libre de presión para estudiantes de
+                secundaria y sus familias en todo el territorio peruano. Sin
+                registro ni barreras.
+              </p>
+              <p className="max-w-lg text-xs leading-relaxed text-[#475569]">
+                Información basada en fuentes oficiales abiertas del Ministerio
+                de Educación (MINEDU) y SUNEDU. Si necesitas apoyo emocional
+                gratuito en Perú: <strong>Línea 113 op. 5 (MINSA)</strong> o{" "}
+                <strong>Línea 100 (MIMP)</strong>.
+              </p>
+            </div>
+
+            {/* Columna 2: Exploración */}
+            <div className="space-y-3 md:col-span-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+                Exploración
+              </p>
+              <div className="flex flex-col items-start gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("focus")}
+                  className="cursor-pointer font-medium text-[#475569] transition-colors hover:text-[#0B1B3A]"
+                >
+                  Orientador Vocacional (3 min)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("catalog")}
+                  className="cursor-pointer font-medium text-[#475569] transition-colors hover:text-[#0B1B3A]"
+                >
+                  Catálogo {totalOfficialCareers} Carreras
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAudience("familia");
+                    setViewMode("landing");
+                    setTimeout(() => {
+                      document
+                        .getElementById("para-familias")
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    }, 60);
+                  }}
+                  className="cursor-pointer font-medium text-[#475569] transition-colors hover:text-[#0B1B3A]"
+                >
+                  Modo Familia y Costos
+                </button>
+                <Link
+                  href="/demo"
+                  className="font-medium text-[#475569] transition-colors hover:text-[#0B1B3A]"
+                >
+                  Ver ejemplos (/demo)
+                </Link>
+              </div>
+            </div>
+
+            {/* Columna 3: Tranquilidad y Control */}
+            <div className="space-y-3 md:col-span-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+                Tranquilidad y Control
+              </p>
+              <div className="flex flex-col items-start gap-2.5">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
+                  <ShieldCheck className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+                  Privacidad (Sin registro)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearSession}
+                  className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#B83B0B] transition-colors hover:underline"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Borrar sesión local</span>
+                </button>
+              </div>
+              <div className="rounded-xl border border-[#16A34A]/25 bg-[#F0FDF4] p-3">
+                <p className="flex items-center gap-1.5 text-xs font-bold text-[#15803D]">
+                  <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Datos guardados solo en tu celular o PC
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2E8F0] pt-6 text-xs text-[#475569] sm:flex-row">
+            <p>© Rumbo Perú · Orientación vocacional libre de presión.</p>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
+              <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+              Datos oficiales Perú (MINEDU / SUNEDU)
+            </span>
           </div>
         </div>
       </footer>

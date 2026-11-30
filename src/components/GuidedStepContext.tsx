@@ -33,13 +33,13 @@ export function GuidedStep5({
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+        <span className="inline-block rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
           Horizonte cercano (2 años) + Fortalezas escolares
-        </p>
-        <h2 className="mt-1.5 text-2xl font-extrabold leading-tight text-[#0F172A] sm:text-[26px]">
+        </span>
+        <h2 className="mt-2.5 text-2xl font-extrabold leading-tight text-[#0B1B3A] sm:text-[28px]">
           Imagina una mañana concreta dentro de 2 años
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+        <p className="mt-2 text-base leading-relaxed text-[#475569]">
           En vez de pensar en 20 años: ¿qué problema real te gustaría estar resolviendo? Elige un chip o escribe una idea corta.
         </p>
       </div>
@@ -52,10 +52,10 @@ export function GuidedStep5({
               key={chip}
               type="button"
               onClick={() => onChangeHorizonte(chip)}
-              className={`rounded-xl border px-3 py-1.5 text-left text-xs font-semibold transition-all ${
+              className={`min-h-10 cursor-pointer rounded-xl border px-3.5 py-2 text-left text-sm font-semibold transition-all ${
                 active
-                  ? "border-[#122B5B] bg-[#122B5B] text-white"
-                  : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#1D4ED8]"
+                  ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
+                  : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0B1B3A]"
               }`}
             >
               {chip}
@@ -67,7 +67,7 @@ export function GuidedStep5({
       <div>
         <label
           htmlFor="horizonte-input"
-          className="block text-xs font-bold text-[#0F172A]"
+          className="block text-sm font-bold text-[#0F172A]"
         >
           Tu idea o tema que te motiva (opcional · anónimo)
         </label>
@@ -78,14 +78,14 @@ export function GuidedStep5({
           value={horizonte2Anios}
           onChange={(e) => onChangeHorizonte(e.target.value)}
           placeholder="Ej. Me atraen los videojuegos, diseñar soluciones digitales o trabajar en laboratorio..."
-          className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/15"
+          className="mt-1.5 w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:outline-none focus:ring-2 focus:ring-[#0B1B3A]/15"
         />
-        <div className="mt-1.5 flex items-center justify-between text-[11px]">
-          <span className="inline-flex items-center gap-1 font-medium text-[#047857]">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Protegido con PII Shield · No escribas nombre, DNI ni colegio
+        <div className="mt-1.5 flex items-center justify-between text-xs">
+          <span className="inline-flex items-center gap-1 font-semibold text-[#15803D]">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            Privado y sin registro · No escribas tu nombre, DNI ni colegio
           </span>
-          <span className="tabular-nums text-[#64748B]">
+          <span className="tabular-nums text-[#475569]">
             {horizonte2Anios.length}/300
           </span>
         </div>
@@ -93,11 +93,11 @@ export function GuidedStep5({
         {possiblePii && (
           <div
             role="status"
-            className="mt-2 flex items-start gap-2 rounded-xl border border-[#D97706]/40 bg-[#FFFBEB] px-3 py-2 text-xs text-[#92400E]"
+            className="mt-2 flex items-start gap-2 rounded-xl border border-[#F25C1F]/35 bg-[#FFF4EE] px-3.5 py-2.5 text-sm text-[#B83B0B]"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Detectamos un posible dato personal (nombre, usuario, correo o número). Puedes borrarlo; igual nuestro PII Shield lo redactará automáticamente.
+              Detectamos un posible dato personal (nombre, usuario, correo o número). Puedes borrarlo; igual lo ocultaremos automáticamente.
             </span>
           </div>
         )}
@@ -128,7 +128,7 @@ export function GuidedStep5({
                   onChange={(e) =>
                     onChangeNota(course, e.target.value as MineduGrade)
                   }
-                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-bold text-[#122B5B] focus:border-[#1D4ED8] focus:outline-none"
+                  className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-sm font-bold text-[#0B1B3A] focus:border-[#0B1B3A] focus:outline-none"
                 >
                   {MINEDU_GRADES.map((g) => (
                     <option key={g.valor} value={g.valor}>
@@ -256,10 +256,10 @@ export function GuidedStep6({
                 key={chip}
                 type="button"
                 onClick={() => onChangePreferencia(chip)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`min-h-10 cursor-pointer rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all ${
                   active
-                    ? "border-[#122B5B] bg-[#122B5B] text-white"
-                    : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#1D4ED8]"
+                    ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
+                    : "border-[#CBD5E1] bg-white text-[#0F172A] hover:border-[#0B1B3A]"
                 }`}
               >
                 {chip}
