@@ -2,6 +2,7 @@
 
 import React from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
 import type { MineduCourse, MineduGrade } from "@/lib/schemas";
 import {
   CIUDADES_PERU,
@@ -141,6 +142,13 @@ export function GuidedStep5({
           })}
         </div>
       </div>
+
+      <ScienceInsightNote
+        badge="Neurociencia EFT"
+        question="¿Por qué te pedimos imaginar a 2 años y no a 20 años?"
+        explanation="En la adolescencia, el cerebro procesa con mayor claridad escenarios concretos cercanos (Pensamiento Episódico Futuro a 1–3 años). Proyectarte a 20 años suele generar ansiedad y respuestas abstractas; pensar en una mañana cercana captura mejor tu propósito."
+        source="Neurociencia Adolescente y Pensamiento Episódico Futuro (EFT)"
+      />
     </div>
   );
 }
@@ -306,6 +314,13 @@ export function GuidedStep6({
           <strong>Modo Familia</strong>).
         </label>
       </div>
+
+      <ScienceInsightNote
+        badge="Sociología Perú"
+        question="¿Por qué incluimos presupuesto, ciudad y conversación familiar?"
+        explanation="En Perú, el 55.1% del abandono superior se debe a barreras económicas (BID/ENAHO) y el 45.6% de becarios Beca 18 migra de región. Además, 47% de familias decide en conjunto: preparar datos claros en soles y verificar licenciamiento MINEDU/SUNEDU protege tu inversión."
+        source="Evidencia Perú (BID / ENAHO · MINEDU · GRADE · PRONABEC)"
+      />
     </div>
   );
 }

@@ -2,30 +2,21 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  ArrowRight,
-  CheckCircle2,
-  Clock,
+  Check,
   GraduationCap,
+  Plus,
+  Scale,
   Search,
-  ShieldCheck,
-  Wallet,
   Wrench,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { CareerCsvRow } from "@/lib/schemas";
-import {
-  cleanUiCopy,
-  getCareerCostInfo,
-  getCareerSalaryRange,
-} from "@/lib/career-ui-meta";
+import { getCareerCostInfo } from "@/lib/career-ui-meta";
 import { Button } from "@/components/ui/button";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
+import { CatalogCareerDetail } from "@/components/rumbo/CatalogCareerDetail";
+import { CatalogComparatorDialog } from "@/components/rumbo/CatalogComparatorDialog";
 
 export interface CatalogExplorerItem {
   career: CareerCsvRow;
@@ -66,47 +57,6 @@ function normalizeText(value: string): string {
     .toLowerCase();
 }
 
-function getAiMeterConfig(nivel: CatalogExplorerItem["nivelTransformacion"]) {
-  switch (nivel) {
-    case "alta":
-      return {
-        label: "Alta transformación con IA",
-        positionPct: 82,
-        toneText: "text-[#B83B0B]",
-        markerBg: "bg-[#F25C1F]",
-        summary:
-          "La IA acelera tareas repetitivas; destaca quien combina criterio humano y dominio de herramientas digitales.",
-      };
-    case "media-alta":
-      return {
-        label: "Transformación media-alta",
-        positionPct: 65,
-        toneText: "text-[#0B1B3A]",
-        markerBg: "bg-[#0B1B3A]",
-        summary:
-          "Buen equilibrio entre herramientas tecnológicas y decisiones técnicas o creativas supervisadas.",
-      };
-    case "media":
-      return {
-        label: "Transformación moderada",
-        positionPct: 45,
-        toneText: "text-[#15803D]",
-        markerBg: "bg-[#16A34A]",
-        summary:
-          "La IA apoya en documentación y análisis, mientras el trabajo presencial y humano sigue siendo central.",
-      };
-    default:
-      return {
-        label: "Alta ventaja humana presencial",
-        positionPct: 24,
-        toneText: "text-[#15803D]",
-        markerBg: "bg-[#16A34A]",
-        summary:
-          "Alta resistencia a la automatización por interacción directa, campo o destreza práctica especializada.",
-      };
-  }
-}
-
 export function CareerExplorerPanel({
   items,
   onStartGuided,
@@ -115,11 +65,35 @@ export function CareerExplorerPanel({
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("todas");
   const [areaFilter, setAreaFilter] = useState<string>("todas");
   const [selectedId, setSelectedId] = useState<string>(items[0]?.career.id ?? "C01");
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [comparatorOpen, setComparatorOpen] = useState<boolean>(false);
 
-  const areas = useMemo(() => {
-    const unique = Array.from(new Set(items.map((i) => i.career.area)));
-    return unique.sort((a, b) => a.localeCompare(b, "es"));
+  const areaCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const item of items) {
+      map.set(item.career.area, (map.get(item.career.area) ?? 0) + 1);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0], "es"));
   }, [items]);
+
+  const compareItems = useMemo(
+    () =>
+      compareIds
+        .map((id) => items.find((i) => i.career.id === id))
+        .filter((x): x is CatalogExplorerItem => Boolean(x)),
+    [compareIds, items]
+  );
+
+  function toggleCompare(id: string) {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 3) {
+        toast.info("Puedes comparar hasta 3 carreras a la vez. Quita una para agregar otra.");
+        return prev;
+      }
+      return [...prev, id];
+    });
+  }
 
   const filtered = useMemo(() => {
     const normQuery = normalizeText(query.trim());
@@ -163,17 +137,6 @@ export function CareerExplorerPanel({
     return found ?? filtered[0] ?? items[0];
   }, [filtered, selectedId, items]);
 
-  const aiMeter = activeItem ? getAiMeterConfig(activeItem.nivelTransformacion) : null;
-  const activeCost = activeItem
-    ? getCareerCostInfo(
-        activeItem.career.pension_mensual_min_soles_ref,
-        activeItem.career.pension_mensual_max_soles_ref
-      )
-    : null;
-  const activeSalary = activeItem
-    ? getCareerSalaryRange(activeItem.career.id)
-    : null;
-
   return (
     <section
       id="explorador-carreras"
@@ -186,7 +149,7 @@ export function CareerExplorerPanel({
             Catálogo Oficial Perú
           </span>
           <h2 className="mt-2 text-2xl font-extrabold text-[#0B1B3A] sm:text-3xl">
-            Explora {items.length} carreras universitarias y técnicas
+            Explora por área y compara {items.length} carreras oficiales
           </h2>
         </div>
         <span className="rounded-full bg-[#EEF2F8] px-3.5 py-1.5 text-sm font-bold tabular-nums text-[#0B1B3A]">
@@ -194,10 +157,10 @@ export function CareerExplorerPanel({
         </span>
       </div>
 
-      {/* Barra de búsqueda y filtros */}
-      <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)]">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-7">
+      {/* Búsqueda, filtros rápidos y selector visual por 8 Áreas */}
+      <div className="space-y-4 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)]">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="relative flex-1">
             <label htmlFor="career-search-input" className="sr-only">
               Buscar carrera, área o tema de interés
             </label>
@@ -225,60 +188,93 @@ export function CareerExplorerPanel({
             )}
           </div>
 
-          <div className="md:col-span-5">
-            <label htmlFor="career-area-filter" className="sr-only">
-              Filtrar por área profesional
-            </label>
-            <select
-              id="career-area-filter"
-              value={areaFilter}
-              onChange={(e) => setAreaFilter(e.target.value)}
-              className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-base font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
-            >
-              <option value="todas">Todas las áreas</option>
-              {areas.map((area) => (
-                <option key={area} value={area}>
-                  {area}
-                </option>
-              ))}
-            </select>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtros rápidos de modalidad"
+          >
+            {(
+              [
+                { id: "todas", label: `Todas (${items.length})` },
+                { id: "tecnica", label: "Técnicas · 3 años" },
+                { id: "universitaria", label: "Universitarias" },
+                { id: "publica", label: "Pública S/ 0" },
+              ] as const
+            ).map((f) => {
+              const active = typeFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTypeFilter(f.id)}
+                  className={`min-h-11 cursor-pointer rounded-full px-3.5 py-2 text-sm font-bold transition-colors ${
+                    active
+                      ? "bg-[#0B1B3A] text-white"
+                      : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div
-          className="mt-4 flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filtros rápidos de modalidad"
-        >
-          {(
-            [
-              { id: "todas", label: `Todas (${items.length})` },
-              { id: "tecnica", label: "Técnicas · 3 años" },
-              { id: "universitaria", label: "Universitarias · 5–7 años" },
-              { id: "publica", label: "Con opción pública S/ 0" },
-            ] as const
-          ).map((f) => {
-            const active = typeFilter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTypeFilter(f.id)}
-                className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm font-bold transition-colors ${
-                  active
-                    ? "bg-[#0B1B3A] text-white"
-                    : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
-                }`}
-              >
-                {f.label}
-              </button>
-            );
-          })}
+        <div>
+          <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+            Explorar por área profesional
+          </p>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtrar por área profesional"
+          >
+            <button
+              type="button"
+              aria-pressed={areaFilter === "todas"}
+              onClick={() => setAreaFilter("todas")}
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all ${
+                areaFilter === "todas"
+                  ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
+                  : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8] hover:text-[#0B1B3A]"
+              }`}
+            >
+              <span>Todas las áreas</span>
+              <span className="rounded-full bg-white/80 px-1.5 py-0.5 text-xs tabular-nums">
+                {items.length}
+              </span>
+            </button>
+            {areaCounts.map(([area, count]) => {
+              const active = areaFilter === area;
+              return (
+                <button
+                  key={area}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setAreaFilter(area)}
+                  className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all ${
+                    active
+                      ? "border-[#0B1B3A] bg-[#0B1B3A] text-white shadow-xs"
+                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]/40 hover:bg-[#EEF2F8]"
+                  }`}
+                >
+                  <span>{area}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-white text-[#475569]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Layout de 2 columnas: Lista limpia izquierda + Ficha Visual Sticky derecha */}
+      {/* Lista izquierda + Ficha Visual Sticky derecha */}
       {filtered.length === 0 ? (
         <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-10 text-center">
           <p className="text-base font-bold text-[#0F172A]">
@@ -299,218 +295,171 @@ export function CareerExplorerPanel({
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* Lista izquierda sin códigos C01 */}
           <div
             role="listbox"
             aria-label="Lista de carreras filtradas"
-            className="max-h-[620px] space-y-2.5 overflow-y-auto pr-1 lg:col-span-5"
+            className="max-h-[640px] space-y-2.5 overflow-y-auto pr-1 lg:col-span-5"
           >
             {filtered.map((item) => {
               const c = item.career;
               const isSelected = activeItem?.career.id === c.id;
               const isTech = c.tipo === "Programa técnico";
+              const isComparing = compareIds.includes(c.id);
               const cost = getCareerCostInfo(
                 c.pension_mensual_min_soles_ref,
                 c.pension_mensual_max_soles_ref
               );
 
               return (
-                <button
+                <div
                   key={c.id}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedId(c.id)}
-                  className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left transition-all ${
+                  className={`flex w-full items-start gap-3 rounded-2xl border p-4 transition-all ${
                     isSelected
                       ? "border-[#0B1B3A] border-l-4 bg-[#EEF2F8]/80 shadow-sm"
                       : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
                   }`}
                 >
-                  <CareerAreaIcon
-                    area={c.area}
-                    className="mt-0.5 h-10 w-10 shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-base font-extrabold text-[#0B1B3A]">
-                      {c.nombre}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">
-                      <span className="inline-flex items-center gap-1 font-semibold">
-                        {isTech ? (
-                          <Wrench className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
-                        ) : (
-                          <GraduationCap className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
-                        )}
-                        <span className="tabular-nums">{c.duracion_anios} años</span>
-                      </span>
-                      <span
-                        className={`font-bold tabular-nums ${
-                          cost.hasPublic ? "text-[#15803D]" : "text-[#475569]"
-                        }`}
-                      >
-                        {cost.chipText}
-                      </span>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedId(c.id)}
+                    className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+                  >
+                    <CareerAreaIcon
+                      area={c.area}
+                      className="mt-0.5 h-10 w-10 shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-extrabold text-[#0B1B3A]">
+                        {c.nombre}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#475569]">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          {isTech ? (
+                            <Wrench className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+                          ) : (
+                            <GraduationCap className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                          )}
+                          <span className="tabular-nums">{c.duracion_anios} años</span>
+                        </span>
+                        <span
+                          className={`font-bold tabular-nums ${
+                            cost.hasPublic ? "text-[#15803D]" : "text-[#475569]"
+                          }`}
+                        >
+                          {cost.chipText}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={isComparing}
+                    aria-label={
+                      isComparing
+                        ? `Quitar ${c.nombre} del comparador`
+                        : `Agregar ${c.nombre} al comparador`
+                    }
+                    onClick={() => toggleCompare(c.id)}
+                    className={`shrink-0 cursor-pointer rounded-xl border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                      isComparing
+                        ? "border-[#16A34A] bg-[#16A34A] text-white"
+                        : "border-[#CBD5E1] bg-[#F8FAFC] text-[#0B1B3A] hover:border-[#0B1B3A] hover:bg-white"
+                    }`}
+                  >
+                    {isComparing ? (
+                      <span className="inline-flex items-center gap-1">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        Listo
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1">
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        Comparar
+                      </span>
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
 
-          {/* Ficha Visual Sticky derecha con cabecera #0B1B3A y 4 acordeones */}
-          {activeItem && aiMeter && activeCost && activeSalary && (
-            <aside
-              aria-label={`Detalle de ${activeItem.career.nombre}`}
-              className="overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-white shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] lg:sticky lg:top-20 lg:col-span-7"
-            >
-              {/* Cabecera visual oscura (#0B1B3A) */}
-              <div className="bg-[#0B1B3A] p-6 text-white">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-3.5">
-                    <CareerAreaIcon
-                      area={activeItem.career.area}
-                      className="h-12 w-12 shrink-0 bg-white/15 text-white"
-                    />
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#86EFAC]">
-                        {activeItem.career.area}
-                      </p>
-                      <h3 className="mt-1 text-2xl font-extrabold text-white">
-                        {activeItem.career.nombre}
-                      </h3>
-                    </div>
-                  </div>
-                  <span className="hidden items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-[#E2E8F0] sm:inline-flex">
-                    <ShieldCheck className="h-4 w-4 text-[#4ADE80]" aria-hidden="true" />
-                    MINEDU / SUNEDU
-                  </span>
-                </div>
-
-                {/* 3 chips claros */}
-                <div className="mt-5 flex flex-wrap gap-2.5 text-sm">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 font-bold tabular-nums text-white">
-                    <Clock className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
-                    {activeItem.career.duracion_anios} años · {activeItem.career.tipo}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold tabular-nums ${
-                      activeCost.hasPublic
-                        ? "bg-[#16A34A] text-white"
-                        : "bg-white/15 text-white"
-                    }`}
-                  >
-                    <Wallet className="h-4 w-4" aria-hidden="true" />
-                    {activeCost.chipText}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-extrabold tabular-nums text-[#0B1B3A]">
-                    Ingreso ref.: {activeSalary.label}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-6">
-                {/* 4 Acordeones colapsables */}
-                <Accordion
-                  type="multiple"
-                  defaultValue={["dia", "salidas"]}
-                  className="w-full"
-                >
-                  <AccordionItem value="dia">
-                    <AccordionTrigger>Un martes típico en esta carrera</AccordionTrigger>
-                    <AccordionContent>
-                      <p className="text-base leading-relaxed text-[#475569]">
-                        {cleanUiCopy(
-                          activeItem.diaReal ||
-                            activeItem.career.salidas_laborales.join(" · ")
-                        )}
-                      </p>
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="salidas">
-                    <AccordionTrigger>Salidas laborales en Perú</AccordionTrigger>
-                    <AccordionContent>
-                      <ul className="space-y-2 text-base text-[#475569]">
-                        {activeItem.career.salidas_laborales.map((s) => (
-                          <li key={s} className="flex items-start gap-2">
-                            <CheckCircle2
-                              className="mt-1 h-4 w-4 shrink-0 text-[#16A34A]"
-                              aria-hidden="true"
-                            />
-                            <span>{s}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="requisitos">
-                    <AccordionTrigger>Cursos relacionados y requisitos</AccordionTrigger>
-                    <AccordionContent className="space-y-3 text-base text-[#475569]">
-                      <p>
-                        <strong className="text-[#0F172A]">Cursos clave:</strong>{" "}
-                        {activeItem.career.cursos_relacionados.join(", ")}
-                      </p>
-                      <p>
-                        <strong className="text-[#0F172A]">Requisitos referenciales:</strong>{" "}
-                        {activeItem.career.requisitos}
-                      </p>
-                    </AccordionContent>
-                  </AccordionItem>
-
-                  <AccordionItem value="ia">
-                    <AccordionTrigger>
-                      Habilidades que ganan valor frente a la IA
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-4">
-                      <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                        <div className="flex items-center justify-between text-sm font-bold text-[#0F172A]">
-                          <span>Transformación estimada (2026–2030)</span>
-                          <span className={aiMeter.toneText}>{aiMeter.label}</span>
-                        </div>
-                        <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                          <div
-                            className={`h-full rounded-full ${aiMeter.markerBg}`}
-                            style={{ width: `${aiMeter.positionPct}%` }}
-                          />
-                        </div>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
-                          {aiMeter.summary}
-                        </p>
-                      </div>
-
-                      {activeItem.habilidadesHumanas.length > 0 && (
-                        <ul className="space-y-2 text-sm text-[#0F172A]">
-                          {activeItem.habilidadesHumanas.slice(0, 3).map((h) => (
-                            <li key={h} className="flex items-start gap-2">
-                              <CheckCircle2
-                                className="mt-0.5 h-4 w-4 shrink-0 text-[#16A34A]"
-                                aria-hidden="true"
-                              />
-                              <span>{h}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
-                </Accordion>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-5">
-                  <p className="text-sm font-medium text-[#475569]">
-                    ¿Quieres ver si encaja con tus intereses y presupuesto?
-                  </p>
-                  <Button variant="primary" onClick={onStartGuided}>
-                    <span>Contrastar con mis 3 rutas</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-            </aside>
+          {activeItem && (
+            <CatalogCareerDetail
+              item={activeItem}
+              isComparing={compareIds.includes(activeItem.career.id)}
+              onToggleCompare={toggleCompare}
+              onStartGuided={onStartGuided}
+            />
           )}
         </div>
       )}
+
+      {/* Barra flotante del Comparador */}
+      {compareItems.length > 0 && (
+        <div className="sticky bottom-4 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0B1B3A]/20 bg-[#0B1B3A] px-5 py-4 text-white shadow-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-[#86EFAC]">
+              <Scale className="h-4 w-4" aria-hidden="true" />
+              Comparador ({compareItems.length}/3):
+            </span>
+            {compareItems.map((item) => (
+              <span
+                key={item.career.id}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white"
+              >
+                <span>{item.career.nombre}</span>
+                <button
+                  type="button"
+                  aria-label={`Quitar ${item.career.nombre}`}
+                  onClick={() => toggleCompare(item.career.id)}
+                  className="cursor-pointer rounded-full hover:text-[#F25C1F]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </span>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCompareIds([])}
+              className="cursor-pointer rounded-xl px-3 py-2 text-xs font-bold text-[#CBD5E1] hover:text-white"
+            >
+              Limpiar
+            </button>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={compareItems.length < 2}
+              onClick={() => setComparatorOpen(true)}
+            >
+              <Scale className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {compareItems.length < 2
+                  ? "Elige 1 más para comparar"
+                  : `Comparar ${compareItems.length} carreras`}
+              </span>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <CatalogComparatorDialog
+        items={compareItems}
+        open={comparatorOpen}
+        onOpenChange={setComparatorOpen}
+        onRemove={(id) => {
+          setCompareIds((prev) => {
+            const next = prev.filter((x) => x !== id);
+            if (next.length < 2) setComparatorOpen(false);
+            return next;
+          });
+        }}
+      />
     </section>
   );
 }

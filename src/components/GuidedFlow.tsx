@@ -22,6 +22,7 @@ import {
 } from "@/lib/sjt-content";
 import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
+import { ScienceInsightNote } from "@/components/rumbo/ScienceInsightNote";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -346,13 +347,20 @@ export function GuidedFlow({
                 </div>
 
                 {turno1Triaje === "bloqueo" && (
-                  <div className="rounded-xl border border-[#059669]/35 bg-[#ECFDF5] p-4 text-sm text-[#0F172A]">
-                    <p className="font-bold text-[#047857]">Modo Calma activado</p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#334155]">
+                  <div className="rounded-2xl border border-[#16A34A]/35 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
+                    <p className="font-extrabold text-[#15803D]">Modo Calma activado</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#475569]">
                       Casi 4 de cada 10 adolescentes (39%, OCDE) sienten lo mismo. Iremos paso a paso y recibirás micro-retos gratuitos de 7 días para probar sin compromiso.
                     </p>
                   </div>
                 )}
+
+                <ScienceInsightNote
+                  badge="Psicología Adolescente"
+                  question="¿Por qué empezamos preguntando cómo te sientes?"
+                  explanation="La investigación distingue entre 'indecisión por falta de información' y 'bloqueo por presión o ansiedad'. Detectar esto al inicio nos permite adaptar el tono, evitar sobrecarga y proponerte 3 caminos reversibles en vez de un veredicto único."
+                  source="Indecisión Vocacional Evolutiva vs. Crónica (IVE/IVC · OCDE PISA 2022)"
+                />
               </div>
             )}
 
@@ -365,6 +373,10 @@ export function GuidedFlow({
                 best={sjt1Best}
                 worst={sjt1Worst}
                 onSelect={handleSelectSjt1}
+                onResetSelection={(role) => {
+                  if (role === "best") setSjt1Best(null);
+                  else setSjt1Worst(null);
+                }}
                 onEscapeAutoFill={() => {
                   setSjt1Best("R");
                   setSjt1Worst("C");
@@ -381,6 +393,10 @@ export function GuidedFlow({
                 best={sjt2Best}
                 worst={sjt2Worst}
                 onSelect={handleSelectSjt2}
+                onResetSelection={(role) => {
+                  if (role === "best") setSjt2Best(null);
+                  else setSjt2Worst(null);
+                }}
                 onEscapeAutoFill={() => {
                   setSjt2Best("I");
                   setSjt2Worst("E");
@@ -400,13 +416,13 @@ export function GuidedFlow({
             {step === 4 && (
               <div className="space-y-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-                    Sonda SCCT · Desinterés real vs. falta de oportunidad
-                  </p>
-                  <h2 className="mt-1.5 text-2xl font-extrabold leading-tight text-[#0F172A] sm:text-[26px]">
+                  <span className="inline-block rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+                    Desinterés real vs. falta de oportunidad
+                  </span>
+                  <h2 className="mt-2.5 text-2xl font-extrabold leading-tight text-[#0B1B3A] sm:text-[28px]">
                     Sobre la tarea que delegaste ({RIASEC_LABELS[delegatedPole].nombre})…
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-[#475569]">
+                  <p className="mt-2 text-base leading-relaxed text-[#475569]">
                     A veces descartamos un área solo porque nunca tuvimos oportunidad de probarla. Siendo sincero/a, ¿por qué preferiste delegarla?
                   </p>
                 </div>
@@ -414,7 +430,7 @@ export function GuidedFlow({
                 <div
                   className="space-y-3"
                   role="radiogroup"
-                  aria-label="Motivo de descarte SCCT"
+                  aria-label="Motivo de descarte"
                 >
                   {SONDA_SCCT_OPCIONES.map((op, idx) => {
                     const selected = sondaMotivo === op.id;
@@ -425,25 +441,43 @@ export function GuidedFlow({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setSondaMotivo(op.id)}
-                        className={`card-tactile flex w-full items-start justify-between gap-3 rounded-2xl border p-4 text-left ${
+                        className={`flex w-full cursor-pointer items-start justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
                           selected
-                            ? "border-[#1D4ED8] bg-[#EFF6FF]/70"
-                            : "border-[#E2E8F0] bg-white hover:border-[#1D4ED8]/60"
+                            ? "border-[#0B1B3A] bg-[#EEF2F8]/75"
+                            : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
                         }`}
                       >
                         <div>
-                          <p className="text-sm font-bold text-[#0F172A]">
+                          <p className="text-base font-extrabold text-[#0B1B3A]">
                             {op.etiqueta}
                           </p>
-                          <p className="mt-1 text-xs text-[#475569]">{op.efecto}</p>
+                          <p className="mt-1 text-sm text-[#475569]">{op.efecto}</p>
                         </div>
-                        <kbd className="hidden shrink-0 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] font-bold text-[#64748B] sm:inline-block">
+                        <kbd className="hidden shrink-0 rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 text-xs font-bold text-[#475569] sm:inline-block">
                           {idx + 1}
                         </kbd>
                       </button>
                     );
                   })}
                 </div>
+
+                {sondaMotivo === "falta_exposicion" && (
+                  <div className="rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-4 text-sm text-[#0F172A]">
+                    <p className="font-extrabold text-[#15803D]">
+                      ¡Excelente señal! No descartaremos esta área
+                    </p>
+                    <p className="mt-1 text-sm text-[#475569]">
+                      Al indicar falta de exposición, Rumbo neutraliza la penalización y mantiene abierta la puerta para mostrarte una ruta exploratoria (Plan C).
+                    </p>
+                  </div>
+                )}
+
+                <ScienceInsightNote
+                  badge="Teoría SCCT"
+                  question="¿Por qué diferenciamos 'no me gusta' de 'nunca lo probé'?"
+                  explanation="Según la Teoría Social Cognitiva de Carrera (SCCT), muchos jóvenes en Perú descartan carreras de tecnología, ciencias o industria solo por falta de acceso en el colegio, no por falta de talento. Neutralizar ese sesgo amplía tus horizontes reales."
+                  source="Teoría Social Cognitiva de Carrera (SCCT · Lent, Brown & Hackett)"
+                />
               </div>
             )}
 
