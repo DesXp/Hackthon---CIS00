@@ -31,6 +31,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/rumbo/StatChip";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
+import { ModularPathTimeline } from "@/components/rumbo/ModularPathTimeline";
 
 interface RouteDetailDialogProps {
   ruta: RutaRecomendada | null;
@@ -111,6 +112,17 @@ export function RouteDetailDialog({
             {cleanUiCopy(ruta.porQueEncaja)}
           </p>
         </div>
+
+        {/* Ruta Modular Escalonada interactiva (3 años -> empleo -> convalidación 5 años) */}
+        {ruta.rutaModular.carreraRelacionadaNombre && (
+          <ModularPathTimeline
+            currentName={c.nombre}
+            isTechnical={isTech}
+            relatedName={ruta.rutaModular.carreraRelacionadaNombre}
+            notaHonesta={cleanUiCopy(ruta.rutaModular.notaHonesta)}
+            checklist={ruta.rutaModular.checklistConvalidacion}
+          />
+        )}
 
         {/* Tu primer paso esta semana */}
         <div className="rounded-2xl bg-[#F0FDF4] p-5">

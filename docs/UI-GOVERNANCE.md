@@ -10,12 +10,12 @@ Cualquier intervención en la interfaz **DEBE** cumplir estas 9 reglas estrictas
 
 1. **Ediciones Quirúrgicas (Cero Reescritura Innecesaria):**
    * Mantener componentes modulares (< 500 líneas por archivo) y modificar solo el bloque objetivo.
-2. **Modo Diurno Vivo y Equilibrado (WCAG 2.1 AA / AAA):**
-   * **Con vida, sin saturar:** evitar tanto el lienzo plano completamente blanco como el exceso de color chillón. Usar **bandas de color profundas de alto contraste** (cabecera hero) y franjas semánticas claras sobre un lienzo diurno suave (`#F5F7FA`) con tarjetas limpias (`#FFFFFF`).
-   * **Prohibido:** fondos oscuros con morado/neón, *glassmorphism* borroso, textos con gradiente CSS (`bg-clip-text text-transparent`), sombras luminosas o efectos 3D pesados (Three.js/shaders).
-3. **Cinética Ágil y Botones Táctiles:**
-   * Transiciones rápidas y elásticas en `transform`/`opacity` a 60 fps: micro-reacción de **`60ms–160ms`** con curva de desaceleración limpia **`cubic-bezier(0.19, 1, 0.22, 1)`** (nunca animaciones lentas o pesadas).
-   * Botones y cartas interactivas táctiles con relieve sutil (`border-b-[3px]`) y hundimiento físico de `2px` al presionar (`active:translate-y-[2px]`), combinando claridad técnica con cercanía lúdica.
+2. **Modo Diurno Vivo, Profundidad Moderna y Contraste (WCAG 2.1 AA / AAA):**
+   * **Con vida, sin saturar:** alternar bandas oscuras profundas (`#0B1B3A`) con superficies limpias (`#FFFFFF` / `#F8FAFC`). Se permite *glassmorphism* limpio (`backdrop-blur-md`/`xl`), degradados ambientales sutiles e iluminación suave en bandas oscuras siempre que el texto mantenga contraste WCAG AA/AAA.
+   * **Prohibido:** fondos oscuros morado/neón sin contraste, textos con gradiente CSS ilegibles (`bg-clip-text text-transparent`) o librerías 3D pesadas (Three.js/shaders).
+3. **Cinética Moderna (`motion/react`) y Botones Táctiles:**
+   * Se permiten físicas *spring* fluidas (`stiffness`/`damping`), `AnimatePresence`, píldoras con `layoutId` compartido y micro-interacciones a 60 fps (`transform`/`opacity`), respetando siempre `prefers-reduced-motion`.
+   * Botones y cartas interactivas táctiles con relieve sólido (`border-b-4` / `border-b-[3px]`) y hundimiento físico de `2px` al presionar (`active:translate-y-[2px]`).
 4. **Cero Íconos Mágicos Decorativos (`Sparkles` / `✨`):**
    * Eliminar `Sparkles` y emojis de estrellitas en botones o cabeceras. Usar iconografía lineal sobria (`lucide-react`, trazo `1.75px`) con sentido funcional real.
 5. **Cero *Over-Pilling* ni Tarjetas Anidadas:**
@@ -40,7 +40,7 @@ Cualquier intervención en la interfaz **DEBE** cumplir estas 9 reglas estrictas
 
 ---
 
-## 2. Sistema de Color y Tipografía Oficial — "Estudio Vivo Rumbo" (WCAG AA/AAA)
+## 2. Sistema de Color y Tipografía Oficial — Sincronizado con `DESIGN.md` (WCAG AA/AAA)
 
 Definido en `@theme inline` de `src/app/globals.css`, calibrado para proyección `16:9` en auditorio y lectura clara en escritorio y móvil:
 
@@ -53,9 +53,8 @@ Definido en `@theme inline` de `src/app/globals.css`, calibrado para proyección
   * **Verde de Éxito Vivo** `#16A34A` *(tinta `#15803D` sobre fondo `#F0FDF4`, 5.2:1 AA)* → rutas técnicas de **3 años**, **`Oferta pública S/ 0`** y señales positivas de ajuste.
   * **Azul Cobalto** `#1D4ED8` *(tinta `#1E40AF` sobre fondo `#EFF6FF`, 8.0:1 AAA)* → rutas universitarias (`5–7 años`), foco interactivo y controles activos.
   * **Ámbar Dorado** `#D97706` *(tinta `#92400E` sobre fondo `#FFFBEB`, 6.8:1 AA)* → **Opción C exploratoria** y alertas de presupuesto o migración regional (`~S/ 1,260/mes`).
-* **Tipografía (auto-hospedada con `@fontsource`, cero errores CORS al exportar PNG):**
-  * **Titulares expresivos y cercanos:** `Bricolage Grotesque` (pesos `600`, `700`).
-  * **Interfaz, chat y tablas numéricas:** `DM Sans` (pesos `400`, `500`, `700`) con `font-variant-numeric: tabular-nums`.
+* **Tipografía (`next/font/google`, sincronizada con `DESIGN.md`):**
+  * **Familia principal:** `Plus Jakarta Sans` (pesos `400–800`) con respaldo `Inter` y `font-variant-numeric: tabular-nums` en montos `S/` y años.
 
 ---
 

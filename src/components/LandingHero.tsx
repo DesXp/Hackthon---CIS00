@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
   Building2,
@@ -23,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/rumbo/AnimatedCounter";
 import { LandingCareerCarousel } from "@/components/rumbo/LandingCareerCarousel";
+import { HeroVisualShowcase } from "@/components/rumbo/HeroVisualShowcase";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 
 export type AudienceMode = "estudiante" | "familia";
@@ -109,53 +110,66 @@ export function LandingHero({
 
         <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
-            {/* Switch Estudiante / Padre-Madre */}
+            {/* Switch Estudiante / Padre-Madre con píldora elástica layoutId */}
             <div
               role="tablist"
               aria-label="Elige tu vista"
               className="inline-flex rounded-full border border-white/15 bg-white/10 p-1 backdrop-blur-md"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={audience === "estudiante"}
-                onClick={() => onAudienceChange("estudiante")}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-all ${
-                  audience === "estudiante"
-                    ? "bg-white text-[#0B1B3A] shadow-md"
-                    : "text-[#E2E8F0] hover:text-white"
-                }`}
-              >
-                <GraduationCap className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Soy estudiante (15–17)</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={audience === "familia"}
-                onClick={() => onAudienceChange("familia")}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-all ${
-                  audience === "familia"
-                    ? "bg-white text-[#0B1B3A] shadow-md"
-                    : "text-[#E2E8F0] hover:text-white"
-                }`}
-              >
-                <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Padre, madre o tutor</span>
-              </button>
+              {(
+                [
+                  { id: "estudiante" as const, label: "Soy estudiante (15–17)", Icon: GraduationCap },
+                  { id: "familia" as const, label: "Padre, madre o tutor", Icon: Users },
+                ] as const
+              ).map(({ id, label, Icon }) => {
+                const active = audience === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => onAudienceChange(id)}
+                    className={`relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+                      active ? "text-[#0B1B3A]" : "text-[#E2E8F0] hover:text-white"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="hero-audience-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-white shadow-md"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="relative z-10">{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
-              {audience === "estudiante"
-                ? "Descubre 3 caminos reales después del colegio, sin presión."
-                : "Apoya la vocación de tus hijos con números claros en soles."}
-            </h1>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={audience}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.19, 1, 0.22, 1] }}
+              >
+                <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
+                  {audience === "estudiante"
+                    ? "Descubre 3 caminos reales después del colegio, sin presión."
+                    : "Apoya la vocación de tus hijos con números claros en soles."}
+                </h1>
 
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#E2E8F0]">
-              {audience === "estudiante"
-                ? "Explora opciones universitarias, técnicas de 3 años y caminos alternativos con costos reales en soles y datos oficiales de MINEDU y SUNEDU."
-                : `Compara carreras técnicas de 3 años y universitarias: ${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en universidades o institutos públicos.`}
-            </p>
+                <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#E2E8F0]">
+                  {audience === "estudiante"
+                    ? "Explora opciones universitarias, técnicas de 3 años y caminos alternativos con costos reales en soles y datos oficiales de MINEDU y SUNEDU."
+                    : `Compara carreras técnicas de 3 años y universitarias: ${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en universidades o institutos públicos.`}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
               <Button
@@ -199,83 +213,12 @@ export function LandingHero({
             </div>
           </div>
 
-          {/* Retrato documental + tarjeta flotante 3 rutas */}
-          <div className="relative flex flex-col items-center lg:col-span-5">
-            <div className="group relative w-full max-w-md pb-12 lg:pb-8">
-              <div className="relative overflow-hidden rounded-[20px] border border-white/20 bg-[#071228] shadow-2xl">
-                <img
-                  src="/images/stitch/hero-student-portrait.png"
-                  alt="Estudiante peruana de secundaria explorando opciones vocacionales en un campus moderno"
-                  className="h-[360px] w-full object-cover object-top transition-transform duration-500 group-hover:scale-105 sm:h-[430px]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#071228]/90 via-[#071228]/25 to-transparent"
-                />
-                <div className="absolute top-4 right-4 flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0B1B3A]/85 px-3 py-1 text-xs font-bold text-white backdrop-blur-md">
-                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                  <span>15 a 17 años · Perú</span>
-                </div>
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.15 }}
-                className="relative -mt-20 mx-3 rounded-[20px] border border-white/20 bg-[#0A1835]/95 p-4 shadow-2xl backdrop-blur-xl sm:mx-4 sm:p-5"
-              >
-                <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#16A34A]/20 text-[#4ADE80]">
-                      <Waypoints className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <span className="text-sm font-extrabold text-white">
-                      Tus 3 rutas reversibles
-                    </span>
-                  </div>
-                  <span className="rounded-full bg-[#16A34A] px-2.5 py-0.5 text-xs font-bold text-white">
-                    Ejemplo
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white">
-                        Plan A · Ingeniería de Sistemas
-                      </p>
-                      <p className="text-xs text-[#CBD5E1]">Universitaria · 5 años</p>
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-[#F0FDF4] px-2.5 py-1 text-xs font-extrabold text-[#15803D]">
-                      Pública S/ 0
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white">
-                        Plan B · Desarrollo de Software
-                      </p>
-                      <p className="text-xs text-[#CBD5E1]">Técnica · 3 años</p>
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-[#16A34A] px-2.5 py-1 text-xs font-extrabold text-white">
-                      Salida rápida
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white">
-                        Plan C · Ruta Exploratoria
-                      </p>
-                      <p className="text-xs text-[#CBD5E1]">Amplía tu horizonte</p>
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-[#F25C1F] px-2.5 py-1 text-xs font-extrabold text-white">
-                      Flexible
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-          </div>
+          {/* Escena documental y tarjeta flotante dinámica (Estudiante vs. Familia) */}
+          <HeroVisualShowcase
+            audience={audience}
+            publicCareersCount={publicCareersCount}
+            totalCareers={totalCareers}
+          />
         </div>
       </section>
 
