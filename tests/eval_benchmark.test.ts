@@ -249,4 +249,31 @@ describe("4. Variables Psicométricas Opcionales (SCCT + Valores) y Perfiles Sin
     expect(res3.rutas).toHaveLength(0);
     expect(res3.crisisCard?.lineasAyuda.some((l) => l.contacto.includes("113"))).toBe(true);
   });
+
+  it("5. Alternativas Complementarias: no reemplazan las 3 rutas base del CSV y citan fuentes oficiales abiertas", () => {
+    const p01 = OrientarInputSchema.parse({
+      modo: "perfil_demo",
+      perfilDemoId: "P01",
+      turno1Triaje: "descubrir",
+    });
+
+    const { response } = runDeterministicCounselor(p01);
+    expect(response.rutas).toHaveLength(3);
+
+    // Las 3 rutas principales deben pertenecer al catálogo C01-C40
+    for (const ruta of response.rutas) {
+      expect(ruta.carreraId).toMatch(/^C([0-3][0-9]|40)$/);
+    }
+
+    // Alternativas complementarias adicionales
+    expect(response.alternativasComplementarias).toBeDefined();
+    expect(response.alternativasComplementarias!.length).toBeGreaterThanOrEqual(1);
+
+    for (const alt of response.alternativasComplementarias!) {
+      expect(alt.fuenteOficial).toBeTruthy();
+      expect(alt.tipo).toBeTruthy();
+      expect(alt.porQueComplementa).toBeTruthy();
+      expect(alt.articulacionRecomendada).toBeTruthy();
+    }
+  });
 });

@@ -131,6 +131,9 @@ export const OrientarInputSchema = z.object({
       "impacto_social",
     ])
     .optional(),
+  modalidadEntorno: z
+    .enum(["practico_campo", "digital_remoto", "social_comunidad"])
+    .optional(),
   horizonte2Anios: z.string().max(300).optional().default(""),
   interesesLibres: z.array(z.string().max(60)).max(12).optional().default([]),
   fortalezasLibres: z.array(z.string().max(60)).max(10).optional().default([]),
@@ -266,6 +269,18 @@ export interface CrisisCardPayload {
   notaPrivacidad: string;
 }
 
+export interface AlternativaComplementaria {
+  id: string;
+  nombre: string;
+  tipo: string;
+  area: string;
+  duracion: string;
+  costoReferencial: string;
+  fuenteOficial: string;
+  porQueComplementa: string;
+  articulacionRecomendada: string;
+}
+
 export interface OrientarResponse {
   estado: "ok" | "modo_calma" | "crisis_derivacion";
   proveedorUsado: "gemini" | "groq" | "openrouter" | "determinista" | "circuit_breaker";
@@ -292,4 +307,5 @@ export interface OrientarResponse {
     titulo: string;
     recursos: string[];
   };
+  alternativasComplementarias?: AlternativaComplementaria[];
 }

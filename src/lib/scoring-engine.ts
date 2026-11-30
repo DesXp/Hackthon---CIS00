@@ -20,6 +20,7 @@ import type {
   ScoreBreakdown,
   ValorOcupacional,
 } from "./schemas";
+import { getComplementaryRecommendations } from "./complementary-careers";
 import { buildPeruCrisisCard, detectEmotionalCrisis, sanitizePii, stripAccents } from "./security";
 import { RIASEC_LABELS } from "./sjt-content";
 
@@ -1012,6 +1013,7 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
       modoFamilia,
       crisisCard: null,
       puenteHumano,
+      alternativasComplementarias: getComplementaryRecommendations(ejesDominantes),
     },
     studentContextForLlm: {
       ejesEtiquetas,

@@ -28,6 +28,7 @@ import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
 import { RouteDetailDialog } from "@/components/rumbo/RouteDetailDialog";
 import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
+import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
 
@@ -393,6 +394,13 @@ export function ResultsView({
         <p className="text-sm text-[#475569]">
           *Sueldos referenciales iniciales para jóvenes egresados en Perú (MTPE / Mi Carrera). Las pensiones provienen del catálogo oficial de referencia.
         </p>
+
+        {/* Alternativas complementarias oficiales (fuera del CSV base) */}
+        {result.alternativasComplementarias && result.alternativasComplementarias.length > 0 && (
+          <div className="pt-2">
+            <ComplementaryCareersView items={result.alternativasComplementarias as any} />
+          </div>
+        )}
       </div>
 
       {/* 3. STEPPER COMPACTO DE 4 PASOS */}

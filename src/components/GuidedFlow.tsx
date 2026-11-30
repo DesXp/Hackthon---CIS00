@@ -34,6 +34,7 @@ import {
   RumboGuideCompanion,
   type CompanionMood,
 } from "@/components/rumbo/RumboGuideCompanion";
+import { SelfDiscoveryProgressBadge } from "@/components/rumbo/SelfDiscoveryProgressBadge";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -265,6 +266,17 @@ export function GuidedFlow({
             : `Claridad ${Math.round((step / 6) * 100)}%`}
         </span>
       </div>
+
+      {/* Gamificación: Barra de fortalezas y descubrimientos en tiempo real */}
+      <SelfDiscoveryProgressBadge
+        step={step}
+        sjt1Best={sjt1Best}
+        sjt2Best={sjt2Best}
+        sondaMotivo={sondaMotivo}
+        horizonte2Anios={horizonte2Anios}
+        ciudad={ciudad}
+        presupuestoMensual={presupuestoMensual}
+      />
 
       {/* Lienzo de enfoque centrado (cero distracciones) */}
       <form
