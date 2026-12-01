@@ -52,9 +52,16 @@ export function CatalogCompareCharts({ items }: CatalogCompareChartsProps) {
 
   // Resumen instantáneo "En 1 vistazo" para padres y estudiantes
   const summary = useMemo(() => {
-    const shortest = [...items].sort(
-      (a, b) => a.career.duracion_anios - b.career.duracion_anios
-    )[0];
+    const minDuration = Math.min(...items.map((i) => i.career.duracion_anios));
+    const shortestList = items.filter(
+      (i) => i.career.duracion_anios === minDuration
+    );
+    const shortest = shortestList[0];
+    const shortestLabel =
+      shortestList.length === items.length && items.length > 1
+        ? `Todas duran ${minDuration} años`
+        : shortestList.map((i) => i.career.nombre).join(" y ");
+
     const lowestCost = [...items].sort((a, b) => {
       const aPub = a.career.pension_mensual_min_soles_ref === 0 ? 0 : 1;
       const bPub = b.career.pension_mensual_min_soles_ref === 0 ? 0 : 1;
@@ -70,12 +77,11 @@ export function CatalogCompareCharts({ items }: CatalogCompareChartsProps) {
       return sb.min + sb.max - (sa.min + sa.max);
     })[0];
 
-    const allSameDuration = items.every(
-      (i) => i.career.duracion_anios === shortest.career.duracion_anios
-    );
+    const allSameDuration = shortestList.length === items.length;
 
     return {
       shortest,
+      shortestLabel,
       allSameDuration,
       lowestCost,
       highestSalary,
@@ -99,9 +105,7 @@ export function CatalogCompareCharts({ items }: CatalogCompareChartsProps) {
             <span>Menor tiempo de estudio</span>
           </p>
           <p className="mt-1.5 text-base font-extrabold text-[#0B1B3A]">
-            {summary.allSameDuration && items.length > 1
-              ? `Todas duran ${summary.shortest.career.duracion_anios} años`
-              : summary.shortest.career.nombre}
+            {summary.shortestLabel}
           </p>
           <p className="mt-0.5 text-xs text-[#475569]">
             {summary.shortest.career.duracion_anios} años (
@@ -195,9 +199,9 @@ export function CatalogCompareCharts({ items }: CatalogCompareChartsProps) {
               </div>
             </div>
 
-            <div className="my-2 h-[270px] w-full">
+            <div className="my-2 h-[330px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="72%">
+                <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
                   <PolarGrid stroke="#CBD5E1" />
                   <PolarAngleAxis
                     dataKey="eje"
@@ -207,7 +211,7 @@ export function CatalogCompareCharts({ items }: CatalogCompareChartsProps) {
                     angle={90}
                     domain={[0, 5]}
                     tickCount={6}
-                    tick={{ fill: "#475569", fontSize: 11 }}
+                    tick={false}
                     axisLine={false}
                   />
                   <Tooltip
