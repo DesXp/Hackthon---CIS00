@@ -216,11 +216,11 @@ export function GuidedFlow({
           notoSrc: "/images/noto/green-heart.webp",
           notoAlt: "Acompañamiento sin presión",
           eyebrow: "Sin presión",
-          text: "No tienes que decidir hoy. Ocultamos el reloj para ir a tu ritmo y verás 3 caminos reversibles.",
+          text: "No tienes que decidir hoy. Vamos a tu ritmo y verás 3 caminos reversibles sin compromisos.",
         }
       : step === 1
         ? {
-            notoSrc: "/images/noto/plant.webp",
+            notoSrc: "/images/noto/green-heart.webp",
             notoAlt: "Exploración libre",
             eyebrow: "Sin compromisos",
             text: "No hay respuestas correctas ni malas. En 3 minutos cruzamos tus intereses con las 40 opciones reales de Perú.",
@@ -249,8 +249,8 @@ export function GuidedFlow({
           </button>
         )}
         <TurnDots step={step} onStepClick={(target) => setStep(target)} />
-        <span className="shrink-0 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
-          {turno1Triaje === "bloqueo" ? `Paso ${step} de 6 · A tu ritmo` : `Paso ${step} de 6`}
+        <span className="shrink-0 text-xs font-semibold tabular-nums text-[#0B1B3A]">
+          Paso {step} de 6
         </span>
         <LiveCompassMini activePoles={activeCompassPoles} />
       </div>
@@ -258,7 +258,7 @@ export function GuidedFlow({
       <div
         className={
           showSideBubble
-            ? "grid grid-cols-1 items-center gap-6 lg:grid-cols-12"
+            ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
             : ""
         }
       >
@@ -534,15 +534,11 @@ export function GuidedFlow({
         </div>
       </form>
 
-      {/* Nubecita contextual al centro-derecha (nunca tapa el footer ni duplica emojis) */}
+      {/* Nubecita contextual fija al costado derecho (se reutiliza sin desmontar ni parpadear) */}
       {showSideBubble && (
-        <motion.aside
-          key={`${step}-${turno1Triaje}`}
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.2 }}
+        <aside
           aria-live="polite"
-          className="relative rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4]/85 p-5 shadow-sm lg:col-span-4"
+          className="relative min-h-[120px] rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4]/85 p-5 shadow-sm lg:col-span-4"
         >
           <div className="flex items-start gap-3.5">
             <img
@@ -551,15 +547,15 @@ export function GuidedFlow({
               className="h-11 w-11 shrink-0 object-contain"
             />
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#15803D]">
                 {sideBubble.eyebrow}
               </p>
-              <p className="mt-1 text-sm font-semibold leading-relaxed text-[#0B1B3A]">
+              <p className="mt-1 text-sm font-normal leading-relaxed text-[#0B1B3A]">
                 {sideBubble.text}
               </p>
             </div>
           </div>
-        </motion.aside>
+        </aside>
       )}
       </div>
     </section>
