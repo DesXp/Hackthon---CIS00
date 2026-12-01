@@ -40,13 +40,13 @@ Diseñada exactamente para la rúbrica oficial (**Preselección:** Prototipo 25,
     - **Fortalezas Aplicadas SCCT / O*NET** (*Lent & Brown; Faz-Tapia et al., 2026* PRISMA): no penaliza lo que el joven nunca probó.
 - **Lámina 4 · Arquitectura Neuro-Simbólica + Agente IA (Uso de IA + Viabilidad):**
   - Diagrama limpio: **Motor Determinista** calcula afinidad y garantiza **0% alucinaciones** sobre `manantial-carreras.csv` (duración, costos, requisitos, salidas).
-  - **Agente IA (Gemini Flash Lite → OpenRouter Free → Fallback determinista)** conversa en vivo con contexto de intereses/fortalezas, personaliza explicaciones y arma guiones familiares, protegido por **PII Shield Pre-LLM** y validador Zod anti-prescripción.
+  - **Agente IA (Gemini Flash Lite → OpenRouter Free → Fallback determinista)** conversa en vivo con **memoria local anónima sincronizada** (`StudentMemory` entre chat, Catálogo, `#evidencia` y flujo guiado, con chips editables y **cero datos asumidos**), personaliza explicaciones y arma guiones familiares, protegido por **PII Shield Pre-LLM** y validador Zod anti-prescripción.
 - **Lámina 5 · Impacto Real: Paridad Técnica y Modo Familia (Impacto · 50%):**
   - Rompe el estigma técnico mostrando siempre rutas de **3 años** y puentes modulares (`3a → convalidación`) en igualdad visual.
   - **Modo Familia (1 clic WhatsApp / PDF):** simulador de presupuesto mensual + costo de mudanza (`~S/ 1,260/mes`), preguntas para conversar en casa y **micro-reto gratuito de 7 días** para probar antes de matricularse.
 - **Lámina 6 · Prototipo Funcionando y Evidencia de QA (Prototipo · 25 pts):**
   - Captura real de Paso 4/5 + Resultados + `/demo` con los **10 perfiles ficticios oficiales (`P01–P10`)**.
-  - Calidad verificada: `npm run ui:guard` (78 archivos UI auditados, 0 errores TypeScript, 21 tests Vitest automatizados, 0 desborde horizontal en `360px / 768px / 1280px`).
+  - Calidad verificada: `npm run ui:guard` (82 archivos UI auditados, 0 errores TypeScript, 27 tests Vitest automatizados, 0 desborde horizontal en `360px / 768px / 1280px`).
 - **Lámina 7 · Viabilidad, Costos y Escalamiento con Manantial (Viabilidad · 20%):**
   - **Hoy (Hackathon):** S/ 0 infraestructura (Vercel Hobby + cuotas gratuitas + fallback local), código abierto bajo **licencia MIT**.
   - **Fase 2 (Piloto con colegios / Manantial):** plantilla **AWS CloudFormation** lista en `infra/aws/` (DynamoDB Always-Free, IAM, AWS Budgets) + validación con psicólogos educativos.

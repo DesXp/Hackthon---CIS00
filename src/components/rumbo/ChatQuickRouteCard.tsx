@@ -5,67 +5,37 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Compass, MapPin, Wallet } from "lucide-react";
 import type { OrientarInput } from "@/lib/schemas";
 import { sanitizePii } from "@/lib/security";
+import {
+  detectExplicitBudget,
+  detectExplicitCity,
+  interestIdToLabel,
+  skillIdToLabel,
+  type StudentMemory,
+} from "@/lib/student-memory";
 
 interface ChatQuickRouteCardProps {
   userMessages: string[];
+  memory?: StudentMemory;
   disabled?: boolean;
   onGenerateRoutes: (payload: OrientarInput) => void;
 }
 
-const PERU_CITIES = [
-  "Lima",
-  "Arequipa",
-  "Cusco",
-  "Trujillo",
-  "Chiclayo",
-  "Piura",
-  "Huancayo",
-  "Puno",
-  "Iquitos",
-  "Tacna",
-  "Cajamarca",
-  "Ayacucho",
-  "Chimbote",
-  "Ica",
-  "Juliaca",
-  "Tarapoto",
-  "Huaraz",
-  "Moquegua",
-  "Tumbes",
-  "Pucallpa",
-] as const;
-
-function detectCity(text: string): string {
+function detectPreference(text: string, memory?: StudentMemory): string {
   const norm = text.toLowerCase();
-  for (const city of PERU_CITIES) {
-    if (norm.includes(city.toLowerCase())) return city;
-  }
-  return "Lima";
-}
-
-function detectBudget(text: string): number {
-  const norm = text.toLowerCase();
-  if (/(gratis|gratuita|sin dinero|cero soles|s\/\s*0\b|p[uú]blica\s*s\/\s*0)/i.test(norm)) {
-    return 0;
-  }
-  const match =
-    norm.match(/s\/\s*(\d{2,4})/) ??
-    norm.match(/(\d{3,4})\s*soles/) ??
-    norm.match(/presupuesto\D{0,12}(\d{2,4})/);
-  if (match) {
-    const parsed = Number(match[1]);
-    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 8000) return parsed;
-  }
-  return 800;
-}
-
-function detectPreference(text: string): string {
-  const norm = text.toLowerCase();
-  if (/(t[eé]cnic|3\s*a[ñn]os|corta|r[aá]pid|instituto)/i.test(norm)) {
+  if (
+    memory?.preferenciaModalidad === "tecnica" ||
+    /(t[eé]cnic|3\s*a[ñn]os|corta|r[aá]pid|instituto)/i.test(norm)
+  ) {
     return "carrera corta técnica (3 años)";
   }
-  if (/(universidad|5\s*a[ñn]os|carrera larga|licenciatura)/i.test(norm)) {
+  if (
+    memory?.preferenciaModalidad === "universitaria" ||
+    /(universidad|5\s*a[ñn]os|carrera larga|licenciatura)/i.test(norm)
+  ) {
     return "carrera universitaria";
+  }
+  if (memory?.preferenciaModalidad === "publica") {
+    return "opción pública (S/ 0) o con beca";
   }
   return "comparar opciones técnicas y universitarias";
 }
@@ -128,11 +98,12 @@ function hasVocationalSignal(text: string): boolean {
 }
 
 /**
- * Puente práctico Chat -> 3 Rutas: transforma lo conversado en el chat en un payload
- * sanitizado para el motor determinista + IA (/api/orientar) en 1 clic.
+ * Puente práctico Chat -> 3 Rutas: transforma únicamente lo que el estudiante
+ * conversó o marcó en la web sin mostrar ciudad ni presupuesto inventados.
  */
 export function ChatQuickRouteCard({
   userMessages,
+  memory,
   disabled = false,
   onGenerateRoutes,
 }: ChatQuickRouteCardProps) {
@@ -140,43 +111,61 @@ export function ChatQuickRouteCard({
 
   const summary = useMemo(() => {
     const joined = sanitizePii(userMessages.slice(-4).join(". ")).sanitizedText.trim();
-    if (joined.length < 8) return null;
-    if (!hasVocationalSignal(joined) && userMessages.length < 2) return null;
+    const hasMemoryVocational = Boolean(
+      memory &&
+        (memory.interesesIds.length > 0 ||
+          memory.fortalezasIds.length > 0 ||
+          memory.ciudad ||
+          memory.presupuestoMensual !== undefined)
+    );
+    if (joined.length < 8 && !hasMemoryVocational) return null;
+    if (!hasVocationalSignal(joined) && !hasMemoryVocational && userMessages.length < 2) {
+      return null;
+    }
 
-    const ciudad = detectCity(joined);
-    const presupuestoMensual = detectBudget(joined);
-    const preferencia = detectPreference(joined);
+    const confirmedCiudad = memory?.ciudad ?? detectExplicitCity(joined);
+    const confirmedBudget =
+      memory?.presupuestoMensual ?? detectExplicitBudget(joined);
+    const preferencia = detectPreference(joined, memory);
     const { sjt1, sjt2 } = inferRiasecSjt(joined);
-    const interesesLibres = joined
+
+    const memoryInterests = (memory?.interesesIds ?? []).map(interestIdToLabel);
+    const memoryStrengths = (memory?.fortalezasIds ?? []).map(skillIdToLabel);
+    const textTokens = joined
       .split(/[,.;?!]+/)
       .map((item) => item.trim())
-      .filter((item) => item.length >= 4)
-      .slice(0, 6);
+      .filter((item) => item.length >= 4);
+    const interesesLibres = Array.from(
+      new Set([...memoryInterests, ...textTokens])
+    ).slice(0, 8);
 
     const payload: OrientarInput = {
       modo: "conversacional",
-      turno1Triaje: "comparar",
+      turno1Triaje: memory?.triaje ?? "comparar",
       sjt1,
       sjt2,
       horizonte2Anios: joined.slice(0, 260),
       interesesLibres,
-      fortalezasLibres: [],
+      fortalezasLibres: memoryStrengths,
       notas: {},
       contexto: {
-        ciudad,
-        presupuestoMensual,
+        ciudad: confirmedCiudad ?? "Perú (por definir)",
+        presupuestoMensual: confirmedBudget ?? 0,
         preferencia,
-        preocupacion: /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined)
-          ? "presión familiar al elegir carrera"
-          : /(dinero|caro|pagar|gratis|beca|presupuesto|s\/)/i.test(joined)
-            ? "costos y presupuesto familiar"
-            : "comparar caminos reales antes de decidir",
-        presionFamiliar: /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined),
+        preocupacion:
+          memory?.presionFamiliar || /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined)
+            ? "presión familiar al elegir carrera"
+            : /(dinero|caro|pagar|gratis|beca|presupuesto|s\/)/i.test(joined)
+              ? "costos y presupuesto familiar"
+              : "comparar caminos reales antes de decidir",
+        presionFamiliar: Boolean(
+          memory?.presionFamiliar || /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined)
+        ),
       },
     };
 
-    return { ciudad, presupuestoMensual, preferencia, payload };
-  }, [userMessages]);
+    return { confirmedCiudad, confirmedBudget, preferencia, payload };
+  }, [memory, userMessages]);
 
   if (!summary) return null;
 
@@ -196,16 +185,25 @@ export function ChatQuickRouteCard({
             Puedo cruzar lo que me contaste con las 40 carreras
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#15803D]">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              {summary.ciudad}
-            </span>
-            <span className="inline-flex items-center gap-1 tabular-nums">
-              <Wallet className="h-3 w-3" aria-hidden="true" />
-              {summary.presupuestoMensual === 0
-                ? "Pública S/ 0"
-                : `Hasta S/ ${summary.presupuestoMensual}/mes`}
-            </span>
+            {summary.confirmedCiudad && (
+              <span className="inline-flex items-center gap-1">
+                <MapPin className="h-3 w-3" aria-hidden="true" />
+                {summary.confirmedCiudad}
+              </span>
+            )}
+            {summary.confirmedBudget !== undefined && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Wallet className="h-3 w-3" aria-hidden="true" />
+                {summary.confirmedBudget === 0
+                  ? "Pública S/ 0"
+                  : `Hasta S/ ${summary.confirmedBudget}/mes`}
+              </span>
+            )}
+            {!summary.confirmedCiudad && summary.confirmedBudget === undefined && (
+              <span className="text-[#475569]">
+                Si quieres, dime también tu ciudad o presupuesto antes de generar.
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -214,7 +212,7 @@ export function ChatQuickRouteCard({
         type="button"
         disabled={disabled}
         onClick={() => onGenerateRoutes(summary.payload)}
-        className="mt-2.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3 py-2 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px] disabled:opacity-50"
+        className="mt-2.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3 py-2 text-xs font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-[#D94A12] active:translate-y-[1px] disabled:opacity-50"
       >
         <span>Armar mis 3 rutas con lo conversado</span>
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

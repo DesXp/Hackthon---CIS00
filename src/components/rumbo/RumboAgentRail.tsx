@@ -15,12 +15,18 @@ import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import { sanitizePii } from "@/lib/security";
+import {
+  buildStudentMemorySummary,
+  interestIdToLabel,
+} from "@/lib/student-memory";
 import { useGuidanceContext } from "@/hooks/useGuidanceContext";
+import { useStudentMemory } from "@/hooks/useStudentMemory";
 import {
   ChatStarterPrompts,
   getProactiveGreeting,
   getSuggestedQuestions,
 } from "@/components/rumbo/ChatStarterPrompts";
+import { ChatMemoryStrip } from "@/components/rumbo/ChatMemoryStrip";
 import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
 import { ChatPrivacyDialog } from "@/components/rumbo/ChatPrivacyDialog";
 import {
@@ -110,6 +116,8 @@ export function RumboAgentRail({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatReady, setChatReady] = useState(false);
   const guidanceSnapshot = useGuidanceContext();
+  const { memory: studentMemory, ingestChatText, removeChip, clearMemory } =
+    useStudentMemory();
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const lastAnimatedModeRef = useRef<string>("");
@@ -131,6 +139,7 @@ export function RumboAgentRail({
     const clearChat = () => {
       setMessages([]);
       setTurnCount(0);
+      clearMemory();
       try {
         window.localStorage.removeItem(CHAT_STORAGE_KEY);
       } catch {
@@ -139,7 +148,7 @@ export function RumboAgentRail({
     };
     window.addEventListener("rumbo:clear-chat", clearChat);
     return () => window.removeEventListener("rumbo:clear-chat", clearChat);
-  }, []);
+  }, [clearMemory]);
 
   useEffect(() => {
     if (!chatReady) return;
@@ -260,6 +269,24 @@ export function RumboAgentRail({
       .slice(-3)
       .map((m) => ({ role: m.role, text: sanitizePii(m.text).sanitizedText.slice(0, 300) }));
 
+    const updatedMemory = ingestChatText(clean);
+    const confirmedCiudad =
+      result?.resumenPerfil.ciudad ??
+      updatedMemory.ciudad ??
+      guidanceSnapshot?.ciudad;
+    const confirmedPresupuesto =
+      result?.resumenPerfil.presupuestoMensual ??
+      updatedMemory.presupuestoMensual ??
+      guidanceSnapshot?.presupuestoMensual;
+    const confirmedEjes =
+      result?.resumenPerfil.ejesEtiquetas.slice(0, 4) ??
+      Array.from(
+        new Set([
+          ...(guidanceSnapshot?.energyPoles ?? []),
+          ...updatedMemory.interesesIds.map(interestIdToLabel),
+        ])
+      ).slice(0, 4);
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -268,17 +295,15 @@ export function RumboAgentRail({
           message: clean,
           viewMode,
           guidanceContext: guidanceSnapshot?.summary ?? "",
+          studentMemorySummary: buildStudentMemorySummary(updatedMemory),
+          exploredCareerIds: updatedMemory.carrerasExploradas.map((c) => c.id),
           careerIds: result ? result.rutas.map((r) => r.carreraId) : [],
-          ciudad: result?.resumenPerfil.ciudad ?? guidanceSnapshot?.ciudad ?? "Lima",
-          presupuestoMensual:
-            result?.resumenPerfil.presupuestoMensual ??
-            guidanceSnapshot?.presupuestoMensual ??
-            800,
+          ...(confirmedCiudad ? { ciudad: confirmedCiudad } : {}),
+          ...(confirmedPresupuesto !== undefined
+            ? { presupuestoMensual: confirmedPresupuesto }
+            : {}),
           turnCount: nextTurn,
-          ejesEtiquetas:
-            result?.resumenPerfil.ejesEtiquetas.slice(0, 4) ??
-            guidanceSnapshot?.energyPoles.slice(0, 4) ??
-            [],
+          ejesEtiquetas: confirmedEjes,
           routeReasons: result
             ? result.rutas.map((r) => ({
                 id: r.carreraId,
@@ -404,6 +429,9 @@ export function RumboAgentRail({
               </div>
             )}
 
+            {/* Historial confirmado en vivo (solo muestra lo que el estudiante compartió) */}
+            <ChatMemoryStrip memory={studentMemory} onRemoveChip={removeChip} />
+
             {/* Pill de voz centrada ("Hablar con Rumbo") */}
             <div className="flex justify-center px-5 pt-3.5 pb-1.5">
               <button
@@ -464,6 +492,7 @@ export function RumboAgentRail({
                   userMessages={messages
                     .filter((m) => m.role === "user")
                     .map((m) => m.text)}
+                  memory={studentMemory}
                   disabled={loading}
                   onGenerateRoutes={(payload) => {
                     onGenerateRoutes(payload);

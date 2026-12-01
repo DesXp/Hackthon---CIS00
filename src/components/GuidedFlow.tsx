@@ -34,6 +34,13 @@ import {
   TurnDots,
 } from "@/components/rumbo/AgentTurnBubble";
 import { buildGuidanceSnapshot } from "@/hooks/useGuidanceContext";
+import { useStudentMemory } from "@/hooks/useStudentMemory";
+import {
+  interestIdToLabel,
+  interestLabelToId,
+  skillIdToLabel,
+  skillLabelToId,
+} from "@/lib/student-memory";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
@@ -80,8 +87,58 @@ export function GuidedFlow({
   const [preferencia, setPreferencia] = useState<string>(PREFERENCIAS_CHIPS[6]);
   const [preocupacion, setPreocupacion] = useState<string>(PREOCUPACIONES_CHIPS[0]);
   const [presionFamiliar, setPresionFamiliar] = useState<boolean>(false);
+  const [triajeConfirmed, setTriajeConfirmed] = useState<boolean>(false);
+  const [sondaConfirmed, setSondaConfirmed] = useState<boolean>(false);
+  const [ciudadConfirmed, setCiudadConfirmed] = useState<boolean>(false);
+  const [presupuestoConfirmed, setPresupuestoConfirmed] = useState<boolean>(false);
+  const [preferenciaConfirmed, setPreferenciaConfirmed] = useState<boolean>(false);
+  const [preocupacionConfirmed, setPreocupacionConfirmed] = useState<boolean>(false);
   const [fastClickNotice, setFastClickNotice] = useState<boolean>(false);
   const lastStepChangeRef = React.useRef<number>(0);
+  const { memory: studentMemory, patchMemory } = useStudentMemory();
+
+  // Sincronización viva: si el estudiante contó ciudad, presupuesto, intereses o fortalezas
+  // en el chatbot o en #evidencia, los pre-cargamos aquí como datos confirmados (siempre editables).
+  useEffect(() => {
+    if (studentMemory.ciudad && !ciudadConfirmed) {
+      setCiudad(studentMemory.ciudad);
+      setCiudadConfirmed(true);
+    }
+    if (studentMemory.presupuestoMensual !== undefined && !presupuestoConfirmed) {
+      setPresupuestoMensual(studentMemory.presupuestoMensual);
+      setPresupuestoConfirmed(true);
+    }
+    if (studentMemory.triaje && !triajeConfirmed) {
+      setTurno1Triaje(studentMemory.triaje);
+      setTriajeConfirmed(true);
+    }
+    if (studentMemory.presionFamiliar) {
+      setPresionFamiliar(true);
+    }
+    if (studentMemory.interesesIds.length > 0 && interesesSeleccionados.length === 0) {
+      setInteresesSeleccionados(
+        studentMemory.interesesIds.map(interestIdToLabel).slice(0, 3)
+      );
+    }
+    if (studentMemory.fortalezasIds.length > 0 && fortalezasSeleccionadas.length === 0) {
+      setFortalezasSeleccionadas(
+        studentMemory.fortalezasIds.map(skillIdToLabel).slice(0, 3)
+      );
+    }
+  }, [
+    studentMemory.updatedAt,
+    studentMemory.ciudad,
+    studentMemory.presupuestoMensual,
+    studentMemory.triaje,
+    studentMemory.presionFamiliar,
+    studentMemory.interesesIds,
+    studentMemory.fortalezasIds,
+    ciudadConfirmed,
+    presupuestoConfirmed,
+    triajeConfirmed,
+    interesesSeleccionados.length,
+    fortalezasSeleccionadas.length,
+  ]);
 
   useEffect(() => {
     lastStepChangeRef.current = Date.now();
@@ -106,15 +163,22 @@ export function GuidedFlow({
 
       if (step === 1 && ["1", "2", "3"].includes(ev.key)) {
         const option = TURNO1_OPCIONES[Number(ev.key) - 1];
-        if (option) setTurno1Triaje(option.id);
+        if (option) {
+          setTurno1Triaje(option.id);
+          setTriajeConfirmed(true);
+          patchMemory({ triaje: option.id });
+        }
       } else if (step === 4 && ["1", "2", "3"].includes(ev.key)) {
         const option = SONDA_SCCT_OPCIONES[Number(ev.key) - 1];
-        if (option) setSondaMotivo(option.id);
+        if (option) {
+          setSondaMotivo(option.id);
+          setSondaConfirmed(true);
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [step]);
+  }, [step, patchMemory]);
 
   function handleNext() {
     const now = Date.now();
@@ -122,6 +186,8 @@ export function GuidedFlow({
       lastStepChangeRef.current > 0 && now - lastStepChangeRef.current < 900
     );
     lastStepChangeRef.current = now;
+    if (step === 1) setTriajeConfirmed(true);
+    if (step === 4) setSondaConfirmed(true);
     setDirection(1);
     setStep((s) => Math.min(6, s + 1));
   }
@@ -213,25 +279,26 @@ export function GuidedFlow({
       .map((pole) => RIASEC_LABELS[pole].nombre);
     const snapshot = buildGuidanceSnapshot({
       step,
-      triaje: turno1Triaje,
+      triaje: triajeConfirmed ? turno1Triaje : undefined,
       energyPoles,
       delegatePoles,
       delegatedLabel: RIASEC_LABELS[delegatedPole].nombre.split("/")[0].trim(),
-      sondaMotivo,
-      sondaMotivoLabel:
-        SONDA_SCCT_OPCIONES.find((o) => o.id === sondaMotivo)?.etiqueta ?? "sin responder",
+      sondaMotivo: sondaConfirmed ? sondaMotivo : undefined,
+      sondaMotivoLabel: sondaConfirmed
+        ? SONDA_SCCT_OPCIONES.find((o) => o.id === sondaMotivo)?.etiqueta
+        : undefined,
       fortalezasSeleccionadas,
       interesesSeleccionados,
       valorOcupacional,
       horizonte2Anios,
-      ciudad,
-      presupuestoMensual,
-      preferencia,
-      preocupacion,
+      ciudad: ciudadConfirmed ? ciudad : undefined,
+      presupuestoMensual: presupuestoConfirmed ? presupuestoMensual : undefined,
+      preferencia: preferenciaConfirmed ? preferencia : undefined,
+      preocupacion: preocupacionConfirmed ? preocupacion : undefined,
       presionFamiliar,
     });
     window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: snapshot }));
-  }, [step, turno1Triaje, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, delegatedPole, sondaMotivo, fortalezasSeleccionadas, interesesSeleccionados, valorOcupacional, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion, presionFamiliar]);
+  }, [step, turno1Triaje, triajeConfirmed, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, delegatedPole, sondaMotivo, sondaConfirmed, fortalezasSeleccionadas, interesesSeleccionados, valorOcupacional, horizonte2Anios, ciudad, ciudadConfirmed, presupuestoMensual, presupuestoConfirmed, preferencia, preferenciaConfirmed, preocupacion, preocupacionConfirmed, presionFamiliar]);
 
   useEffect(() => {
     return () => {
@@ -334,7 +401,11 @@ export function GuidedFlow({
                         type="button"
                         role="radio"
                         aria-checked={selected}
-                        onClick={() => setTurno1Triaje(op.id)}
+                        onClick={() => {
+                          setTurno1Triaje(op.id);
+                          setTriajeConfirmed(true);
+                          patchMemory({ triaje: op.id });
+                        }}
                         className={`card-tactile flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left sm:p-5 ${
                           selected
                             ? "border-[#16A34A] bg-[#F0FDF4]/70"
@@ -425,11 +496,13 @@ export function GuidedFlow({
             {step === 4 && (
               <GuidedStepStrengths
                 sondaMotivo={sondaMotivo}
-                onChangeSondaMotivo={setSondaMotivo}
+                onChangeSondaMotivo={(m) => { setSondaMotivo(m); setSondaConfirmed(true); }}
                 fortalezasSeleccionadas={fortalezasSeleccionadas}
-                onToggleFortaleza={(fortaleza) =>
-                  toggleSelection(fortaleza, setFortalezasSeleccionadas)
-                }
+                onToggleFortaleza={(fortaleza) => {
+                  toggleSelection(fortaleza, setFortalezasSeleccionadas);
+                  const id = skillLabelToId(fortaleza);
+                  if (id && !fortalezasSeleccionadas.includes(fortaleza)) patchMemory({ fortalezasIds: [id] });
+                }}
                 autoeficaciaScct={autoeficaciaScct}
                 onChangeAutoeficacia={(key, value) =>
                   setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
@@ -440,7 +513,11 @@ export function GuidedFlow({
             {step === 5 && (
               <GuidedStep5
                 interesesSeleccionados={interesesSeleccionados}
-                onToggleInteres={(interes) => toggleSelection(interes, setInteresesSeleccionados)}
+                onToggleInteres={(interes) => {
+                  toggleSelection(interes, setInteresesSeleccionados);
+                  const id = interestLabelToId(interes);
+                  if (id && !interesesSeleccionados.includes(interes)) patchMemory({ interesesIds: [id] });
+                }}
                 horizonte2Anios={horizonte2Anios}
                 onChangeHorizonte={setHorizonte2Anios}
                 valorOcupacional={valorOcupacional}
@@ -455,15 +532,15 @@ export function GuidedFlow({
             {step === 6 && (
               <GuidedStep6
                 ciudad={ciudad}
-                onChangeCiudad={setCiudad}
+                onChangeCiudad={(c) => { setCiudad(c); setCiudadConfirmed(true); patchMemory({ ciudad: c }); }}
                 presupuestoMensual={presupuestoMensual}
-                onChangePresupuesto={setPresupuestoMensual}
+                onChangePresupuesto={(p) => { setPresupuestoMensual(p); setPresupuestoConfirmed(true); patchMemory({ presupuestoMensual: p }); }}
                 preferencia={preferencia}
-                onChangePreferencia={setPreferencia}
+                onChangePreferencia={(pref) => { setPreferencia(pref); setPreferenciaConfirmed(true); }}
                 preocupacion={preocupacion}
-                onChangePreocupacion={setPreocupacion}
+                onChangePreocupacion={(worry) => { setPreocupacion(worry); setPreocupacionConfirmed(true); }}
                 presionFamiliar={presionFamiliar}
-                onChangePresionFamiliar={setPresionFamiliar}
+                onChangePresionFamiliar={(pf) => { setPresionFamiliar(pf); patchMemory({ presionFamiliar: pf || undefined }); }}
               />
             )}
           </motion.div>

@@ -22,6 +22,9 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
 import { CatalogCareerDetail } from "@/components/rumbo/CatalogCareerDetail";
 import { CatalogCompareGrid } from "@/components/rumbo/CatalogCompareGrid";
+import { SETPOINT_INTERESTS } from "@/lib/sjt-content";
+import { getStudentMemoryChips, hasStudentMemorySignals } from "@/lib/student-memory";
+import { useStudentMemory } from "@/hooks/useStudentMemory";
 
 export interface CatalogExplorerItem {
   career: CareerCsvRow;
@@ -70,6 +73,28 @@ export function CareerExplorerPanel({
   const [areaFilter, setAreaFilter] = useState<string>("todas");
   const [detailItem, setDetailItem] = useState<CatalogExplorerItem | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const { memory: studentMemory, recordExploredCareer } = useStudentMemory();
+  const hasMemoryContext = hasStudentMemorySignals(studentMemory);
+  const memoryPreviewChips = useMemo(
+    () => getStudentMemoryChips(studentMemory).slice(0, 4),
+    [studentMemory]
+  );
+
+  function applyMemoryToCatalog() {
+    setTab("explorar");
+    if (studentMemory.preferenciaModalidad === "tecnica") setTypeFilter("tecnica");
+    else if (studentMemory.preferenciaModalidad === "universitaria") setTypeFilter("universitaria");
+    else if (
+      studentMemory.presupuestoMensual === 0 ||
+      studentMemory.preferenciaModalidad === "publica"
+    ) {
+      setTypeFilter("publica");
+    }
+    const preferredArea =
+      studentMemory.areasExploradas[0] ??
+      SETPOINT_INTERESTS.find((i) => i.id === studentMemory.interesesIds[0])?.areasCsv[0];
+    if (preferredArea) setAreaFilter(preferredArea);
+  }
 
   const typeCounts = useMemo(() => {
     let tecnica = 0;
@@ -109,6 +134,14 @@ export function CareerExplorerPanel({
   );
 
   function toggleCompare(id: string) {
+    const found = items.find((i) => i.career.id === id);
+    if (found && !compareIds.includes(id)) {
+      recordExploredCareer({
+        id: found.career.id,
+        nombre: found.career.nombre,
+        area: found.career.area,
+      });
+    }
     setCompareIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 3) {
@@ -160,6 +193,31 @@ export function CareerExplorerPanel({
       aria-label="Catálogo oficial de 40 carreras en Perú"
       className="no-print space-y-6"
     >
+      {hasMemoryContext && memoryPreviewChips.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0F766E]/25 bg-[#EDF8F5] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-extrabold text-[#0F5E59]">
+              De tu conversación con Rumbo:
+            </span>
+            {memoryPreviewChips.map((chip) => (
+              <span
+                key={chip.key}
+                className="rounded-full border border-[#99E2D8] bg-white px-2.5 py-0.5 text-xs font-bold text-[#0F5E59]"
+              >
+                {chip.label}
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={applyMemoryToCatalog}
+            className="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-xs font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-[#0F5E59] active:scale-[0.97]"
+          >
+            Filtrar con tus datos
+          </button>
+        </div>
+      )}
+
       {/* Cabecera con switch directo Explorar / Comparar */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -437,7 +495,14 @@ export function CareerExplorerPanel({
                     <div className="mt-4 flex items-center gap-2 border-t border-[#E2E8F0] pt-3.5">
                       <button
                         type="button"
-                        onClick={() => setDetailItem(item)}
+                        onClick={() => {
+                          recordExploredCareer({
+                            id: c.id,
+                            nombre: c.nombre,
+                            area: c.area,
+                          });
+                          setDetailItem(item);
+                        }}
                         className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0B1B3A] transition-colors hover:bg-[#EEF2F8]"
                       >
                         <Eye className="h-4 w-4" aria-hidden="true" />

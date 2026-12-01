@@ -62,14 +62,25 @@ function buildFocusGreeting(snapshot: GuidanceFlowSnapshot | null): string {
       }
       return "Elige hasta 3 temas que despierten tu curiosidad. No necesitas un plan perfecto a 10 años: basta con lo que hoy te llama la atención.";
 
-    case 6:
+    case 6: {
+      const cityText = snapshot.ciudad ? `en ${snapshot.ciudad}` : "en tu región";
+      const budgetText =
+        snapshot.presupuestoMensual !== undefined
+          ? snapshot.presupuestoMensual === 0
+            ? " (priorizando pública S/ 0)"
+            : ` (presupuesto ref. S/ ${snapshot.presupuestoMensual}/mes)`
+          : "";
       if (snapshot.presionFamiliar) {
-        return `Tomo en cuenta tu contexto en ${snapshot.ciudad} (presupuesto ref. S/ ${snapshot.presupuestoMensual}/mes) y que hay expectativas distintas en casa. Al terminar te daré argumentos claros en Modo Familia.`;
+        return `Tomo en cuenta tu realidad ${cityText}${budgetText} y que hay expectativas distintas en casa. Al terminar te daré argumentos claros en Modo Familia.`;
       }
-      if (snapshot.ciudad !== "Lima") {
-        return `Desde ${snapshot.ciudad} con presupuesto ref. S/ ${snapshot.presupuestoMensual}/mes revisaremos opciones públicas S/ 0 y si conviene considerar traslado (~S/ 1,260/mes) o Beca 18.`;
+      if (snapshot.ciudad && snapshot.ciudad !== "Lima") {
+        return `Desde ${snapshot.ciudad}${budgetText} revisaremos opciones públicas S/ 0 y si conviene considerar traslado (~S/ 1,260/mes) o Beca 18.`;
       }
-      return `Último paso: ajusto las 3 rutas a ${snapshot.ciudad} y tu presupuesto referencial de S/ ${snapshot.presupuestoMensual}/mes. Si tienes dudas sobre pensiones o becas, pregúntame aquí.`;
+      if (snapshot.ciudad || snapshot.presupuestoMensual !== undefined) {
+        return `Último paso: ajusto las 3 rutas ${cityText}${budgetText}. Si tienes dudas sobre pensiones o becas, pregúntame aquí.`;
+      }
+      return "Último paso: cuéntame desde qué ciudad estudiarías y tu presupuesto aproximado en casa para cruzarlo con las 40 opciones reales.";
+    }
 
     default:
       return "Te acompaño en tu exploración paso a paso. Escríbeme si tienes dudas sobre alguna pregunta o carrera.";
@@ -152,7 +163,9 @@ function buildFocusQuestions(snapshot: GuidanceFlowSnapshot | null): string[] {
     }
     case 6:
       return [
-        `¿Qué opciones públicas S/ 0 existen desde ${snapshot.ciudad}?`,
+        snapshot.ciudad
+          ? `¿Qué opciones públicas S/ 0 existen desde ${snapshot.ciudad}?`
+          : "¿Qué opciones públicas S/ 0 existen según mi región?",
         "¿Qué costos considerar si estudio fuera de mi región o con Beca 18?",
         "¿Cómo converso estas opciones con mi familia sin discutir?",
       ];

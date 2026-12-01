@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
+import { clearStoredStudentMemory } from "@/hooks/useStudentMemory";
 
 const STORAGE_KEY = "rumbo_sesion_local_v2";
 const LEGACY_SESSION_KEY = "rumbo_sesion_efimera_v1";
@@ -96,6 +97,7 @@ export function useRumboSession() {
     }
     setResult(null);
     setErrorMsg(null);
+    clearStoredStudentMemory();
     toast.success(
       "Sesión local borrada de este dispositivo. Si generaste un código de recuperación anónimo, esas rutas temporales expiran solas en 7 días."
     );

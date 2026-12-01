@@ -6,19 +6,19 @@ export type SondaMotivo = "no_gusto" | "falta_exposicion" | "dificultad";
 export interface GuidanceFlowSnapshot {
   step: number;
   stepTitle: string;
-  triaje: TriajeMode;
+  triaje?: TriajeMode;
   energyPoles: string[];
   delegatePoles: string[];
   delegatedLabel: string;
-  sondaMotivo: SondaMotivo;
+  sondaMotivo?: SondaMotivo;
   fortalezasSeleccionadas?: string[];
   interesesSeleccionados?: string[];
   valorOcupacional?: string;
   horizonte2Anios: string;
-  ciudad: string;
-  presupuestoMensual: number;
-  preferencia: string;
-  preocupacion: string;
+  ciudad?: string;
+  presupuestoMensual?: number;
+  preferencia?: string;
+  preocupacion?: string;
   presionFamiliar: boolean;
   summary: string;
 }
@@ -38,20 +38,20 @@ export function getGuidanceStepTitle(step: number): string {
 
 export function buildGuidanceSnapshot(params: {
   step: number;
-  triaje: TriajeMode;
+  triaje?: TriajeMode;
   energyPoles: string[];
   delegatePoles: string[];
   delegatedLabel: string;
-  sondaMotivo: SondaMotivo;
-  sondaMotivoLabel: string;
+  sondaMotivo?: SondaMotivo;
+  sondaMotivoLabel?: string;
   fortalezasSeleccionadas?: string[];
   interesesSeleccionados?: string[];
   valorOcupacional?: string;
   horizonte2Anios: string;
-  ciudad: string;
-  presupuestoMensual: number;
-  preferencia: string;
-  preocupacion: string;
+  ciudad?: string;
+  presupuestoMensual?: number;
+  preferencia?: string;
+  preocupacion?: string;
   presionFamiliar: boolean;
 }): GuidanceFlowSnapshot {
   const stepTitle = getGuidanceStepTitle(params.step);
@@ -60,37 +60,54 @@ export function buildGuidanceSnapshot(params: {
       ? "Modo Calma (presión/bloqueo)"
       : params.triaje === "comparar"
         ? "Contrastar ideas previas"
-        : "Explorar opciones desde cero";
+        : params.triaje === "descubrir"
+          ? "Explorar opciones desde cero"
+          : "";
 
-  const summary = [
+  const confirmedContextParts = [
+    params.ciudad ? `ciudad ${params.ciudad}` : "",
+    params.presupuestoMensual !== undefined
+      ? params.presupuestoMensual === 0
+        ? "presupuesto pública S/ 0"
+        : `presupuesto S/ ${params.presupuestoMensual}/mes`
+      : "",
+    params.preferencia ? `prioridad ${params.preferencia}` : "",
+    params.preocupacion ? `preocupación ${params.preocupacion}` : "",
+    params.presionFamiliar ? "presión familiar: sí" : "",
+  ].filter(Boolean);
+
+  const summaryParts = [
     `Paso ${params.step}/6 (${stepTitle})`,
-    `Estado inicial: ${triajeLabel}`,
+    triajeLabel ? `Estado confirmado: ${triajeLabel}` : "",
     params.energyPoles.length
       ? `Le da energía: ${params.energyPoles.join(", ")}`
-      : "Aún sin rol de energía",
-    params.delegatePoles.length ? `Delegaría: ${params.delegatePoles.join(", ")}` : "",
-    params.step >= 4 && params.fortalezasSeleccionadas?.length
+      : "",
+    params.delegatePoles.length
+      ? `Delegaría: ${params.delegatePoles.join(", ")}`
+      : "",
+    params.fortalezasSeleccionadas?.length
       ? `Fortalezas: ${params.fortalezasSeleccionadas.join(", ")}`
       : "",
-    params.step >= 4
+    params.sondaMotivo && params.sondaMotivoLabel
       ? `Motivo al delegar ${params.delegatedLabel}: ${params.sondaMotivoLabel}`
       : "",
-    params.step >= 5 && params.interesesSeleccionados?.length
+    params.interesesSeleccionados?.length
       ? `Intereses: ${params.interesesSeleccionados.join(", ")}`
       : "",
-    params.step >= 5 && params.horizonte2Anios.trim()
+    params.horizonte2Anios.trim()
       ? `Horizonte 2 años: ${params.horizonte2Anios.trim().slice(0, 120)}`
       : "",
-    params.step >= 5 && params.valorOcupacional
-      ? `Valor principal: ${params.valorOcupacional}`
+    params.valorOcupacional ? `Valor principal: ${params.valorOcupacional}` : "",
+    confirmedContextParts.length > 0
+      ? `Contexto confirmado: ${confirmedContextParts.join(", ")}`
       : "",
-    params.step >= 6
-      ? `Contexto: ${params.ciudad}, presupuesto S/ ${params.presupuestoMensual}/mes, prioridad ${params.preferencia}, preocupación ${params.preocupacion}${params.presionFamiliar ? ", presión familiar: sí" : ""}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(". ")
-    .slice(0, 360);
+  ].filter(Boolean);
+
+  const summary = (
+    summaryParts.length > 1
+      ? summaryParts.join(". ")
+      : `${summaryParts[0]}. Aún sin respuestas confirmadas.`
+  ).slice(0, 380);
 
   return {
     step: params.step,
@@ -124,7 +141,7 @@ function isSnapshot(value: unknown): value is GuidanceFlowSnapshot {
 
 /**
  * Contexto vivo del cuestionario compartido en memoria con el panel conversacional.
- * Permite que Rumbo acompañe cada paso y considere las respuestas al responder.
+ * Solo expone respuestas confirmadas por el estudiante (cero valores asumidos).
  */
 export function useGuidanceContext(): GuidanceFlowSnapshot | null {
   const [snapshot, setSnapshot] = useState<GuidanceFlowSnapshot | null>(null);
@@ -139,7 +156,7 @@ export function useGuidanceContext(): GuidanceFlowSnapshot | null {
       if (isSnapshot(detail)) {
         setSnapshot({
           ...detail,
-          summary: detail.summary.slice(0, 360),
+          summary: detail.summary.slice(0, 380),
         });
       }
     };
