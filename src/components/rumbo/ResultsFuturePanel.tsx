@@ -56,21 +56,36 @@ export function ResultsFuturePanel({
           {SOCIAL_FORCES_2030.map((force) => (
             <article
               key={force.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/12 bg-white/6 p-4"
+              className="flex flex-col justify-between rounded-2xl border border-white/15 bg-white/6 p-4"
             >
               <div>
-                <p className="text-lg font-extrabold tabular-nums text-[#86EFAC]">
+                <span className="inline-block rounded-full bg-white/12 px-2.5 py-0.5 text-xs font-bold text-[#99F6E4]">
+                  {force.etiquetaCorta}
+                </span>
+                <p className="mt-2.5 text-xl font-extrabold tabular-nums text-[#86EFAC]">
                   {force.cifra}
                 </p>
                 <h3 className="mt-1 text-sm font-extrabold text-white">
                   {force.titulo}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#CBD5E1]">
-                  {force.detalle}
-                </p>
-                <p className="mt-2 rounded-xl bg-white/8 px-3 py-2 text-xs leading-relaxed text-[#F1F5F9]">
-                  {force.impactoCarreras}
-                </p>
+                <div className="mt-2.5 space-y-2">
+                  <div className="rounded-xl bg-white/8 p-2.5">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#94A3B8]">
+                      Qué pasa
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#E2E8F0]">
+                      {force.resumenCorto}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#86EFAC]/25 bg-[#16A34A]/15 p-2.5">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#86EFAC]">
+                      Impacto en carreras
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed font-medium text-white">
+                      {force.impactoCarreras}
+                    </p>
+                  </div>
+                </div>
               </div>
               <p className="mt-2.5 text-xs font-bold text-[#94A3B8]">
                 Fuente: {force.fuente}

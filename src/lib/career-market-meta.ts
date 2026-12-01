@@ -8,8 +8,10 @@ export interface DemandSignal {
 
 export interface SocialForce2030 {
   id: "envejecimiento" | "ia_habilidades" | "pertinencia_tecnica";
+  etiquetaCorta: string;
   cifra: string;
   titulo: string;
+  resumenCorto: string;
   detalle: string;
   impactoCarreras: string;
   fuente: string;
@@ -22,32 +24,41 @@ export interface SocialForce2030 {
 export const SOCIAL_FORCES_2030: readonly SocialForce2030[] = [
   {
     id: "envejecimiento",
+    etiquetaCorta: "Tendencia demográfica · Sube",
     cifra: ">14% → ~24%",
     titulo: "Perú envejece más rápido de lo que parece",
+    resumenCorto:
+      "Rumbo al 2050, casi 1 de cada 4 peruanos tendrá más de 60 años.",
     detalle:
       "Los adultos mayores (60+) superan el 14% hoy, hacia 2040 superarán a los menores de 15 años y rumbo al 2050 serán cerca de 1 de cada 4 peruanos (~24%).",
     impactoCarreras:
-      "Impulsa demanda estructural en Enfermería (universitaria y técnica), Medicina, Psicología, Nutrición y salud ocupacional/geriátrica.",
+      "Sube la demanda en Enfermería, Medicina, Psicología, Nutrición y salud ocupacional.",
     fuente: "INEI · Boletín de Análisis Demográfico N.º 24",
   },
   {
     id: "ia_habilidades",
+    etiquetaCorta: "Cambio laboral · Se transforma",
     cifra: "39% habilidades",
     titulo: "La IA no borra todo: cambia cómo trabajas",
+    resumenCorto:
+      "Se proyectan +78M empleos netos al 2030, pero 4 de cada 10 habilidades cambian.",
     detalle:
       "El Foro Económico Mundial proyecta 170M de empleos nuevos y 92M desplazados (+78M netos al 2030). Caen tareas administrativas rutinarias; suben datos, ciberseguridad, transición verde y cuidado humano.",
     impactoCarreras:
-      "Ganan valor las carreras que combinan criterio humano, trato directo o pericia técnica con manejo crítico de herramientas de IA.",
+      "Ganan valor las carreras con trato humano, criterio propio o pericia técnica + uso de IA.",
     fuente: "WEF · Future of Jobs Report 2025",
   },
   {
     id: "pertinencia_tecnica",
+    etiquetaCorta: "Empleabilidad · Clave dónde estudias",
     cifra: "65% demanda técnica",
     titulo: "Importa qué estudias y dónde, no solo el título",
+    resumenCorto:
+      "Hay alta demanda de técnicos especializados, pero solo 51 de 343 IESTP públicos están licenciados.",
     detalle:
       "En Perú hay alta demanda de perfiles técnicos especializados y sobreoferta en algunas carreras universitarias tradicionales, pero el retorno depende de elegir una institución licenciada.",
     impactoCarreras:
-      "Los técnicos y oficios son valorados y con demanda si te especializas en un instituto licenciado por MINEDU (hoy solo 51 de 343 IESTP públicos lo están).",
+      "Técnicos y oficios son valorados y con demanda si te especializas en un instituto licenciado por MINEDU.",
     fuente: "MTPE Mi Carrera · PRONABEC · MINEDU · OCDE",
   },
 ] as const;

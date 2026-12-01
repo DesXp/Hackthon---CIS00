@@ -61,7 +61,7 @@ export function LandingFutureHooksBand({
           </p>
         </div>
 
-        {/* 3 fuerzas verificadas */}
+        {/* 3 fuerzas verificadas — segmentadas para lectura en 3 segundos */}
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
           {SOCIAL_FORCES_2030.map((force) => (
             <article
@@ -69,20 +69,36 @@ export function LandingFutureHooksBand({
               className="flex flex-col justify-between rounded-[20px] border border-[#E2E8F0] bg-[#F8FAFC] p-6 shadow-xs"
             >
               <div>
-                <p className="text-2xl font-extrabold tabular-nums text-[#0B1B3A]">
+                <span className="inline-block rounded-full border border-[#0F766E]/25 bg-[#F0FDFA] px-2.5 py-0.5 text-xs font-extrabold text-[#0F766E]">
+                  {force.etiquetaCorta}
+                </span>
+                <p className="mt-3 text-2xl font-extrabold tabular-nums text-[#0B1B3A]">
                   {force.cifra}
                 </p>
-                <h3 className="mt-1.5 text-base font-extrabold text-[#0B1B3A]">
+                <h3 className="mt-1 text-base font-extrabold text-[#0B1B3A]">
                   {force.titulo}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                  {force.detalle}
-                </p>
-                <p className="mt-3 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs leading-relaxed font-medium text-[#334155]">
-                  {force.impactoCarreras}
-                </p>
+
+                <div className="mt-3 space-y-2.5">
+                  <div className="rounded-xl border border-[#E2E8F0] bg-white p-3">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+                      Qué está pasando
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#334155]">
+                      {force.resumenCorto}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#16A34A]/25 bg-[#F0FDF4] p-3">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#15803D]">
+                      Qué significa al elegir
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed font-semibold text-[#166534]">
+                      {force.impactoCarreras}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p className="mt-3 text-xs font-bold text-[#475569]">
+              <p className="mt-3.5 text-xs font-bold text-[#475569]">
                 Fuente: {force.fuente}
               </p>
             </article>
