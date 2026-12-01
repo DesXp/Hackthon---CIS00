@@ -20,6 +20,7 @@ interface ChatMessage {
   id: string;
   role: "agent" | "user";
   text: string;
+  motor?: "gemini" | "groq" | "determinista_csv" | "circuit_breaker";
   trace?: {
     steps: TraceStep[];
     sources: string[];
@@ -34,10 +35,10 @@ interface ResultsAssistantWidgetProps {
 const MAX_TURNS = 12;
 
 const SUGGESTED_CHIPS = [
+  "¿Por qué estas carreras para mí?",
   "¿Cuál me deja trabajar más rápido?",
   "¿Cuál tiene opción pública S/ 0?",
-  "Ayúdame a explicárselo a mis papás",
-  "¿Cómo afecta la IA a estas carreras?",
+  "Explícaselo a mis papás",
 ];
 
 export function ResultsAssistantWidget({
@@ -57,7 +58,7 @@ export function ResultsAssistantWidget({
     {
       id: "welcome",
       role: "agent",
-      text: "Hola, soy tu asistente Rumbo IA. Pregúntame sobre tus 3 carreras, costos en soles o cómo conversarlo con tus padres. También puedes acoplarme a la derecha.",
+      text: "Hola, soy tu asistente Rumbo. Pregúntame sobre tus 3 carreras, costos en soles o cómo conversarlo con tus padres.",
     },
   ]);
 
@@ -77,6 +78,11 @@ export function ResultsAssistantWidget({
     };
     setMessages((prev) => [...prev.slice(-10), userMsg]);
 
+    const recentHistory = messages
+      .filter((m) => m.id !== "welcome")
+      .slice(-3)
+      .map((m) => ({ role: m.role, text: m.text.slice(0, 280) }));
+
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -87,6 +93,7 @@ export function ResultsAssistantWidget({
           ciudad: result.resumenPerfil.ciudad,
           presupuestoMensual: result.resumenPerfil.presupuestoMensual,
           turnCount: nextTurn,
+          history: recentHistory,
         }),
       });
 
@@ -100,6 +107,7 @@ export function ResultsAssistantWidget({
         id: `a-${Date.now() + 1}`,
         role: "agent",
         text: replyText,
+        motor: data.motor,
         trace: data.trace,
       };
       setMessages((prev) => [...prev, agentMsg]);
@@ -265,7 +273,24 @@ export function ResultsAssistantWidget({
                         : "rounded-bl-sm border border-[#E2E8F0] bg-white text-[#0F172A]"
                     }`}
                   >
-                    {m.text}
+                    {m.role === "agent" && m.motor && (
+                      <span
+                        className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          m.motor === "gemini" || m.motor === "groq"
+                            ? "bg-[#EEF2F8] text-[#0B1B3A]"
+                            : m.motor === "circuit_breaker"
+                              ? "bg-[#FFF4EE] text-[#B83B0B]"
+                              : "bg-[#F1F5F9] text-[#475569]"
+                        }`}
+                      >
+                        {m.motor === "gemini" || m.motor === "groq"
+                          ? "Respuesta con IA"
+                          : m.motor === "circuit_breaker"
+                            ? "Apoyo humano"
+                            : "Respuesta del catálogo"}
+                      </span>
+                    )}
+                    <p>{m.text}</p>
                     {m.role === "agent" && m.trace && (
                       <Trace steps={m.trace.steps} sources={m.trace.sources} />
                     )}

@@ -25,6 +25,16 @@ const ChatRequestSchema = z.object({
   ciudad: z.string().max(60).optional().default("Lima"),
   presupuestoMensual: z.number().min(0).max(10000).optional().default(800),
   turnCount: z.number().int().min(1).max(20).optional().default(1),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(["user", "agent"]),
+        text: z.string().max(300),
+      })
+    )
+    .max(4)
+    .optional()
+    .default([]),
 });
 
 export interface ChatTraceStep {
@@ -52,10 +62,12 @@ function consumeServerChatTurn(key: string): number {
 
 async function tryLlmGroundedChatReply(params: {
   sanitizedQuestion: string;
+  history: { role: "user" | "agent"; text: string }[];
   routes: CareerCsvRow[];
   ciudad: string;
   presupuestoMensual: number;
   allowedAmounts: number[];
+  allowedYears: number[];
 }): Promise<{ reply: string; provider: "gemini" | "groq" } | null> {
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const groqKey = process.env.GROQ_API_KEY?.trim();
@@ -68,14 +80,35 @@ async function tryLlmGroundedChatReply(params: {
     )
     .join("\n");
 
+  const historyText = params.history
+    .slice(-3)
+    .map((h) => `${h.role === "user" ? "Estudiante" : "Rumbo"}: ${sanitizePii(h.text).sanitizedText}`)
+    .join("\n");
+
   const systemPrompt =
     "Eres Rumbo, un orientador vocacional en Perú para escolares (15-17 años). " +
-    "Responde en máximo 3 frases claras en español, sin inventar carreras ni montos S/ fuera de la lista dada, sin URLs y sin lenguaje prescriptivo ni porcentajes de afinidad inventados.";
+    "Responde en máximo 3 frases claras en español, usando solo las carreras, duraciones y montos S/ dados. " +
+    "Si te piden elegir por el estudiante, devuelve la decisión con amabilidad mostrando las 3 hipótesis. " +
+    "Si preguntan algo fuera de orientación vocacional, redirige con amabilidad. " +
+    "Sin URLs, sin lenguaje prescriptivo ni porcentajes de afinidad inventados.";
 
   const userPrompt =
     `Contexto del estudiante: ciudad ${params.ciudad}, presupuesto S/ ${params.presupuestoMensual}/mes.\n` +
-    `Rutas del catálogo oficial:\n${contextLines}\n\n` +
-    `Pregunta del estudiante: ${wrapUntrustedUserText(params.sanitizedQuestion)}`;
+    `Rutas del catálogo oficial:\n${contextLines}\n` +
+    (historyText ? `Últimos turnos:\n${historyText}\n` : "") +
+    `\nPregunta actual: ${wrapUntrustedUserText(params.sanitizedQuestion)}`;
+
+  const isGrounded = (text: string): boolean => {
+    if (!isNarrativeEthicallySafe(text, params.allowedAmounts)) return false;
+    const yearMatches = text.matchAll(/\b(\d{1,2})\s*a[ñn]os?\b/gi);
+    for (const m of yearMatches) {
+      const y = Number(m[1]);
+      if (!params.allowedYears.includes(y) && y !== 2 && y !== 7) {
+        return false;
+      }
+    }
+    return true;
+  };
 
   if (geminiKey) {
     try {
@@ -97,7 +130,7 @@ async function tryLlmGroundedChatReply(params: {
           candidates?: { content?: { parts?: { text?: string }[] } }[];
         };
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text && isNarrativeEthicallySafe(text, params.allowedAmounts)) {
+        if (text && isGrounded(text)) {
           return { reply: text, provider: "gemini" };
         }
       }
@@ -130,7 +163,7 @@ async function tryLlmGroundedChatReply(params: {
           choices?: { message?: { content?: string } }[];
         };
         const text = data.choices?.[0]?.message?.content?.trim();
-        if (text && isNarrativeEthicallySafe(text, params.allowedAmounts)) {
+        if (text && isGrounded(text)) {
           return { reply: text, provider: "groq" };
         }
       }
@@ -182,7 +215,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { message, careerIds, ciudad, presupuestoMensual, turnCount } = parsed.data;
+  const { message, careerIds, ciudad, presupuestoMensual, turnCount, history } = parsed.data;
   const serverTurn = consumeServerChatTurn(`${clientIp}:${careerIds.join(",")}`);
   const effectiveTurn = Math.max(turnCount, serverTurn);
 
@@ -261,6 +294,8 @@ export async function POST(req: NextRequest) {
     ]),
   ];
 
+  const allowedYears = routes.map((r) => r.duracion_anios);
+
   const q = pii.sanitizedText.toLowerCase();
   const sources = new Set<string>(["Catálogo oficial Manantial (40 carreras CSV)"]);
   const steps: ChatTraceStep[] = [
@@ -281,10 +316,12 @@ export async function POST(req: NextRequest) {
   // Intentar respuesta con LLM real acotado al CSV si hay API key configurada
   const llmReply = await tryLlmGroundedChatReply({
     sanitizedQuestion: pii.sanitizedText,
+    history,
     routes,
     ciudad,
     presupuestoMensual,
     allowedAmounts,
+    allowedYears,
   });
 
   if (llmReply) {
