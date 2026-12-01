@@ -330,7 +330,7 @@ export function RumboAgentRail({
       ? { label: "Abrir Modo Familia", action: onJumpToFamily }
       : viewMode === "focus"
         ? { label: "Explorar 40 carreras", action: () => onNavigate("catalog") }
-        : { label: "Iniciar exploración (3 min)", action: () => onNavigate("focus") };
+        : { label: "Iniciar exploración (4–5 min)", action: () => onNavigate("focus") };
 
   return (
     <>

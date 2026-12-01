@@ -7,5 +7,5 @@
 - **Headers y API Hardening:** Mantener `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Strict-Transport-Security`, `Cache-Control: no-store` en `/api/*` y validación de `Origin` en `POST /api/orientar`.
 
 ## 2. Disciplina SDD / TSDD
-- Cuando se modifique un flujo, token o componente core de UI, actualizar el documento correspondiente en `docs/UI-REQUIREMENTS.md`, `docs/UI-DESIGN.md` o `docs/UI-CORE.md`.
+- Cuando se modifique un flujo, token o componente core de UI, actualizar el documento correspondiente en `docs/UI-REQUIREMENTS.md`, `DESIGN.md` o `docs/UI-CORE.md`.
 - Toda corrección de bug o regla de seguridad debe quedar cubierta por test en `tests/eval_benchmark.test.ts` o guardrail en `scripts/ui-guard.mjs`.

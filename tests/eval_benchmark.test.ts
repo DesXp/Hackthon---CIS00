@@ -322,4 +322,35 @@ describe("4. Variables Psicométricas Opcionales (SCCT + Valores) y Perfiles Sin
       expect(alt.articulacionRecomendada).toBeTruthy();
     }
   });
+
+  it("6. Núcleo SETPOINT + Fortalezas Aplicadas SCCT: dirige rutas y genera explicación simple sin jerga", () => {
+    const input = OrientarInputSchema.parse({
+      modo: "conversacional",
+      turno1Triaje: "descubrir",
+      sjt1: { best: "S", worst: "C" },
+      sjt2: { best: "I", worst: "E" },
+      sondaScct: { polo: "C", motivo: "falta_exposicion" },
+      interesesLibres: ["Salud y cuerpo humano"],
+      fortalezasLibres: ["Escuchar, explicar o cuidar a otros"],
+      horizonte2Anios: "Ayudando a personas a mejorar su salud o bienestar",
+      notas: { "Ciencia y Tecnología": "AD", Comunicación: "A" },
+      contexto: {
+        ciudad: "Lima",
+        presupuestoMensual: 600,
+        preferencia: "Todavía no sé, quiero comparar",
+        preocupacion: "Elegir mal y perder tiempo o dinero",
+        presionFamiliar: false,
+      },
+    });
+
+    const { response } = runDeterministicCounselor(input);
+    expect(response.estado).toBe("ok");
+    expect(response.rutas).toHaveLength(3);
+    expect(response.rutas.some((r) => r.datosOficialesCsv.area === "Salud")).toBe(true);
+
+    const saludRoute = response.rutas.find((r) => r.datosOficialesCsv.area === "Salud")!;
+    expect(saludRoute.porQueEncaja).toContain("Salud y cuerpo humano");
+    expect(saludRoute.porQueEncaja).not.toMatch(/ejes\s+(Analítico|Práctico|Social|Creativo)/i);
+    expect(isNarrativeEthicallySafe(saludRoute.porQueEncaja)).toBe(true);
+  });
 });

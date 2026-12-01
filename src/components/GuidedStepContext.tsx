@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
 import type { MineduCourse, MineduGrade, ValorOcupacional } from "@/lib/schemas";
 import {
   CIUDADES_PERU,
@@ -9,6 +9,7 @@ import {
   MINEDU_COURSES,
   PREFERENCIAS_CHIPS,
   PREOCUPACIONES_CHIPS,
+  SETPOINT_INTERESTS,
   VALORES_OCUPACIONALES_OPCIONES,
 } from "@/lib/sjt-content";
 
@@ -30,6 +31,8 @@ const BUDGET_PRESETS = [
 ] as const;
 
 interface Step5Props {
+  interesesSeleccionados: string[];
+  onToggleInteres: (interes: string) => void;
   horizonte2Anios: string;
   onChangeHorizonte: (v: string) => void;
   valorOcupacional: ValorOcupacional | undefined;
@@ -39,6 +42,8 @@ interface Step5Props {
 }
 
 export function GuidedStep5({
+  interesesSeleccionados,
+  onToggleInteres,
   horizonte2Anios,
   onChangeHorizonte,
   valorOcupacional,
@@ -50,11 +55,71 @@ export function GuidedStep5({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      {/* Columna izquierda: Horizonte cercano (EFT 2 años) + Valor ocupacional */}
+      {/* Columna izquierda: Intereses temáticos + Horizonte cercano (EFT 2 años) + Valor ocupacional */}
       <div className="space-y-4 lg:col-span-7">
         <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+                ¿Qué mundos o temas te despiertan más interés? (Elige hasta 3)
+              </p>
+              <p className="mt-0.5 text-xs text-[#475569]">
+                Cruza estas áreas con tus fortalezas para encontrar rutas reales en Perú.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
+              {interesesSeleccionados.length}/3
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {SETPOINT_INTERESTS.map((item) => {
+              const active = interesesSeleccionados.includes(item.etiqueta);
+              const limitReached = !active && interesesSeleccionados.length >= 3;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  disabled={limitReached}
+                  onClick={() => onToggleInteres(item.etiqueta)}
+                  className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border-2 p-2.5 text-left transition-all ${
+                    active
+                      ? "border-[#16A34A] bg-[#F0FDF4]"
+                      : limitReached
+                        ? "cursor-not-allowed border-[#E2E8F0] bg-[#F8FAFC] opacity-60"
+                        : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p
+                      className={`text-xs font-extrabold sm:text-sm ${
+                        active ? "text-[#15803D]" : "text-[#0B1B3A]"
+                      }`}
+                    >
+                      {item.etiqueta}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-[#475569]">
+                      {item.ejemplo}
+                    </p>
+                  </div>
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      active
+                        ? "border-[#16A34A] bg-[#16A34A] text-white"
+                        : "border-[#CBD5E1] bg-white"
+                    }`}
+                  >
+                    {active && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
           <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
-            Elige una actividad o escribe tu idea (horizonte 2 años)
+            Imagina un martes dentro de 2 años: ¿qué te gustaría estar haciendo?
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {EFT_INSPIRACION_CHIPS.map((chip) => {

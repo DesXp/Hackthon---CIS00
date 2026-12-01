@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ExternalLink, HeartHandshake, ShieldCheck, Trash2 } from "lucide-react";
+import { ExternalLink, ShieldCheck, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -97,15 +97,6 @@ export function ChatPrivacyDialog({
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#16A34A]/25 bg-[#F0FDF4] p-3 text-xs text-[#15803D]">
-            <HeartHandshake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p className="leading-relaxed">
-              Si necesitas orientación emocional gratuita y confidencial en
-              Perú, llama a la <strong>Línea 113 opción 5 (MINSA)</strong> o a
-              la <strong>Línea 100 (MIMP)</strong> las 24 horas.
-            </p>
           </div>
         </div>
 

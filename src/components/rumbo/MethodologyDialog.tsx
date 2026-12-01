@@ -34,13 +34,13 @@ export function MethodologyDialog({
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                <strong>Intereses RIASEC (John Holland):</strong> escenarios situacionales (SJT) de elección forzada (<em>qué te da energía</em> vs. <em>qué delegarías</em>) que reducen el sesgo de deseabilidad social.
+                <strong>Intereses modernos SETPOINT + RIASEC ultrabreve:</strong> combinamos las 8 dimensiones de intereses de <strong>SETPOINT</strong> (<em>Su et al., 2019; validaciones breves 2023–2025</em>) con micro-escenarios situacionales (<strong>SJT</strong>) de elección forzada inspirados en <strong>18REST-2</strong> (<em>Martins et al., 2025</em>; <em>Lee et al., 2025</em>) que reducen el sesgo de deseabilidad social frente a tests Likert largos.
               </li>
               <li>
-                <strong>Autoeficacia y barreras (SCCT · Lent, Brown &amp; Hackett):</strong> distingue entre desinterés real y falta de exposición o duda de capacidad, sin castigar áreas entrenables.
+                <strong>Fortalezas aplicadas y autoeficacia (SCCT · Lent, Brown &amp; Hackett):</strong> prioriza 8 dominios de habilidades transferibles (alineados a <strong>O*NET Cross-Functional Skills</strong>) y distingue entre desinterés real y falta de exposición o duda de capacidad, sin castigar áreas entrenables (en línea con <em>Faz-Tapia et al., 2026</em>).
               </li>
               <li>
-                <strong>Valores ocupacionales (Dawis &amp; Lofquist):</strong> pondera estabilidad temprana, profundidad técnica, autonomía creativa o impacto social para contrastar Plan A, Plan B y Plan C.
+                <strong>Horizonte cercano (EFT 2 años) y valores ocupacionales (Dawis &amp; Lofquist):</strong> pondera estabilidad temprana, profundidad técnica, autonomía creativa o impacto social para contrastar Plan A, Plan B y Plan C.
               </li>
             </ul>
           </section>
@@ -51,7 +51,7 @@ export function MethodologyDialog({
               <h3>2. Motor neuro-simbólico auditable (0% alucinación)</h3>
             </div>
             <p className="mt-1.5">
-              La IA generativa <strong>nunca</strong> inventa carreras ni calcula puntajes. Un motor matemático determinista evalúa las 40 opciones del catálogo base mediante: <strong>Similitud Coseno RIASEC (40 pts)</strong> + <strong>Cursos MINEDU AD/A/B/C (25 pts)</strong> + <strong>Intereses y propósito a 2 años (20 pts)</strong> + <strong>Viabilidad económica y valores (15 pts)</strong>, garantizando paridad técnica (3 años) y universitaria.
+              La IA generativa <strong>nunca</strong> inventa carreras ni calcula puntajes. Un motor matemático determinista evalúa las 40 opciones del catálogo base mediante: <strong>Similitud Coseno RIASEC/SETPOINT (40 pts)</strong> + <strong>Cursos MINEDU AD/A/B/C (25 pts)</strong> + <strong>Intereses SETPOINT, fortalezas aplicadas y horizonte a 2 años (20 pts)</strong> + <strong>Viabilidad económica y valores (15 pts)</strong>, garantizando paridad técnica (3 años) y universitaria.
             </p>
           </section>
 

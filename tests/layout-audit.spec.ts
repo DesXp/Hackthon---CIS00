@@ -34,18 +34,25 @@ async function assertNoCardOverlap(
   selector: string,
   contextLabel: string
 ) {
-  const locator = page.locator(selector);
-  const count = await locator.count();
-  const boxes: { index: number; x: number; y: number; width: number; height: number }[] = [];
-
-  for (let i = 0; i < Math.min(count, 12); i++) {
-    const el = locator.nth(i);
-    if (!(await el.isVisible())) continue;
-    const box = await el.boundingBox();
-    if (box && box.width > 0 && box.height > 0) {
-      boxes.push({ index: i, ...box });
-    }
-  }
+  const boxes = await page.evaluate((sel) => {
+    const els = Array.from(document.querySelectorAll(sel)).slice(0, 12);
+    const out: { index: number; x: number; y: number; width: number; height: number }[] = [];
+    els.forEach((el, index) => {
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        out.push({
+          index,
+          x: rect.x,
+          y: rect.y,
+          width: rect.width,
+          height: rect.height,
+        });
+      }
+    });
+    return out;
+  }, selector);
 
   for (let i = 0; i < boxes.length; i++) {
     for (let j = i + 1; j < boxes.length; j++) {
@@ -194,7 +201,7 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await page.getByRole("button", { name: /Empezar gratis \(3 min\)/i }).click();
+    await page.getByRole("button", { name: /Empezar gratis \(4–5 min\)/i }).click();
 
     // Paso 1
     await expect(page.getByText(/Paso 1 de 6/i)).toBeVisible();
@@ -312,6 +319,67 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
       'section[aria-label="Panel de resultados vocacionales"] article',
       "/demo P01 RouteCards"
     );
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("4. Sección #evidencia: búsqueda, filtros por interés/habilidad, panorama Perú y comparador sin desborde", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") consoleErrors.push(m.text());
+    });
+    page.on("pageerror", (e) => consoleErrors.push(e.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/#evidencia");
+
+    const evidencia = page.locator("#evidencia");
+    await expect(evidencia).toBeVisible();
+    await assertNoHorizontalOverflow(page, "#evidencia desktop-1280");
+    await assertNoCardOverlap(page, "#evidencia article", "#evidencia cards desktop-1280");
+
+    // Filtrar por interés + habilidad y probar búsqueda
+    await evidencia.getByRole("button", { name: "Tecnología y apps" }).click();
+    await evidencia.getByRole("button", { name: "Resolver problemas" }).click();
+    await expect(evidencia.getByText(/coincide|coinciden/i)).toBeVisible();
+
+    // Abrir ficha oficial en modal desde #evidencia
+    await evidencia.getByRole("button", { name: /Ver ficha/i }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    // Comparar 2 carreras lado a lado sin salir de #evidencia
+    const compareButtons = evidencia.getByRole("button", { name: /^Comparar$/i });
+    await compareButtons.nth(0).click();
+    await compareButtons.nth(0).click();
+    await evidencia.getByRole("button", { name: /Comparar lado a lado/i }).click();
+    await expect(page.getByRole("dialog")).toContainText("Comparador de Carreras (2)");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    // Pestaña Panorama Perú y salto desde un área a sus carreras
+    await evidencia.getByRole("tab", { name: /Panorama Perú y áreas/i }).click();
+    await expect(evidencia.getByText("91% vs. 40% / 19%")).toBeVisible();
+    await assertNoHorizontalOverflow(page, "#evidencia panorama desktop-1280");
+    await evidencia.getByRole("button", { name: /^Ver \d+ carreras$/i }).first().click();
+    await expect(
+      evidencia.getByRole("tab", { name: /Explorar por interés y habilidades/i })
+    ).toHaveAttribute("aria-selected", "true");
+
+    // Pestaña Técnica vs. Universitaria
+    await evidencia.getByRole("tab", { name: /Técnica vs\. Universitaria/i }).click();
+    await expect(evidencia.getByText(/14 opciones en catálogo/i)).toBeVisible();
+    await expect(evidencia.getByText(/26 opciones en catálogo/i)).toBeVisible();
+    await assertNoHorizontalOverflow(page, "#evidencia comparativa desktop-1280");
+
+    // Verificar en móvil 360px
+    await page.setViewportSize({ width: 360, height: 800 });
+    await assertNoHorizontalOverflow(page, "#evidencia mobile-360");
+    await evidencia.getByRole("tab", { name: /Explorar por interés y habilidades/i }).click();
+    await assertNoHorizontalOverflow(page, "#evidencia explorer mobile-360");
 
     expect(consoleErrors).toEqual([]);
   });

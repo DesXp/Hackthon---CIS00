@@ -2,7 +2,7 @@
 
 > **Metodología:** SDD / TSDD (*Spec-Driven & Test-Driven Development*)  
 > **Estado:** v2.0 — Fase 2 implementada y verificada · Base viva editable en GitHub  
-> **Documentos hermanos:** [`UI-DESIGN.md`](./UI-DESIGN.md) · [`UI-CORE.md`](./UI-CORE.md) · [`SPEC.md`](./SPEC.md)
+> **Documentos hermanos:** [`DESIGN.md`](../DESIGN.md) · [`UI-CORE.md`](./UI-CORE.md) · [`SPEC.md`](./SPEC.md)
 
 ---
 
@@ -23,16 +23,16 @@
 * **Criterios de aceptación (TDD/BDD):**
   * **Given** un visitante abre `/` en `360px` o `1280px`
   * **When** carga la página inicial
-  * **Then** visualiza un único `<h1>` (`40–60px`), un subtítulo de 1 frase, el selector `Soy estudiante` / `Padre, madre o tutor`, un CTA primario naranja (`Empezar gratis (3 min)`) y un CTA secundario (`Explorar carreras`).
+  * **Then** visualiza un único `<h1>` (`40–60px`), un subtítulo de 1 frase, el selector `Soy estudiante` / `Padre, madre o tutor`, un CTA primario naranja (`Empezar gratis (4–5 min)`) y un CTA secundario (`Explorar carreras`).
   * **And** no aparece ningún bloque de perfiles demo `P01–P10` en `/` (dichos perfiles viven exclusivamente en `/demo`).
-  * **And** se muestran las 3 métricas destacadas (`40`, `33 de 40`, `3 min`), el diagrama de 3 pasos `"Cómo funciona"` y el bloque de confianza para familias.
+  * **And** se muestran las 3 métricas destacadas (`40`, `33 de 40`, `4–5 min`), el diagrama de 3 pasos `"Cómo funciona"` y el bloque de confianza para familias.
 
-### RF-02 · Flujo de Exploración en 6 Pasos Enfocados
-* **Descripción:** El diagnóstico debe sentirse ligero y libre de distracciones, con progreso visible y sin paredes de texto.
+### RF-02 · Flujo de Exploración en 6 Pasos Enfocados (Intereses SETPOINT + Fortalezas SCCT)
+* **Descripción:** El diagnóstico debe sentirse ligero y libre de distracciones (4–5 min), descubriendo explícitamente fortalezas aplicadas (Paso 4) e intereses modernos SETPOINT (Paso 5) además de 2 escenarios SJT de elección forzada y realidad familiar/económica.
 * **Criterios de aceptación (TDD/BDD):**
   * **Given** el estudiante inicia la exploración guiada
   * **When** avanza por los pasos 1 a 6
-  * **Then** ve una barra de progreso animada, tiempo restante estimado, opciones táctiles (`>= 44px`), soporte de atajos de teclado `[1]`–`[3]` en pasos de selección única y una confirmación en vivo al completar las 2 escenas de actividad.
+  * **Then** ve una barra de progreso animada, opciones táctiles (`>= 44px`), soporte de atajos de teclado `[1]`–`[3]` en pasos de selección única, selección visible de hasta 3 fortalezas aplicadas (Paso 4) y hasta 3 intereses SETPOINT (Paso 5), más confirmación en vivo al completar las 2 escenas de actividad.
   * **And** si escribe texto libre en el paso 5 con un posible dato personal (correo, `@usuario`, DNI o nombre), recibe un aviso preventivo amable antes del envío.
 
 ### RF-03 · Pantalla de Carga Amigable (Cero Jerga)

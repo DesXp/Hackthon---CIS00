@@ -224,9 +224,9 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
                     ))}
                   </ul>
                   <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-xs tabular-nums text-[#475569]">
-                    <span>Intereses: <strong>{p.riasec}/40</strong></span>
+                    <span>Afinidad: <strong>{p.riasec}/40</strong></span>
                     <span>Cursos: <strong>{p.notas}/25</strong></span>
-                    <span>Propósito: <strong>{p.intereses}/20</strong></span>
+                    <span>Intereses y fortalezas: <strong>{p.intereses}/20</strong></span>
                     <span>Presupuesto S/: <strong>{p.viabilidad}/15</strong></span>
                   </div>
                 </div>

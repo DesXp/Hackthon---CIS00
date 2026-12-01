@@ -40,8 +40,7 @@ export function SiteFooter({
             </p>
             <p className="max-w-lg text-xs leading-relaxed text-[#CBD5E1]">
               Información basada en fuentes oficiales abiertas del Ministerio de
-              Educación (MINEDU), SUNEDU y MTPE. Apoyo y orientación emocional gratuita en Perú:{" "}
-              <strong className="text-white">Línea 113 op. 5 (MINSA)</strong>.
+              Educación (MINEDU), SUNEDU y MTPE.
             </p>
           </div>
 
@@ -55,7 +54,7 @@ export function SiteFooter({
                 onClick={() => onNavigate("focus")}
                 className="cursor-pointer font-medium text-[#CBD5E1] transition-colors hover:text-white"
               >
-                Orientador Vocacional (3 min)
+                Orientador Vocacional (4–5 min)
               </button>
               <button
                 type="button"

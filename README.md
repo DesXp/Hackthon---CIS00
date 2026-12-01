@@ -4,10 +4,10 @@ Proyecto desarrollado para el **Track IA & Educación** patrocinado por **Manant
 
 ## 🎯 Objetivo
 Un orientador vocacional neuro-simbólico, empático y explicable diseñado para estudiantes de **4.° y 5.° de secundaria (15 a 17 años) en Perú y sus familias**.
-* **Flujo guiado anti-ansiedad en 6 turnos:** usa micro-escenarios situacionales (*SJT Pick Best / Pick Worst*), sonda de exposición (*SCCT*), horizonte cercano a 2 años (*EFT*), notas escolares MINEDU (`AD/A/B/C`) y realidad económica/regional.
+* **Flujo guiado anti-ansiedad en 6 turnos (4–5 min):** combina micro-escenarios situacionales de elección forzada (*SJT Pick Best / Pick Worst*, `18REST-2`), **8 dominios de fortalezas aplicadas (`SCCT` / O\*NET)**, **8 dimensiones modernas de intereses (`SETPOINT`)**, horizonte cercano a 2 años (*EFT*), notas escolares MINEDU (`AD/A/B/C`) y realidad económica/regional.
 * **Anclaje estricto al catálogo oficial:** cruza respuestas con [`data/raw/manantial-carreras.csv`](data/raw/manantial-carreras.csv) (**40 carreras universitarias y programas técnicos**) sin inventar carreras, duraciones ni pensiones.
-* **3 caminos reversibles con paridad técnica/universitaria:** contrasta al menos 1 programa técnico (3 años) frente a rutas universitarias (5–7 años), con explicabilidad auditable, **Alivio de Preocupación**, **Radar IA 2026–2030 + Micro-Reto de 7 días** y **Ficha Modo Familia (1 página para WhatsApp / PDF)**.
-* **Privacidad Zero-PII y seguridad del agente:** sin registro ni cuentas de usuario, botón visible **"Borrar sesión"**, códigos de recuperación temporales (`RUMBO-XXXX-XXXX`, en memoria efímera en modo local/demo), **PII Shield Pre-LLM**, validador post-LLM anti-prescripción y anti-montos inventados, y **Circuit-Breaker determinista** de crisis emocional (Línea 113 op. 5 MINSA / Línea 100 MIMP).
+* **3 caminos reversibles con paridad técnica/universitaria:** contrasta al menos 1 programa técnico (3 años) frente a rutas universitarias (5–7 años), con resumen visible (**Tus intereses + Tus fortalezas + Tu realidad**), explicación en lenguaje simple (*"¿Por qué encaja contigo?"*), **Alivio de Preocupación**, **Radar IA 2026–2030 + Micro-Reto de 7 días** y **Ficha Modo Familia (1 página para WhatsApp / PDF)**.
+* **Privacidad Zero-PII y seguridad del agente:** sin registro ni cuentas de usuario, botón visible **"Borrar sesión"**, códigos de recuperación temporales (`RUMBO-XXXX-XXXX`, en memoria efímera en modo local/demo), **PII Shield Pre-LLM** y validador post-LLM anti-prescripción y anti-montos inventados.
 * **Transparencia de fuentes:** duración, área y pensiones referenciales provienen de `data/raw/manantial-carreras.csv`. Los sueldos iniciales mostrados y las gráficas de tendencia sectorial son **estimaciones referenciales del equipo** en capa separada (`src/lib/career-ui-meta.ts` y `src/lib/career-market-meta.ts`) para contrastar con portales oficiales (MTPE Mi Carrera, TUNI.PE, PRONABEC).
 
 ---
@@ -127,13 +127,12 @@ La aplicación no cobra a estudiantes. Eso no significa que toda operación prod
 │       └── carreras-enriquecimiento.json # Capa offline: RIASEC, Radar IA y micro-retos
 ├── docs/                                # Documentación, arquitectura y especificaciones
 │   ├── UI-REQUIREMENTS.md               # Especificaciones BDD/TDD (Given/When/Then) de la interfaz
-│   ├── UI-DESIGN.md                     # Tokens, contraste WCAG AAA y sistema visual
 │   ├── UI-CORE.md                       # Arquitectura Frontend y frontera Core-UI
 │   ├── SPEC.md                          # Especificación técnica, IA, seguridad y contratos (SSOT)
+│   ├── SEGURIDAD.md                     # Controles de seguridad operativos y límites conocidos
 │   ├── UI-GOVERNANCE.md                 # Reglas de accesibilidad y guardián automatizado
 │   ├── evidencia-investigacion.md       # Sustento estadístico oficial (INEI, MINEDU, OCDE, BID)
-│   ├── gestion-y-priorizacion.md        # Backlog priorizado (P0–P3) y metodología de entrega
-│   ├── notas-brainstorming-y-enfoque.md # Definición del problema, Persona (Lucía) y valor diferencial
+│   ├── AWS-ARQUITECTURA-Y-COSTOS.md     # Propuesta de escalabilidad futura en AWS (Fase 2)
 │   ├── reglas-y-rubrica.md              # Bases, cronograma y rúbricas oficiales HACK[CIS]
 │   └── resumen-video-manantial.md       # Requerimientos clave del sponsor (Manantial)
 ├── src/
@@ -151,16 +150,17 @@ La aplicación no cobra a estudiantes. Eso no significa que toda operación prod
 ## 📚 Mapa de Documentación
 | Documento | Propósito |
 | :--- | :--- |
+| [`DESIGN.md`](DESIGN.md) | **Sistema de Diseño Visual:** Paleta (#0B1B3A, #F25C1F, #16A34A), tipografía y contraste WCAG AA/AAA. |
 | [`docs/UI-REQUIREMENTS.md`](docs/UI-REQUIREMENTS.md) | **Especificaciones Funcionales (TDD/BDD):** Criterios de aceptación para Landing, Resultados, Catálogo y Modo Familia. |
-| [`docs/UI-DESIGN.md`](docs/UI-DESIGN.md) | **Sistema de Diseño Visual:** Paleta (#0B1B3A, #F25C1F, #16A34A), tipografía, contraste WCAG AAA y autocrítica. |
 | [`docs/UI-CORE.md`](docs/UI-CORE.md) | **Arquitectura de Interfaz:** Frontera Server/Client en Next.js 15, integración con el motor y accesibilidad. |
 | [`docs/SPEC.md`](docs/SPEC.md) | **Fuente Única de Verdad (SSOT):** Arquitectura neuro-simbólica, cascada SLA, seguridad OWASP LLM y contratos JSON. |
+| [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md) | **Seguridad Operativa:** Controles verificados en código, límites conocidos y manejo de claves/cuotas. |
 | [`docs/UI-GOVERNANCE.md`](docs/UI-GOVERNANCE.md) | Reglas de calidad y verificación automatizada (`npm run ui:guard`). |
 | [`docs/evidencia-investigacion.md`](docs/evidencia-investigacion.md) | Cifras oficiales verificadas para el pitch (Perú/OCDE/MINEDU/WEF) y rigor estadístico. |
-| [`docs/gestion-y-priorizacion.md`](docs/gestion-y-priorizacion.md) | Backlog priorizado (`P0`–`P3`), cronograma y metodología ágil del equipo. |
-| [`docs/notas-brainstorming-y-enfoque.md`](docs/notas-brainstorming-y-enfoque.md) | Definición del problema, Persona (Lucía), hallazgos del catálogo e ideas diferenciales. |
+| [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) | Propuesta de infraestructura AWS y costos referenciales para Fase 2. |
 | [`docs/reglas-y-rubrica.md`](docs/reglas-y-rubrica.md) | Reglas del Track Educación, entregables obligatorios y rúbrica de evaluación. |
 | [`docs/resumen-video-manantial.md`](docs/resumen-video-manantial.md) | Requerimientos y criterios clave del sponsor (Manantial Tecnológico). |
+| [`docs/ENTREGA-DEMO-Y-PITCH.md`](docs/ENTREGA-DEMO-Y-PITCH.md) | Guion de video demo (≤ 1 min), estructura del pitch PDF (7 láminas) y checklist de cierre. |
 
 ## 📜 Licencia
 Este proyecto está bajo la Licencia MIT. Consulta el archivo [`LICENSE`](LICENSE) para más detalles.

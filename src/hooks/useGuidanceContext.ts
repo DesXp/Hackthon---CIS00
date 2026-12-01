@@ -11,6 +11,8 @@ export interface GuidanceFlowSnapshot {
   delegatePoles: string[];
   delegatedLabel: string;
   sondaMotivo: SondaMotivo;
+  fortalezasSeleccionadas?: string[];
+  interesesSeleccionados?: string[];
   valorOcupacional?: string;
   horizonte2Anios: string;
   ciudad: string;
@@ -25,8 +27,8 @@ const STEP_TITLES: Record<number, string> = {
   1: "Punto de partida",
   2: "Feria escolar",
   3: "Reto de tu barrio",
-  4: "Lo que delegaste",
-  5: "Tu horizonte a 2 años",
+  4: "Tus fortalezas",
+  5: "Tus intereses y horizonte",
   6: "Ciudad y presupuesto",
 };
 
@@ -42,6 +44,8 @@ export function buildGuidanceSnapshot(params: {
   delegatedLabel: string;
   sondaMotivo: SondaMotivo;
   sondaMotivoLabel: string;
+  fortalezasSeleccionadas?: string[];
+  interesesSeleccionados?: string[];
   valorOcupacional?: string;
   horizonte2Anios: string;
   ciudad: string;
@@ -65,8 +69,14 @@ export function buildGuidanceSnapshot(params: {
       ? `Le da energía: ${params.energyPoles.join(", ")}`
       : "Aún sin rol de energía",
     params.delegatePoles.length ? `Delegaría: ${params.delegatePoles.join(", ")}` : "",
+    params.step >= 4 && params.fortalezasSeleccionadas?.length
+      ? `Fortalezas: ${params.fortalezasSeleccionadas.join(", ")}`
+      : "",
     params.step >= 4
       ? `Motivo al delegar ${params.delegatedLabel}: ${params.sondaMotivoLabel}`
+      : "",
+    params.step >= 5 && params.interesesSeleccionados?.length
+      ? `Intereses: ${params.interesesSeleccionados.join(", ")}`
       : "",
     params.step >= 5 && params.horizonte2Anios.trim()
       ? `Horizonte 2 años: ${params.horizonte2Anios.trim().slice(0, 120)}`
@@ -90,6 +100,8 @@ export function buildGuidanceSnapshot(params: {
     delegatePoles: params.delegatePoles,
     delegatedLabel: params.delegatedLabel,
     sondaMotivo: params.sondaMotivo,
+    fortalezasSeleccionadas: params.fortalezasSeleccionadas,
+    interesesSeleccionados: params.interesesSeleccionados,
     valorOcupacional: params.valorOcupacional,
     horizonte2Anios: params.horizonte2Anios,
     ciudad: params.ciudad,

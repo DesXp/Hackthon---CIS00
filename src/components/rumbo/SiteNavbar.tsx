@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -59,27 +65,53 @@ const LANDING_NAV_ITEMS: ReadonlyArray<{
   { id: "evidencia", label: "Estudios y FAQ", Icon: BookOpen },
 ];
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+type DesktopNavKey =
+  | Exclude<LandingSectionId, "preguntas-frecuentes">
+  | "catalog"
+  | "results";
+
+interface SlidingIndicatorState {
+  left: number;
+  width: number;
+  visible: boolean;
+  ready: boolean;
+  animate: boolean;
+}
+
+const MOBILE_ACTION_BASE =
+  "flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]";
+
 function desktopNavItemClass(
   active: boolean,
   tone: "navy" | "green" = "navy",
-  compact = false
+  compact = false,
+  useFallbackUnderline = true
 ) {
-  const base = `inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border font-bold transition-all duration-150 ${
+  const base = `inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${
     compact ? "px-2 py-1.5 text-xs" : "px-3 py-1.5 text-sm"
   }`;
   if (tone === "green") {
+    const underline = useFallbackUnderline
+      ? " shadow-[inset_0_-2.5px_0_0_#16A34A]"
+      : "";
     return active
-      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D] shadow-[inset_0_-2.5px_0_0_#16A34A]`
+      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D]${underline}`
       : `${base} border-[#16A34A]/30 bg-[#F0FDF4]/50 text-[#15803D] hover:border-[#16A34A] hover:bg-[#F0FDF4]`;
   }
+  const underline = useFallbackUnderline
+    ? " shadow-[inset_0_-2.5px_0_0_#F25C1F]"
+    : "";
   return active
-    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]`
+    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A]${underline}`
     : `${base} border-transparent text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]`;
 }
 
 function mobileNavItemClass(active: boolean, tone: "navy" | "green" = "navy") {
   const base =
-    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition-colors";
+    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]";
   if (tone === "green") {
     return active
       ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D]`
@@ -104,6 +136,96 @@ export function SiteNavbar({
   onClearSession,
 }: SiteNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const desktopNavRef = useRef<HTMLDivElement>(null);
+  const desktopItemRefs = useRef<
+    Partial<Record<DesktopNavKey, HTMLButtonElement | null>>
+  >({});
+  const [indicator, setIndicator] = useState<SlidingIndicatorState>({
+    left: 0,
+    width: 0,
+    visible: false,
+    ready: false,
+    animate: false,
+  });
+
+  const activeDesktopKey: DesktopNavKey | null =
+    viewMode === "landing"
+      ? activeSection
+      : viewMode === "catalog"
+        ? "catalog"
+        : viewMode === "results" && hasResult
+          ? "results"
+          : null;
+
+  const syncIndicator = useCallback(
+    (allowAnimate: boolean) => {
+      if (!activeDesktopKey) {
+        setIndicator((prev) =>
+          prev.visible ? { ...prev, visible: false, animate: false } : prev
+        );
+        return;
+      }
+
+      const activeEl = desktopItemRefs.current[activeDesktopKey];
+      if (!activeEl || activeEl.offsetWidth === 0) {
+        return;
+      }
+
+      const inset = compact ? 6 : 8;
+      const nextLeft = activeEl.offsetLeft + inset;
+      const nextWidth = Math.max(activeEl.offsetWidth - inset * 2, 12);
+
+      setIndicator((prev) => {
+        if (
+          prev.ready &&
+          prev.visible &&
+          prev.left === nextLeft &&
+          prev.width === nextWidth
+        ) {
+          return prev;
+        }
+        return {
+          left: nextLeft,
+          width: nextWidth,
+          visible: true,
+          ready: true,
+          animate: allowAnimate && prev.ready && prev.visible,
+        };
+      });
+    },
+    [activeDesktopKey, compact]
+  );
+
+  useIsomorphicLayoutEffect(() => {
+    syncIndicator(true);
+  }, [syncIndicator, hasResult, totalCareers]);
+
+  useEffect(() => {
+    const container = desktopNavRef.current;
+    if (!container) return;
+
+    const handleMeasure = () => syncIndicator(false);
+    window.addEventListener("resize", handleMeasure, { passive: true });
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(handleMeasure);
+      observer.observe(container);
+    }
+
+    let cancelled = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) syncIndicator(false);
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", handleMeasure);
+      observer?.disconnect();
+    };
+  }, [syncIndicator]);
 
   function handleMobileNav(mode: ViewMode) {
     setMobileMenuOpen(false);
@@ -128,9 +250,9 @@ export function SiteNavbar({
           <button
             type="button"
             onClick={() => onJumpToSection("inicio")}
-            className="group flex min-h-10 cursor-pointer items-center gap-2.5 text-left"
+            className="group flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl text-left transition-transform duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12 motion-reduce:transition-none motion-reduce:group-hover:rotate-0">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-xl font-extrabold tracking-tight text-[#0B1B3A]">
@@ -145,16 +267,29 @@ export function SiteNavbar({
         </div>
 
         {/* Enlaces centrales consistentes en escritorio (>= 1024px) — nunca desaparecen entre vistas */}
-        <div className={`hidden items-center lg:flex ${compact ? "gap-0.5" : "gap-1"}`}>
+        <div
+          ref={desktopNavRef}
+          className={`relative hidden items-center lg:flex ${
+            compact ? "gap-0.5" : "gap-1"
+          }`}
+        >
           {LANDING_NAV_ITEMS.map(({ id, label }) => {
             const isActive = viewMode === "landing" && activeSection === id;
             return (
               <button
                 key={id}
+                ref={(el) => {
+                  desktopItemRefs.current[id] = el;
+                }}
                 type="button"
                 aria-current={isActive ? "location" : undefined}
                 onClick={() => onJumpToSection(id)}
-                className={desktopNavItemClass(isActive, "navy", compact)}
+                className={desktopNavItemClass(
+                  isActive,
+                  "navy",
+                  compact,
+                  !indicator.ready
+                )}
               >
                 <span>{label}</span>
               </button>
@@ -167,10 +302,18 @@ export function SiteNavbar({
           />
 
           <button
+            ref={(el) => {
+              desktopItemRefs.current.catalog = el;
+            }}
             type="button"
             aria-current={viewMode === "catalog" ? "page" : undefined}
             onClick={() => onNavigate("catalog")}
-            className={desktopNavItemClass(viewMode === "catalog", "navy", compact)}
+            className={desktopNavItemClass(
+              viewMode === "catalog",
+              "navy",
+              compact,
+              !indicator.ready
+            )}
           >
             <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Catálogo ({totalCareers})</span>
@@ -178,15 +321,39 @@ export function SiteNavbar({
 
           {hasResult && (
             <button
+              ref={(el) => {
+                desktopItemRefs.current.results = el;
+              }}
               type="button"
               aria-current={viewMode === "results" ? "page" : undefined}
               onClick={() => onNavigate("results")}
-              className={desktopNavItemClass(viewMode === "results", "green", compact)}
+              className={desktopNavItemClass(
+                viewMode === "results",
+                "green",
+                compact,
+                !indicator.ready
+              )}
             >
               <ListChecks className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Mis resultados</span>
             </button>
           )}
+
+          {/* Indicador deslizante de sección/vista activa */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-[1px] left-0 h-[2.5px] rounded-full motion-reduce:transition-none ${
+              activeDesktopKey === "results" ? "bg-[#16A34A]" : "bg-[#F25C1F]"
+            } ${
+              indicator.animate
+                ? "transition-[transform,width,opacity,background-color] duration-200 ease-[cubic-bezier(0.19,1,0.22,1)]"
+                : "transition-[opacity,background-color] duration-150 ease-out"
+            } ${indicator.visible && indicator.ready ? "opacity-100" : "opacity-0"}`}
+            style={{
+              transform: `translate3d(${indicator.left}px, 0, 0)`,
+              width: `${indicator.width}px`,
+            }}
+          />
         </div>
 
         {/* Acción principal consistente + menú compacto */}
@@ -199,7 +366,7 @@ export function SiteNavbar({
             className={
               viewMode === "focus"
                 ? "ring-2 ring-[#F25C1F]/40 ring-offset-2"
-                : undefined
+                : "group"
             }
           >
             {viewMode === "focus" ? (
@@ -210,9 +377,12 @@ export function SiteNavbar({
               </>
             ) : (
               <>
-                <span className="hidden sm:inline">Empezar (3 min)</span>
+                <span className="hidden sm:inline">Empezar (4–5 min)</span>
                 <span className="sm:hidden">Empezar</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+                  aria-hidden="true"
+                />
               </>
             )}
           </Button>
@@ -235,7 +405,7 @@ export function SiteNavbar({
               <button
                 type="button"
                 aria-label="Abrir menú de navegación"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] lg:hidden"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#0B1B3A] hover:bg-[#F8FAFC] active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -339,7 +509,7 @@ export function SiteNavbar({
                     <span className="inline-flex items-center gap-2.5">
                       <Compass className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
                       <span>
-                        {viewMode === "focus" ? "Test en curso" : "Empezar test (3 min)"}
+                        {viewMode === "focus" ? "Test en curso" : "Empezar exploración (4–5 min)"}
                       </span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
@@ -357,7 +527,7 @@ export function SiteNavbar({
                       setMobileMenuOpen(false);
                       onOpenRecoverCode();
                     }}
-                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className={`${MOBILE_ACTION_BASE} text-[#0F172A] hover:bg-[#F8FAFC]`}
                   >
                     <KeyRound className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
                     <span>Recuperar con código</span>
@@ -369,7 +539,7 @@ export function SiteNavbar({
                         setMobileMenuOpen(false);
                         onExportJson();
                       }}
-                      className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                      className={`${MOBILE_ACTION_BASE} text-[#0F172A] hover:bg-[#F8FAFC]`}
                     >
                       <Download className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
                       <span>Exportar avance (.json)</span>
@@ -381,7 +551,7 @@ export function SiteNavbar({
                       setMobileMenuOpen(false);
                       onTriggerImport();
                     }}
-                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className={`${MOBILE_ACTION_BASE} text-[#0F172A] hover:bg-[#F8FAFC]`}
                   >
                     <Upload className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
                     <span>Importar avance</span>
@@ -392,7 +562,7 @@ export function SiteNavbar({
                       setMobileMenuOpen(false);
                       onClearSession();
                     }}
-                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#B83B0B] hover:bg-[#FFF4EE]"
+                    className={`${MOBILE_ACTION_BASE} text-[#B83B0B] hover:bg-[#FFF4EE]`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                     <span>Borrar sesión</span>

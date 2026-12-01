@@ -39,19 +39,28 @@ function buildFocusGreeting(snapshot: GuidanceFlowSnapshot | null): string {
       return "Segundo escenario práctico: elige qué rol liderarías y cuál pasarías a otro compañero. Si dos te llaman la atención, puedo contarte cómo se combinan.";
 
     case 4:
+      if (snapshot.fortalezasSeleccionadas && snapshot.fortalezasSeleccionadas.length > 0) {
+        return `Buena pista: marcaste fortalezas en ${snapshot.fortalezasSeleccionadas.slice(0, 2).join(" y ")}. Si quieres saber qué carreras en Perú las aprovechan mejor, pregúntame aquí.`;
+      }
       if (snapshot.sondaMotivo === "falta_exposicion") {
-        return `Excelente criterio: dejar "${snapshot.delegatedLabel}" abierto por falta de exposición evita descartar carreras valiosas antes de probarlas.`;
+        return `Excelente criterio: dejar "${snapshot.delegatedLabel}" abierto por falta de exposición evita descartar carreras valiosas antes de probarlas. Elige arriba hasta 3 fortalezas que sientas más naturales.`;
       }
       if (snapshot.sondaMotivo === "dificultad") {
         return `Entendido: si "${snapshot.delegatedLabel}" te parece difícil hoy, podemos buscar rutas con acompañamiento gradual o programas técnicos de entrada.`;
       }
-      return `Tomo nota de que "${snapshot.delegatedLabel}" no te atrae por ahora. Si quieres, también puedes afinar habilidades opcionales o pasar directo al siguiente paso.`;
+      return `Tomo nota de tus respuestas. Marca arriba hasta 3 habilidades que sientas más naturales para cruzarlas con tus intereses.`;
 
     case 5:
-      if (snapshot.horizonte2Anios.trim().length >= 8) {
-        return "Me ayuda mucho leer cómo te imaginas en 2 años. Puedes agregar cursos donde te sientas cómodo o avanzar para cruzarlo con tu ciudad y presupuesto.";
+      if (snapshot.interesesSeleccionados && snapshot.interesesSeleccionados.length >= 2) {
+        return `Interesante cruce: elegiste ${snapshot.interesesSeleccionados[0]} y ${snapshot.interesesSeleccionados[1]}. Puedo contarte qué rutas técnicas y universitarias unen esos mundos.`;
       }
-      return "No necesitas tener un plan perfecto a 10 años: basta una frase breve de lo que te gustaría estar aprendiendo o haciendo en 2 años. ¿Quieres ideas de ejemplo?";
+      if (snapshot.interesesSeleccionados && snapshot.interesesSeleccionados.length === 1) {
+        return `Veo interés en ${snapshot.interesesSeleccionados[0]}. Puedes sumar hasta 2 temas más o agregar tus cursos fuertes para afinar las 3 rutas.`;
+      }
+      if (snapshot.horizonte2Anios.trim().length >= 8) {
+        return "Me ayuda mucho leer cómo te imaginas en 2 años. Puedes marcar arriba tus temas de interés o avanzar para cruzarlo con tu ciudad y presupuesto.";
+      }
+      return "Elige hasta 3 temas que despierten tu curiosidad. No necesitas un plan perfecto a 10 años: basta con lo que hoy te llama la atención.";
 
     case 6:
       if (snapshot.presionFamiliar) {
@@ -117,18 +126,30 @@ function buildFocusQuestions(snapshot: GuidanceFlowSnapshot | null): string[] {
         "¿Qué carreras técnicas cortas existen en estas áreas?",
         "¿Qué carreras ganan más valor humano frente a la IA?",
       ];
-    case 4:
+    case 4: {
+      const firstStrength = snapshot.fortalezasSeleccionadas?.[0];
       return [
-        "¿Cómo puedo probar una carrera gratis antes de postular?",
+        firstStrength
+          ? `¿Qué carreras aprovechan mi fortaleza en ${firstStrength.toLowerCase()}?`
+          : "¿Cómo sé cuáles son mis fortalezas si aún estoy en secundaria?",
         "¿Por qué importa distinguir 'no me gusta' de 'nunca lo probé'?",
-        "¿Qué pasa si quiero cambiar de ruta técnica a universitaria luego?",
+        "¿Qué pasa si quiero empezar en un programa técnico y luego convalidar?",
       ];
-    case 5:
+    }
+    case 5: {
+      const chosenInterests = snapshot.interesesSeleccionados ?? [];
+      const dynamicInterestQ =
+        chosenInterests.length >= 2
+          ? `¿Qué carreras unen ${chosenInterests[0]} y ${chosenInterests[1]}?`
+          : chosenInterests.length === 1
+            ? `¿Qué opciones técnicas y universitarias existen en ${chosenInterests[0]}?`
+            : "Me gustan dos temas distintos, ¿cómo elijo sin cerrar puertas?";
       return [
+        dynamicInterestQ,
         "¿Mis notas del colegio limitan qué carrera puedo estudiar?",
         "¿Qué carreras permiten empezar a trabajar en 3 años?",
-        "No sé qué escribir en mi horizonte de 2 años, ¿me das ejemplos?",
       ];
+    }
     case 6:
       return [
         `¿Qué opciones públicas S/ 0 existen desde ${snapshot.ciudad}?`,

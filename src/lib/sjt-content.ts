@@ -33,6 +33,198 @@ export const RIASEC_LABELS: Record<RiasecKey, { nombre: string; eje: string; res
   },
 };
 
+export const RIASEC_SIMPLE_PHRASE: Record<RiasecKey, string> = {
+  R: "hacer cosas prácticas, usar herramientas o trabajar en campo",
+  I: "investigar, analizar datos y entender cómo funcionan los problemas",
+  A: "crear diseños, contenido visual o ideas originales",
+  S: "ayudar, enseñar o acompañar de cerca a otras personas",
+  E: "organizar proyectos, negociar y liderar iniciativas",
+  C: "ordenar cuentas, procesos y cuidar que todo funcione bien",
+};
+
+export interface SetpointInterestOption {
+  id:
+    | "technology"
+    | "health_science"
+    | "creative_expression"
+    | "people"
+    | "organization"
+    | "influence"
+    | "nature"
+    | "things";
+  etiqueta: string;
+  ejemplo: string;
+  setpointDim: string;
+  areasCsv: string[];
+  keywords: string[];
+  riasecBoost: Partial<Record<RiasecKey, number>>;
+}
+
+// 8 dimensiones del modelo SETPOINT (Su et al., 2019; validaciones breves 2023-2025)
+// mapeadas a las 8 áreas reales del catálogo de 40 carreras.
+export const SETPOINT_INTERESTS: readonly SetpointInterestOption[] = [
+  {
+    id: "technology",
+    etiqueta: "Tecnología y sistemas digitales",
+    ejemplo: "Apps, programación, redes, videojuegos o inteligencia artificial",
+    setpointDim: "Technology",
+    areasCsv: ["Tecnología"],
+    keywords: ["tecnologia", "software", "programar", "apps", "sistemas", "datos", "digital", "redes"],
+    riasecBoost: { I: 1.0, R: 0.4, C: 0.4 },
+  },
+  {
+    id: "health_science",
+    etiqueta: "Salud y cuerpo humano",
+    ejemplo: "Cuidar pacientes, medicina, nutrición, terapias o bienestar mental",
+    setpointDim: "Health Science",
+    areasCsv: ["Salud"],
+    keywords: ["salud", "medicina", "pacientes", "cuidar", "terapia", "nutricion", "bienestar", "clinica"],
+    riasecBoost: { S: 0.9, I: 0.8 },
+  },
+  {
+    id: "creative_expression",
+    etiqueta: "Diseño, arte y expresión",
+    ejemplo: "Gráfica, video, arquitectura, historias o campañas creativas",
+    setpointDim: "Creative Expression",
+    areasCsv: ["Arte y diseño", "Sociales y comunicación"],
+    keywords: ["diseno", "arte", "creatividad", "video", "arquitectura", "visual", "historias", "comunicacion"],
+    riasecBoost: { A: 1.2, E: 0.3 },
+  },
+  {
+    id: "people",
+    etiqueta: "Personas, enseñanza y comunidad",
+    ejemplo: "Acompañar, enseñar, escuchar, psicología o atención directa",
+    setpointDim: "People",
+    areasCsv: ["Sociales y comunicación", "Salud", "Servicios"],
+    keywords: ["personas", "ensenar", "escuchar", "educacion", "comunidad", "ayudar", "servicio", "turismo"],
+    riasecBoost: { S: 1.2 },
+  },
+  {
+    id: "organization",
+    etiqueta: "Organización, cuentas y procesos",
+    ejemplo: "Finanzas, contabilidad, logística o datos bien ordenados",
+    setpointDim: "Organization",
+    areasCsv: ["Negocios"],
+    keywords: ["contabilidad", "finanzas", "logistica", "orden", "cuentas", "procesos", "administracion"],
+    riasecBoost: { C: 1.1, E: 0.4 },
+  },
+  {
+    id: "influence",
+    etiqueta: "Negocios, liderazgo e influencia",
+    ejemplo: "Emprender, marketing, ventas, leyes o dirigir equipos",
+    setpointDim: "Influence",
+    areasCsv: ["Negocios", "Sociales y comunicación", "Servicios"],
+    keywords: ["negocios", "emprender", "marketing", "ventas", "liderar", "leyes", "derecho", "negociar"],
+    riasecBoost: { E: 1.1, S: 0.3 },
+  },
+  {
+    id: "nature",
+    etiqueta: "Ciencia, investigación y naturaleza",
+    ejemplo: "Experimentos, biología, ambiente, datos o descubrir causas",
+    setpointDim: "Nature",
+    areasCsv: ["Ingeniería", "Salud", "Tecnología"],
+    keywords: ["ciencia", "investigar", "naturaleza", "ambiente", "biologia", "laboratorio", "experimentos"],
+    riasecBoost: { I: 1.1, R: 0.4 },
+  },
+  {
+    id: "things",
+    etiqueta: "Máquinas, talleres y construcción",
+    ejemplo: "Mecánica, electricidad, robótica, autos, planos u obras prácticas",
+    setpointDim: "Things",
+    areasCsv: ["Ingeniería", "Industria"],
+    keywords: ["maquinas", "mecanica", "electricidad", "autos", "robotica", "construccion", "taller", "equipos"],
+    riasecBoost: { R: 1.2, I: 0.4 },
+  },
+] as const;
+
+export interface AppliedStrengthOption {
+  id:
+    | "problem_solving"
+    | "quantitative_analysis"
+    | "technical_hands_on"
+    | "creative_design"
+    | "social_empathy"
+    | "systems_organization"
+    | "digital_fluency"
+    | "leadership_persuasion";
+  etiqueta: string;
+  ejemplo: string;
+  skillDomain: string;
+  keywords: string[];
+  riasecBoost: Partial<Record<RiasecKey, number>>;
+}
+
+// 8 dominios de fortalezas operativas transferibles (SCCT Lent & Brown + O*NET Cross-Functional Skills)
+export const SCCT_APPLIED_STRENGTHS: readonly AppliedStrengthOption[] = [
+  {
+    id: "problem_solving",
+    etiqueta: "Resolver problemas paso a paso",
+    ejemplo: "Divides un reto difícil en pasos claros hasta encontrar salida",
+    skillDomain: "Complex Problem Solving",
+    keywords: ["resolver", "problemas", "logica", "analizar", "estrategia", "diagnostico"],
+    riasecBoost: { I: 0.8, R: 0.4 },
+  },
+  {
+    id: "quantitative_analysis",
+    etiqueta: "Analizar números, datos o experimentos",
+    ejemplo: "Te orientas bien con cálculos, patrones, gráficos o pruebas",
+    skillDomain: "Quantitative & Analytical Skills",
+    keywords: ["numeros", "datos", "calculo", "matematica", "estadistica", "finanzas", "analisis"],
+    riasecBoost: { I: 0.9, C: 0.7 },
+  },
+  {
+    id: "technical_hands_on",
+    etiqueta: "Armar, reparar o trabajar con las manos",
+    ejemplo: "Aprendes rápido usando equipos, herramientas, circuitos o talleres",
+    skillDomain: "Technical & Equipment Skills",
+    keywords: ["reparar", "armar", "manual", "equipos", "herramientas", "taller", "mantenimiento", "campo"],
+    riasecBoost: { R: 1.1 },
+  },
+  {
+    id: "creative_design",
+    etiqueta: "Crear diseños, historias o ideas visuales",
+    ejemplo: "Imaginas presentaciones, afiches, videos o propuestas con estilo",
+    skillDomain: "Creative Production & Design",
+    keywords: ["diseno", "creatividad", "visual", "historias", "arte", "dibujar", "contenido", "original"],
+    riasecBoost: { A: 1.1 },
+  },
+  {
+    id: "social_empathy",
+    etiqueta: "Escuchar, explicar o cuidar a otros",
+    ejemplo: "Tienes paciencia para orientar, enseñar o apoyar a otras personas",
+    skillDomain: "Social Perceptiveness & Service",
+    keywords: ["empatia", "escuchar", "explicar", "ensenar", "cuidar", "personas", "atender", "comunicacion"],
+    riasecBoost: { S: 1.1 },
+  },
+  {
+    id: "systems_organization",
+    etiqueta: "Organizar tiempos, cuentas o tareas",
+    ejemplo: "Mantienes orden, cumples plazos y notas detalles que otros pasan por alto",
+    skillDomain: "Systems & Resource Organization",
+    keywords: ["organizar", "orden", "cuentas", "planificar", "procesos", "control", "responsabilidad"],
+    riasecBoost: { C: 1.0, E: 0.3 },
+  },
+  {
+    id: "digital_fluency",
+    etiqueta: "Aprender rápido programas o tecnología",
+    ejemplo: "Dominas apps, software o herramientas digitales sin frustrarte",
+    skillDomain: "Digital & Systems Fluency",
+    keywords: ["tecnologia", "software", "programar", "computadora", "digital", "sistemas", "apps"],
+    riasecBoost: { I: 0.7, R: 0.5, C: 0.4 },
+  },
+  {
+    id: "leadership_persuasion",
+    etiqueta: "Coordinar grupos, convencer o liderar",
+    ejemplo: "Tomas iniciativa, expones con seguridad o mueves a un equipo",
+    skillDomain: "Coordination & Persuasion",
+    keywords: ["liderar", "coordinar", "convencer", "negociar", "exponer", "equipo", "emprender", "ventas"],
+    riasecBoost: { E: 1.0, S: 0.4 },
+  },
+] as const;
+
+export const INTERESES_TEMATICOS_CHIPS = SETPOINT_INTERESTS.map((i) => i.etiqueta);
+export const FORTALEZAS_COTIDIANAS_CHIPS = SCCT_APPLIED_STRENGTHS.map((s) => s.etiqueta);
+
 export const TURNO1_OPCIONES = [
   {
     id: "descubrir" as const,

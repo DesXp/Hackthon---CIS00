@@ -27,8 +27,8 @@ import {
   TURNO1_OPCIONES,
 } from "@/lib/sjt-content";
 import { SjtScenarioStep } from "./SjtScenarioStep";
+import { GuidedStepStrengths } from "./GuidedStepStrengths";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
-import { ScctSelfEfficacyMini } from "@/components/rumbo/ScctSelfEfficacyMini";
 import {
   AgentTurnBubble,
   LiveCompassMini,
@@ -73,6 +73,8 @@ export function GuidedFlow({
   const [valorOcupacional, setValorOcupacional] = useState<ValorOcupacional | undefined>(
     undefined
   );
+  const [fortalezasSeleccionadas, setFortalezasSeleccionadas] = useState<string[]>([]);
+  const [interesesSeleccionados, setInteresesSeleccionados] = useState<string[]>([]);
   const [horizonte2Anios, setHorizonte2Anios] = useState<string>("");
   const [notas, setNotas] = useState<Partial<Record<MineduCourse, MineduGrade>>>({});
   const [ciudad, setCiudad] = useState<string>("Lima");
@@ -151,9 +153,28 @@ export function GuidedFlow({
     }
   }
 
+  function toggleSelection(
+    item: string,
+    setter: React.Dispatch<React.SetStateAction<string[]>>
+  ) {
+    setter((prev) => {
+      if (prev.includes(item)) return prev.filter((x) => x !== item);
+      if (prev.length >= 3) return prev;
+      return [...prev, item];
+    });
+  }
+
   function handleFinish(e: React.FormEvent) {
     e.preventDefault();
     const hasAutoeficacia = Object.keys(autoeficaciaScct).length > 0;
+    const horizonteTokens = horizonte2Anios
+      .split(/[,.;]+/)
+      .map((x) => x.trim())
+      .filter((x) => x.length >= 3);
+    const interesesLibres = Array.from(
+      new Set([...interesesSeleccionados, ...horizonteTokens])
+    ).slice(0, 10);
+
     onSubmit({
       modo: "conversacional",
       turno1Triaje,
@@ -163,12 +184,8 @@ export function GuidedFlow({
       autoeficaciaScct: hasAutoeficacia ? autoeficaciaScct : undefined,
       valorOcupacional,
       horizonte2Anios: horizonte2Anios.trim(),
-      interesesLibres: horizonte2Anios
-        .split(/[,.;]+/)
-        .map((x) => x.trim())
-        .filter((x) => x.length >= 3)
-        .slice(0, 8),
-      fortalezasLibres: [],
+      interesesLibres,
+      fortalezasLibres: fortalezasSeleccionadas,
       notas,
       contexto: {
         ciudad,
@@ -184,8 +201,8 @@ export function GuidedFlow({
     1: "Hola, soy tu guía. ¿Cómo te sientes hoy con elegir qué estudiar?",
     2: "Imagina la feria de tu colegio. Faltan manos: ¿qué agarras tú y qué le pasas a otro?",
     3: "Ahora un reto de agua en tu barrio. ¿Qué rol tomas y cuál delegas?",
-    4: `Pasaste de ${RIASEC_LABELS[delegatedPole].nombre.split("/")[0].trim()}. ¿Nunca lo probaste o de verdad no te gusta?`,
-    5: "Imagina un martes dentro de 2 años. ¿Qué estás haciendo?",
+    4: `Pasaste de ${RIASEC_LABELS[delegatedPole].nombre.split("/")[0].trim()}. Cuéntame por qué y qué fortalezas sientes que ya tienes.`,
+    5: "¿Qué temas te despiertan más curiosidad y cómo te imaginas en 2 años?",
     6: "Última: ¿desde dónde estudiarías y cuánto pueden pagar al mes en casa?",
   };
 
@@ -236,6 +253,8 @@ export function GuidedFlow({
       sondaMotivo,
       sondaMotivoLabel:
         SONDA_SCCT_OPCIONES.find((o) => o.id === sondaMotivo)?.etiqueta ?? "sin responder",
+      fortalezasSeleccionadas,
+      interesesSeleccionados,
       valorOcupacional,
       horizonte2Anios,
       ciudad,
@@ -245,7 +264,7 @@ export function GuidedFlow({
       presionFamiliar,
     });
     window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: snapshot }));
-  }, [step, turno1Triaje, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, delegatedPole, sondaMotivo, valorOcupacional, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion, presionFamiliar]);
+  }, [step, turno1Triaje, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, delegatedPole, sondaMotivo, fortalezasSeleccionadas, interesesSeleccionados, valorOcupacional, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion, presionFamiliar]);
 
   useEffect(() => {
     return () => {
@@ -268,7 +287,7 @@ export function GuidedFlow({
             notoSrc: "/images/noto/green-heart.webp",
             notoAlt: "Exploración libre",
             eyebrow: "Sin compromisos",
-            text: "No hay respuestas correctas ni malas. En 3 minutos cruzamos tus intereses con las 40 opciones reales de Perú.",
+            text: "No hay respuestas correctas ni malas. En 4–5 minutos cruzamos tus intereses y fortalezas con 40 opciones reales de Perú.",
           }
         : {
             notoSrc: "/images/noto/clap.webp",
@@ -438,82 +457,24 @@ export function GuidedFlow({
             )}
 
             {step === 4 && (
-              <div className="space-y-4">
-                <p className="text-sm text-[#475569]">
-                  A veces descartamos un área solo porque nunca tuvimos oportunidad de probarla.
-                </p>
-
-                <div
-                  className="space-y-3"
-                  role="radiogroup"
-                  aria-label="Motivo de descarte"
-                >
-                  {SONDA_SCCT_OPCIONES.map((op) => {
-                    const selected = sondaMotivo === op.id;
-                    return (
-                      <button
-                        key={op.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => setSondaMotivo(op.id)}
-                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-4 text-left transition-all ${
-                          selected
-                            ? "border-[#0B1B3A] bg-[#EEF2F8]/75"
-                            : "border-[#E2E8F0] bg-white hover:border-[#94A3B8]"
-                        }`}
-                      >
-                        <div>
-                          <p className="text-base font-extrabold text-[#0B1B3A]">
-                            {op.etiqueta}
-                          </p>
-                          <p className="mt-1 text-sm text-[#475569]">{op.efecto}</p>
-                        </div>
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                            selected
-                              ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
-                              : "border-[#CBD5E1] bg-white"
-                          }`}
-                        >
-                          {selected && <CheckCircle2 className="h-4 w-4" />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {sondaMotivo === "falta_exposicion" && (
-                  <div className="flex items-center gap-3 rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-3 text-sm font-bold text-[#15803D]">
-                    <img
-                      src="/images/noto/plant.webp"
-                      alt="Opción abierta"
-                      className="h-8 w-8 shrink-0 object-contain"
-                    />
-                    <span>
-                      ¡Genial! No descartaremos esta área; la dejaremos abierta como opción exploratoria.
-                    </span>
-                  </div>
-                )}
-
-                <details className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                  <summary className="cursor-pointer text-sm font-extrabold text-[#0B1B3A]">
-                    ¿Quieres afinar más tu perfil de habilidades? (Opcional)
-                  </summary>
-                  <div className="mt-4">
-                    <ScctSelfEfficacyMini
-                      values={autoeficaciaScct}
-                      onChange={(key, value) =>
-                        setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
-                      }
-                    />
-                  </div>
-                </details>
-              </div>
+              <GuidedStepStrengths
+                sondaMotivo={sondaMotivo}
+                onChangeSondaMotivo={setSondaMotivo}
+                fortalezasSeleccionadas={fortalezasSeleccionadas}
+                onToggleFortaleza={(fortaleza) =>
+                  toggleSelection(fortaleza, setFortalezasSeleccionadas)
+                }
+                autoeficaciaScct={autoeficaciaScct}
+                onChangeAutoeficacia={(key, value) =>
+                  setAutoeficaciaScct((prev) => ({ ...prev, [key]: value }))
+                }
+              />
             )}
 
             {step === 5 && (
               <GuidedStep5
+                interesesSeleccionados={interesesSeleccionados}
+                onToggleInteres={(interes) => toggleSelection(interes, setInteresesSeleccionados)}
                 horizonte2Anios={horizonte2Anios}
                 onChangeHorizonte={setHorizonte2Anios}
                 valorOcupacional={valorOcupacional}

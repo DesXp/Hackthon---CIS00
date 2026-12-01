@@ -37,7 +37,7 @@ export function CatalogComparatorDialog({
 }: CatalogComparatorDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto p-6 sm:p-8">
+      <DialogContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-5xl overflow-y-auto p-6 sm:max-w-5xl sm:p-8">
         <div className="pr-8">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F]">

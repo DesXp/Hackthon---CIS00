@@ -92,8 +92,8 @@
   }
 
   ::selection {
-    background-color: rgba(242, 92, 31, 0.18);
-    color: var(--brand-900);
+    background-color: #1d4ed8;
+    color: #ffffff;
   }
 
   :focus-visible {

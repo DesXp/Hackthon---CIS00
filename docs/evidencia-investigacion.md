@@ -43,21 +43,21 @@
 
 ### A. Arquitectura Neuro-Simbólica (Anti-Alucinación y Explicabilidad Total)
 1. **Separación estricta:** El LLM **nunca** calcula puntajes ni inventa costos/duración/carreras. Opera únicamente como interfaz empática + extractor de señales estructuradas (JSON Schema).
-2. **Motor determinista sobre el CSV oficial:** Cruza vector **RIASEC + ejes Prediger** (Cosas–Personas / Datos–Ideas) + notas MINEDU (`AD/A/B/C`) + presupuesto/región + banderas **SCCT** (autoeficacia vs. falta de exposición) sobre las **40 carreras oficiales**.
+2. **Motor determinista sobre el CSV oficial:** Cruza intereses modernos **SETPOINT** (8 dimensiones: Su et al., 2019; validaciones breves 2023–2025) + vector **RIASEC ultrabreve / 18REST-2** (Martins et al., 2025, N = 63,128; Roemer et al., 2026) + **fortalezas aplicadas SCCT / O*NET Cross-Functional Skills** (Lent & Brown; Faz-Tapia et al., 2026 PRISMA) + notas MINEDU (`AD/A/B/C`) + presupuesto/región sobre las **40 carreras oficiales**.
 3. **Paridad estructural forzada en código + "Opción C" exploratoria:**
    * Toda entrega muestra **3 hipótesis reversibles** (tope cognitivo anti-parálisis; nunca "veredicto único").
    * Al menos **1 opción técnica/corta (3 años)** o puente modular en igualdad jerárquica junto a opciones universitarias (mitiga sesgo socioeconómico y concentración en Top 10 tradicional).
    * La 3.ª tarjeta es una **Opción C exploratoria** alineada a los valores del estudiante o a un área descartada solo por falta de exposición.
-4. **Explicabilidad trazable (XAI):** Cada tarjeta cita literalmente qué respuestas del diálogo y qué campos del CSV justifican el encaje.
+4. **Explicabilidad trazable en lenguaje simple (Criterio #1 Manantial):** Cada tarjeta explica sin jerga psicológica qué intereses, fortalezas y costos reales justifican el encaje para un joven de 16 años y su familia.
 
-### B. Protocolo Conversacional de 6 Turnos (5–7 min, *Mobile-First*)
-* **Ergonomía Gen Zalpha (sin pared de texto):** Máximo **2–4 frases cortas** por mensaje del bot (<150 palabras), **3–4 chips clicables** por turno + botón de escape cognitivo (*"No sé por dónde empezar"*) + texto libre opcional. Panel visual lateral/inferior absorbe la complejidad.
+### B. Protocolo Conversacional de 6 Turnos (4–5 min, *Mobile-First*)
+* **Ergonomía Gen Zalpha (sin pared de texto):** Máximo **2–4 frases cortas** por mensaje del bot (<150 palabras), **chips clicables** con ejemplos cotidianos + texto libre opcional. Panel visual absorbe la complejidad.
 * **Estructura de los 6 turnos:**
-  1. **Encuadre ético + Triaje IVE/IVC:** Aviso transparente de IA + 100% anónimo + 3 hipótesis reversibles. Detecta si hay indecisión informativa (IVE) vs. angustia/bloqueo agudo (IVC → activa Modo Calma y pausa presión decisional).
+  1. **Encuadre ético + Triaje IVE/IVC:** Aviso transparente de IA + 100% anónimo + 3 hipótesis reversibles. Detecta si hay indecisión informativa (IVE) vs. angustia/bloqueo agudo (IVC → activa Modo Calma).
   2. **Micro-escenario SJT #1 (*Pick Best / Pick Worst* — polos R, C, S):** Situación escolar/feria con 3 verbos neutros sin género. Elige +1 (da energía) y -1 (preferiría delegar) → elimina aquiescencia y recorta *faking* vs. escalas Likert (`d = 0.01–0.41` vs. `0.75–1.86`; Lee et al., 2025).
   3. **Micro-escenario SJT #2 (*Pick Best / Pick Worst* — polos I, A, E) + Mini-síntesis confirmable:** Reto comunitario de ahorro de agua (motivación prosocial adolescente). Al cerrar, el bot valida en 2 líneas el patrón emergente (frena efecto Barnum).
-  4. **Sonda SCCT adaptativa (Desinterés vs. Falta de Exposición):** Indaga sobre la tarea delegada (*Pick Worst*): si el joven nunca la probó o duda de su capacidad, **neutraliza el -1 a 0** y marca `brecha_exposicion` en vez de penalizarla.
-  5. **Horizonte cercano EFT (2 años, no 20 años) + Narrativa breve:** *"Imagina una mañana concreta dentro de 2 años haciendo algo de lo que te sientas orgulloso/a: ¿qué problema resuelves?"* Evita sobrecarga frontoparietal de descuento temporal lejano y captura propósito.
+  4. **Fortalezas Aplicadas (SCCT / O*NET Cross-Functional Skills) + Sonda SCCT:** El estudiante selecciona hasta **3 habilidades transferibles** que siente naturales (en lugar de rasgos vagos de personalidad, cuya baja validez predictiva de carrera confirmó Faz-Tapia et al., 2026) y aclara si delegó el rol anterior por desinterés real o falta de exposición (neutralizando el -1 a 0 si nunca lo probó).
+  5. **Intereses SETPOINT (8 dimensiones) + Horizonte cercano EFT (2 años) + Notas MINEDU:** El estudiante elige hasta **3 áreas de interés SETPOINT** mapeadas a las 8 áreas del CSV, completa opcionalmente su visión a 2 años (*"un martes dentro de 2 años"*), valor ocupacional y cursos fuertes.
   6. **Contexto real, presupuesto y "Deuda Familiar" (Dietrich & Kracke / Pease PUCP):** Captura necesidad de trabajar pronto, presupuesto/región y si hay expectativa familiar específica para activar el puente familiar (sin enfrentar al joven con sus padres).
 
 ### C. Módulo "Modo Familia" (1 Página, WhatsApp-Ready / PDF Imprimible)
@@ -75,7 +75,6 @@
 * **PII Shield Pre-LLM:** Filtro regex/reglas en español antes de enviar texto al LLM que redacta DNI, teléfonos, correos o nombres de colegios por `[DATO_PROTEGIDO]` y muestra un aviso amable no punitivo.
 * **Orienta, nunca decide + Anti-sicofancia:** Bloqueo en prompt/validador de frases prescriptivas (*"Tu carrera ideal es..."*, *"95% compatibilidad"*). Tono cálido pero **inequívocamente artificial** (cero slang forzado, cero simulación de amistad, cero rachas adictivas).
 * **Lenguaje neutro sin género:** Enmascarar género/nombre en el motor de scoring; usar verbos de actividad neutros.
-* **Circuit-breaker determinista de crisis emocional:** Clasificador/reglas paralelo independiente del LLM ante señales de autolesión, abuso o angustia aguda → corta generación libre y muestra tarjeta fija con líneas gratuitas de Perú (**Línea 113 op. 5 MINSA**, **Línea 100 / Chat 100 MIMP**), sin indagar trauma ni alertar automáticamente a padres.
 
 ---
 

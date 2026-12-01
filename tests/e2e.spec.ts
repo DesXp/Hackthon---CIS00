@@ -36,7 +36,7 @@ test.describe("Rumbo Vocacional IA — Flujos Críticos E2E", () => {
     ).toContainText("3 caminos reales");
 
     // Iniciar flujo guiado
-    await page.getByRole("button", { name: /Empezar gratis \(3 min\)/i }).click();
+    await page.getByRole("button", { name: /Empezar gratis \(4–5 min\)/i }).click();
 
     // Paso 1: Triaje inicial
     await expect(page.getByText(/Paso 1 de 6/i)).toBeVisible();
@@ -168,7 +168,7 @@ test.describe("Rumbo Vocacional IA — Flujos Críticos E2E", () => {
     const { consoleErrors, failedRequests } = attachErrorListeners(page);
 
     await page.goto("/");
-    await page.getByRole("button", { name: /Empezar gratis \(3 min\)/i }).click();
+    await page.getByRole("button", { name: /Empezar gratis \(4–5 min\)/i }).click();
 
     // Pasos 1 a 4
     await page.getByRole("button", { name: /Continuar/i }).click();

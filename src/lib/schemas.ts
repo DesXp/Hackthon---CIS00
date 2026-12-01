@@ -291,6 +291,8 @@ export interface OrientarResponse {
   resumenPerfil: {
     ejesDominantes: RiasecKey[];
     ejesEtiquetas: string[];
+    interesesDeclarados?: string[];
+    fortalezasDeclaradas?: string[];
     brechaExposicion: RiasecKey[];
     autoeficaciaBajaConInteres?: RiasecKey[];
     valorOcupacional?: ValorOcupacional | null;

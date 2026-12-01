@@ -36,7 +36,7 @@ flowchart LR
 
   subgraph SG3["3. Motor Neuro-Simbolico"]
     LLM["Orquestador LLM: Gemini / OpenRouter / Fallback"]
-    SCORE["Motor Determinista RIASEC + SCCT + Presupuesto"]
+    SCORE["Motor Determinista SETPOINT + RIASEC + SCCT + Presupuesto"]
     OUT["Validador Zod + Allowlist C01-C40 + Paridad"]
     LLM --> OUT
     SCORE --> OUT
@@ -106,10 +106,12 @@ Reglas transversales de interfaz:
    * Contexto: Feria distrital del colegio. Elige `+1` (me da energía) y `-1` (preferiría delegar) entre 3 actividades redactadas con verbos neutros sin género.
 3. **Turno 3 — Micro-escenario SJT #2 (*Pick Best / Pick Worst* — polos `I`, `A`, `E`) + Síntesis Confirmable:**
    * Contexto: Reto juvenil de ahorro de agua en el distrito. Al responder, el agente muestra una **mini-síntesis de 2 líneas** para que el estudiante confirme si le hace sentido (anti-efecto Barnum).
-4. **Turno 4 — Sonda SCCT Adaptativa (Desinterés Real vs. Falta de Exposición):**
-   * Pregunta sobre la tarea delegada (`-1`): *(1) Lo probé y no me gustó*, *(2) Casi nunca tuve oportunidad de probarlo*, *(3) Siento que sería difícil o no soy bueno/a*. Si marca (2) o (3), **neutraliza la penalización `-1` → `0`** y etiqueta `brecha_exposicion`.
-5. **Turno 5 — Horizonte Cercano EFT (2 años, no 20) + Notas/Fortalezas:**
-   * *"Imagina una mañana concreta dentro de 2 años haciendo algo de lo que te sientas orgulloso/a: ¿qué problema resuelves?"* (chips de inspiración + texto libre breve ≤ 300 chars) + selección rápida de materias donde destaca (`AD/A/B/C` MINEDU).
+4. **Turno 4 — Fortalezas Aplicadas (SCCT / O*NET Cross-Functional Skills) + Sonda SCCT:**
+   * Selección visible de hasta **3 fortalezas operativas cotidianas** (8 dominios transferibles: resolución de problemas, análisis cuantitativo, habilidad técnica/manual, creación visual, empatía/servicio, organización, fluidez digital, liderazgo/coordinación), enviadas en `fortalezasLibres` y cruzadas en el motor.
+   * Sonda sobre la tarea delegada (`-1`): *(1) Lo probé y no me gustó*, *(2) Casi nunca tuve oportunidad de probarlo*, *(3) Siento que sería difícil o no soy bueno/a*. Si marca (2) o (3), **neutraliza la penalización `-1` → `0`** y etiqueta `brecha_exposicion`. Incluye escala opcional de autoeficacia SCCT (1–4).
+5. **Turno 5 — Intereses SETPOINT (8 dimensiones) + Horizonte Cercano EFT (2 años) + Notas MINEDU:**
+   * Selección múltiple de hasta **3 mundos de interés** alineados al modelo **SETPOINT** (Su et al., 2019; validaciones breves 2023–2025: *Technology, Health Science, Creative Expression, People, Organization, Influence, Nature, Things*), mapeados directamente a las 8 áreas del catálogo de 40 carreras.
+   * Complementado con horizonte cercano a 2 años (*"Imagina un martes dentro de 2 años..."*, ≤ 300 chars), valor ocupacional (Dawis & Lofquist) y notas opcionales `AD/A/B/C` MINEDU.
 6. **Turno 6 — Realidad Económica, Región y "Deuda Familiar" (Dietrich & Kracke):**
    * Presupuesto mensual referencial (S/ 0 público hasta S/ 1,800+), ciudad/región, preferencia de duración y preocupación principal (costos, mudanza, carrera larga, prejuicio contra el arte, presión familiar, indecisión).
 

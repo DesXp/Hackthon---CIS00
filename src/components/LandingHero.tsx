@@ -43,10 +43,10 @@ interface LandingHeroProps {
 const HOW_IT_WORKS_STEPS = [
   {
     step: "1",
-    title: "1. Responde 6 situaciones reales",
+    title: "1. Descubre tus intereses y fortalezas",
     description:
-      "Elige qué problemas te dan energía y qué prefieres delegar: con personas, tecnología o creando proyectos prácticos.",
-    badge: "Toma menos de 3 minutos",
+      "Responde escenarios reales, elige tus fortalezas e intereses y cuéntanos tu presupuesto o ciudad.",
+    badge: "Toma 4–5 minutos",
     badgeIcon: Clock,
     icon: Compass,
     iconBox: "bg-[#EEF2F8] text-[#0B1B3A]",
@@ -185,7 +185,7 @@ export function LandingHero({
               >
                 <span>
                   {audience === "estudiante"
-                    ? "Empezar gratis (3 min)"
+                    ? "Empezar gratis (4–5 min)"
                     : "Hacer el recorrido en familia"}
                 </span>
                 <Zap className="h-5 w-5" aria-hidden="true" />
@@ -566,7 +566,11 @@ export function LandingHero({
       </section>
 
       {/* BANDA 5: EVIDENCIA, TRANSPARENCIA Y PREGUNTAS FRECUENTES */}
-      <LandingEvidenceFaq />
+      <LandingEvidenceFaq
+        catalogItems={catalogItems}
+        onStartExploration={onStartExploration}
+        onOpenExplorer={onOpenExplorer}
+      />
 
       {/* BANNER CTA DE CIERRE */}
       <section
@@ -578,7 +582,7 @@ export function LandingHero({
             100% libre y gratuito
           </span>
           <h2 className="text-3xl font-extrabold tracking-tight text-[#0B1B3A] sm:text-4xl lg:text-5xl">
-            Empieza ahora y aclara tu panorama en 3 minutos.
+            Empieza ahora y aclara tu panorama en 4–5 minutos.
           </h2>
           <p className="mt-4 max-w-xl text-base text-[#475569] sm:text-lg">
             Sin formularios eternos ni llamadas comerciales. Solo información

@@ -22,7 +22,12 @@ import type {
 } from "./schemas";
 import { getComplementaryRecommendations } from "./complementary-careers";
 import { buildPeruCrisisCard, detectEmotionalCrisis, sanitizePii, stripAccents } from "./security";
-import { RIASEC_LABELS } from "./sjt-content";
+import {
+  RIASEC_LABELS,
+  RIASEC_SIMPLE_PHRASE,
+  SCCT_APPLIED_STRENGTHS,
+  SETPOINT_INTERESTS,
+} from "./sjt-content";
 
 const RIASEC_KEYS: RiasecKey[] = ["R", "I", "A", "S", "E", "C"];
 
@@ -54,6 +59,9 @@ interface NormalizedStudentProfile {
   valorOcupacional: ValorOcupacional | null;
   interesesTokens: string[];
   fortalezasTokens: string[];
+  setpointMatchedIds: string[];
+  interesesDeclarados: string[];
+  fortalezasDeclaradas: string[];
   horizonteSanitizado: string;
   notas: Partial<Record<MineduCourse, MineduGrade>>;
   ciudad: string;
@@ -184,6 +192,9 @@ function normalizeStudentInput(input: OrientarInput): {
         valorOcupacional: null,
         interesesTokens: tokenizeList([...demo.intereses, ...demo.fortalezas]),
         fortalezasTokens: tokenizeList(demo.fortalezas),
+        setpointMatchedIds: [],
+        interesesDeclarados: demo.intereses,
+        fortalezasDeclaradas: demo.fortalezas,
         horizonteSanitizado: demo.intereses.join(", "),
         notas: demo.notas,
         ciudad: demo.ciudad,
@@ -296,11 +307,57 @@ function normalizeStudentInput(input: OrientarInput): {
     trazabilidadBase.push("Valor ocupacional priorizado: ingreso y estabilidad temprana.");
   }
 
-  // Refuerzo semántico por horizonte a 2 años (EFT) e intereses
+  // Refuerzo estructurado SETPOINT (intereses) + SCCT (fortalezas aplicadas) + horizonte 2 años
+  const cleanInteresesLibres = (input.interesesLibres ?? [])
+    .map((t) => sanitizePii(t).sanitizedText.trim())
+    .filter(Boolean);
+  const cleanFortalezasLibres = (input.fortalezasLibres ?? [])
+    .map((t) => sanitizePii(t).sanitizedText.trim())
+    .filter(Boolean);
+
+  const normalizedIntereses = cleanInteresesLibres.map((x) => stripAccents(x));
+  const normalizedFortalezas = cleanFortalezasLibres.map((x) => stripAccents(x));
+
+  const matchedSetpoint = SETPOINT_INTERESTS.filter((sp) => {
+    const labelNorm = stripAccents(sp.etiqueta);
+    return normalizedIntereses.some((item) => item === labelNorm || item.includes(labelNorm));
+  });
+
+  const matchedStrengths = SCCT_APPLIED_STRENGTHS.filter((st) => {
+    const labelNorm = stripAccents(st.etiqueta);
+    return normalizedFortalezas.some((item) => item === labelNorm || item.includes(labelNorm));
+  });
+
+  for (const sp of matchedSetpoint) {
+    for (const [k, v] of Object.entries(sp.riasecBoost)) {
+      vec[k as RiasecKey] += (v ?? 0) * 0.55;
+    }
+  }
+  for (const st of matchedStrengths) {
+    for (const [k, v] of Object.entries(st.riasecBoost)) {
+      vec[k as RiasecKey] += (v ?? 0) * 0.45;
+    }
+  }
+
+  if (matchedSetpoint.length > 0) {
+    trazabilidadBase.push(
+      `Intereses elegidos: ${matchedSetpoint.map((s) => s.etiqueta).join(", ")}.`
+    );
+  }
+  if (cleanFortalezasLibres.length > 0) {
+    trazabilidadBase.push(`Fortalezas reconocidas: ${cleanFortalezasLibres.join(", ")}.`);
+  }
+
   const extraTokens = tokenizeList([
     horizonteSanitizado,
-    ...(input.interesesLibres ?? []).map((t) => sanitizePii(t).sanitizedText),
-    ...(input.fortalezasLibres ?? []).map((t) => sanitizePii(t).sanitizedText),
+    ...cleanInteresesLibres,
+    ...matchedSetpoint.flatMap((s) => s.keywords),
+    ...cleanFortalezasLibres,
+    ...matchedStrengths.flatMap((s) => s.keywords),
+  ]);
+  const fortalezasTokens = tokenizeList([
+    ...cleanFortalezasLibres,
+    ...matchedStrengths.flatMap((s) => s.keywords),
   ]);
   const corpus = stripAccents(extraTokens.join(" "));
 
@@ -338,7 +395,10 @@ function normalizeStudentInput(input: OrientarInput): {
       autoeficaciaBajaConInteres,
       valorOcupacional,
       interesesTokens: extraTokens,
-      fortalezasTokens: tokenizeList(input.fortalezasLibres ?? []),
+      fortalezasTokens,
+      setpointMatchedIds: matchedSetpoint.map((s) => s.id),
+      interesesDeclarados: cleanInteresesLibres,
+      fortalezasDeclaradas: cleanFortalezasLibres,
       horizonteSanitizado,
       notas,
       ciudad,
@@ -407,13 +467,28 @@ function scoreCareer(
     }
   }
 
-  // 3. Intereses directos del CSV + Intereses Puente (0 - 20 pts)
+  // 3. Intereses directos del CSV + SETPOINT + Intereses Puente + Fortalezas SCCT (0 - 20 pts)
   const careerDirect = career.intereses_afines.map((x) => stripAccents(x));
   const careerBridge = enrichment.interesesPuente.map((x) => stripAccents(x));
   const careerTitleArea = stripAccents(`${career.nombre} ${career.area} ${career.salidas_laborales.join(" ")}`);
+  const careerSkillsText = stripAccents(
+    `${career.nombre} ${career.area} ${career.intereses_afines.join(" ")} ${enrichment.interesesPuente.join(" ")} ${enrichment.radarIa.habilidadesHumanas.join(" ")}`
+  );
 
   let interestHits = 0;
   const hitLabels: string[] = [];
+
+  // 3a. Cruce estructurado SETPOINT (modo conversacional)
+  const matchedSetpointForCareer = SETPOINT_INTERESTS.filter(
+    (sp) => student.setpointMatchedIds.includes(sp.id) && sp.areasCsv.includes(career.area)
+  );
+  if (matchedSetpointForCareer.length > 0) {
+    interestHits += 2.4 * matchedSetpointForCareer.length;
+    matchedReasons.push(
+      `Encaja con tu interés en ${matchedSetpointForCareer.map((s) => s.etiqueta).join(" y ")}.`
+    );
+  }
+
   for (const token of student.interesesTokens) {
     if (token.length < 4) continue;
     const directMatch = careerDirect.some((c) => c.includes(token) || token.includes(c));
@@ -430,10 +505,45 @@ function scoreCareer(
       interestHits += 0.9;
     }
   }
-  const interesesScore = Number(Math.min(20, interestHits * 4.2).toFixed(1));
-  if (hitLabels.length > 0) {
-    matchedReasons.push(`Conecta directamente con tus intereses: ${hitLabels.join(", ")}.`);
+  if (matchedSetpointForCareer.length === 0 && hitLabels.length > 0) {
+    matchedReasons.push(`Conecta directo con lo que te interesa (${hitLabels.join(", ")}).`);
   }
+
+  // 3b. Cruce explícito de Fortalezas aplicadas (SCCT / O*NET)
+  const matchedStrengthOptions = SCCT_APPLIED_STRENGTHS.filter((st) => {
+    const isDeclared = student.fortalezasDeclaradas.some(
+      (f) => stripAccents(f) === stripAccents(st.etiqueta)
+    );
+    if (!isDeclared) return false;
+    const keywordMatch = st.keywords.some((kw) => careerSkillsText.includes(kw));
+    const poleMatch = Object.keys(st.riasecBoost).some(
+      (k) => enrichment.riasec[k as RiasecKey] >= 0.72
+    );
+    return keywordMatch || poleMatch;
+  });
+
+  if (matchedStrengthOptions.length > 0) {
+    interestHits += 1.2;
+    matchedReasons.push(
+      `Aprovecha tu fortaleza en ${matchedStrengthOptions
+        .slice(0, 2)
+        .map((s) => s.etiqueta.toLowerCase())
+        .join(" y ")}.`
+    );
+  } else {
+    const strengthHits: string[] = [];
+    for (const token of student.fortalezasTokens) {
+      if (token.length < 4) continue;
+      if (careerSkillsText.includes(token) && strengthHits.length < 3 && !strengthHits.includes(token)) {
+        strengthHits.push(token);
+      }
+    }
+    if (strengthHits.length > 0) {
+      matchedReasons.push(`Aprovecha tus fortalezas en ${strengthHits.join(", ")}.`);
+    }
+  }
+
+  const interesesScore = Number(Math.min(20, interestHits * 4.2).toFixed(1));
 
   // 4. Factibilidad Económica y Preferencia (0 - 15 pts)
   let viabilidad = 6;
@@ -928,15 +1038,16 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
 
     const roleReason =
       idx === 0
-        ? `Es tu coincidencia más alta en el catálogo oficial (${career.area}, ${career.duracion_anios} años) porque combina tus ejes ${ejesEtiquetas.slice(0, 2).join(" y ")}.`
+        ? `Encaja contigo porque disfrutas ${RIASEC_SIMPLE_PHRASE[ejesDominantes[0]]} y ${RIASEC_SIMPLE_PHRASE[ejesDominantes[1]]}, justo lo que pide ${career.nombre} (${career.duracion_anios} años).`
         : idx === 1
           ? planAIsTech
-            ? `Te mostramos esta alternativa universitaria para que contrastes en igualdad de condiciones una ruta de ${career.duracion_anios} años frente a la ruta técnica corta.`
-            : `Te mostramos esta opción técnica de ${career.duracion_anios} años como puente práctico para entrar antes al mercado laboral con menor riesgo financiero.`
-          : `Amplía tu radar fuera de las opciones más obvias: mantiene afinidad con tus fortalezas y te abre una salida laboral concreta en ${career.salidas_laborales.slice(0, 2).join(" o ")}.`;
+            ? `Si prefieres comparar una ruta universitaria de ${career.duracion_anios} años, aquí también aprovechas tu gusto por ${RIASEC_SIMPLE_PHRASE[ejesDominantes[0]]}.`
+            : `Es una ruta técnica de ${career.duracion_anios} años para empezar a trabajar antes usando tu afinidad por ${RIASEC_SIMPLE_PHRASE[ejesDominantes[0]]}, con menor riesgo económico.`
+          : `Amplía tus opciones hacia ${career.area}: conecta con lo que buscas y te abre salidas laborales en ${career.salidas_laborales.slice(0, 2).join(" o ")}.`;
 
     const extraReason = matchedReasons[0] ? ` ${matchedReasons[0]}` : "";
-    const porQueEncaja = `${roleReason}${extraReason} Además, ${costText}.`;
+    const secondReason = matchedReasons[1] ? ` ${matchedReasons[1]}` : "";
+    const porQueEncaja = `${roleReason}${extraReason}${secondReason} Además, ${costText}.`;
 
     const checklistConvalidacion =
       career.tipo === "Programa técnico"
@@ -982,10 +1093,11 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
   const estado: OrientarResponse["estado"] =
     profile.turno1Triaje === "bloqueo" ? "modo_calma" : "ok";
 
+  const fraseEstilo = `${RIASEC_SIMPLE_PHRASE[ejesDominantes[0]]} y ${RIASEC_SIMPLE_PHRASE[ejesDominantes[1]]}`;
   const introduccionEmpatica =
     estado === "modo_calma"
-      ? `Explora a tu ritmo: no tienes que decidir tu vida hoy. Armamos 3 caminos reversibles pensados para tu realidad en ${profile.ciudad}, combinando tus preferencias en ${ejesEtiquetas.slice(0, 2).join(" y ")} con opciones oficiales reales.`
-      : `A partir de tus respuestas y tu realidad en ${profile.ciudad}, cruzamos las 40 opciones oficiales para proponerte 3 caminos contrastados (técnico y universitario) alineados con ${ejesEtiquetas.slice(0, 2).join(" y ")}.`;
+      ? `Explora a tu ritmo: no tienes que decidir tu vida hoy. Armamos 3 caminos reversibles para tu realidad en ${profile.ciudad}, conectando tu interés por ${fraseEstilo} con opciones oficiales en Perú.`
+      : `A partir de tus intereses, fortalezas y tu realidad en ${profile.ciudad}, cruzamos las 40 opciones oficiales para proponerte 3 caminos contrastados (técnico y universitario) donde aprovechas ${fraseEstilo}.`;
 
   return {
     response: {
@@ -1000,6 +1112,8 @@ export function runDeterministicCounselor(rawInput: OrientarInput): {
       resumenPerfil: {
         ejesDominantes,
         ejesEtiquetas,
+        interesesDeclarados: profile.interesesDeclarados.slice(0, 4),
+        fortalezasDeclaradas: profile.fortalezasDeclaradas.slice(0, 4),
         brechaExposicion: profile.brechaExposicion,
         autoeficaciaBajaConInteres: profile.autoeficaciaBajaConInteres,
         valorOcupacional: profile.valorOcupacional,

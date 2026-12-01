@@ -115,26 +115,62 @@ export function ResultsHeaderBanner({
         </div>
       </div>
 
-      {result.resumenPerfil.ejesEtiquetas.length > 0 && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#CBD5E1]">
-              Tu brújula destaca:
-            </span>
-            {result.resumenPerfil.ejesEtiquetas.slice(0, 3).map((tag) => (
+      <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#86EFAC]">
+            Tus intereses
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {(result.resumenPerfil.interesesDeclarados?.length
+              ? result.resumenPerfil.interesesDeclarados.slice(0, 3)
+              : result.resumenPerfil.ejesEtiquetas.slice(0, 2)
+            ).map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white"
+                className="rounded-full bg-white/12 px-2.5 py-1 text-xs font-bold text-white"
               >
                 {tag}
               </span>
             ))}
           </div>
-          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-[#E2E8F0]">
-            {sourceLabel}
-          </span>
         </div>
-      )}
+
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#FDBA74]">
+            Tus fortalezas
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {(result.resumenPerfil.fortalezasDeclaradas?.length
+              ? result.resumenPerfil.fortalezasDeclaradas.slice(0, 3)
+              : result.resumenPerfil.ejesEtiquetas.slice(0, 2)
+            ).map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-white/12 px-2.5 py-1 text-xs font-bold text-white"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-[#CBD5E1]">
+              Tu realidad
+            </p>
+            <p className="mt-1.5 text-sm font-bold text-white">
+              {result.resumenPerfil.ciudad} · Presupuesto ref. S/{" "}
+              {result.resumenPerfil.presupuestoMensual}/mes
+            </p>
+          </div>
+          <div className="mt-2">
+            <span className="inline-block rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-bold text-[#E2E8F0]">
+              {sourceLabel}
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
