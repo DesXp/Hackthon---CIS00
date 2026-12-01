@@ -234,35 +234,62 @@ export function LandingHero({
       >
         <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-6 shadow-[0_14px_32px_-10px_rgba(11,27,58,0.14)] sm:p-8">
           <div className="grid grid-cols-1 gap-8 divide-y divide-[#E2E8F0] md:grid-cols-3 md:divide-x md:divide-y-0">
-            <div className="flex flex-col items-center px-4 text-center">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.4, ease: [0.19, 1, 0.22, 1] }}
+              className="flex flex-col items-center px-4 text-center"
+            >
               <AnimatedCounter
                 value={totalCareers}
+                durationMs={1650}
+                delayMs={120}
                 className="text-4xl font-extrabold tabular-nums text-[#0B1B3A] sm:text-5xl"
               />
               <p className="mt-1.5 max-w-[220px] text-sm font-bold text-[#475569]">
                 Carreras y programas oficiales en Perú analizados a fondo
               </p>
-            </div>
+            </motion.div>
 
-            <div className="flex flex-col items-center px-4 pt-6 text-center md:pt-0">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.4, delay: 0.15, ease: [0.19, 1, 0.22, 1] }}
+              className="flex flex-col items-center px-4 pt-6 text-center md:pt-0"
+            >
               <p className="text-4xl font-extrabold tabular-nums text-[#16A34A] sm:text-5xl">
-                <AnimatedCounter value={publicCareersCount} /> de {totalCareers}
+                <AnimatedCounter
+                  value={publicCareersCount}
+                  durationMs={1900}
+                  delayMs={320}
+                />{" "}
+                de {totalCareers}
               </p>
               <p className="mt-1.5 max-w-[240px] text-sm font-bold text-[#475569]">
                 Con opción en universidad o instituto público (S/ 0 pensión)
               </p>
-            </div>
+            </motion.div>
 
-            <div className="flex flex-col items-center px-4 pt-6 text-center md:pt-0">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.4, delay: 0.3, ease: [0.19, 1, 0.22, 1] }}
+              className="flex flex-col items-center px-4 pt-6 text-center md:pt-0"
+            >
               <AnimatedCounter
                 value={3}
                 suffix=" min"
+                durationMs={1400}
+                delayMs={520}
                 className="text-4xl font-extrabold tabular-nums text-[#F25C1F] sm:text-5xl"
               />
               <p className="mt-1.5 max-w-[230px] text-sm font-bold text-[#475569]">
                 Para armar tus 3 rutas sin crear cuenta ni dar tu correo
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>

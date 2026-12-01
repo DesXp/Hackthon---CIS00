@@ -3,10 +3,74 @@
 import React from "react";
 import type { OrientarResponse } from "@/lib/schemas";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
+import type { GuidanceFlowSnapshot } from "@/hooks/useGuidanceContext";
+
+function buildFocusGreeting(snapshot: GuidanceFlowSnapshot | null): string {
+  if (!snapshot) {
+    return "Te acompaño en tu exploración paso a paso. Si dudas entre dos caminos o prefieres contarme tus intereses con tus palabras, escríbeme o háblame aquí.";
+  }
+
+  switch (snapshot.step) {
+    case 1:
+      if (snapshot.triaje === "bloqueo") {
+        return "Tranquilo, activamos Modo Calma. No tienes que decidir hoy ni hacerlo perfecto: vamos paso a paso y, si quieres desahogar una duda rápida, escríbeme aquí.";
+      }
+      if (snapshot.triaje === "comparar") {
+        return "Buen punto de partida: si ya tienes 1 o más carreras en mente, cuéntame cuáles son y las contrastamos con costos reales en soles mientras avanzas.";
+      }
+      return "Te acompaño paso a paso. Elige cómo te sientes hoy y, si prefieres contarme qué temas te llaman la atención, puedes escribirme o dictarme aquí.";
+
+    case 2:
+      if (snapshot.energyPoles.length > 0 && snapshot.delegatePoles.length > 0) {
+        return `Ya capté dos pistas clave: te energiza ${snapshot.energyPoles[0]} y delegarías ${snapshot.delegatePoles[0]}. ¿Seguimos a la siguiente escena o tienes alguna duda sobre estas áreas?`;
+      }
+      if (snapshot.energyPoles.length > 0) {
+        return `Buen comienzo: veo que te da energía ${snapshot.energyPoles[0]}. Ahora marca qué rol preferirías delegar; si dudas entre dos, pregúntame qué carreras los conectan.`;
+      }
+      return "En esta escena elige 1 actividad que te dé energía y 1 que delegarías. No hay respuestas correctas: buscamos pistas reales de tu estilo.";
+
+    case 3:
+      if (snapshot.energyPoles.length >= 2) {
+        return `Interesante combinación: te mueven ${snapshot.energyPoles[0]} y ${snapshot.energyPoles[1]}. Si quieres saber qué carreras en Perú unen ambos estilos, pregúntame aquí.`;
+      }
+      if (snapshot.energyPoles.length === 1) {
+        return `Vienes con energía en ${snapshot.energyPoles[0]}. Ahora probemos otro ángulo en el reto del barrio: elige 1 rol para liderar y 1 para delegar.`;
+      }
+      return "Segundo escenario práctico: elige qué rol liderarías y cuál pasarías a otro compañero. Si dos te llaman la atención, puedo contarte cómo se combinan.";
+
+    case 4:
+      if (snapshot.sondaMotivo === "falta_exposicion") {
+        return `Excelente criterio: dejar "${snapshot.delegatedLabel}" abierto por falta de exposición evita descartar carreras valiosas antes de probarlas.`;
+      }
+      if (snapshot.sondaMotivo === "dificultad") {
+        return `Entendido: si "${snapshot.delegatedLabel}" te parece difícil hoy, podemos buscar rutas con acompañamiento gradual o programas técnicos de entrada.`;
+      }
+      return `Tomo nota de que "${snapshot.delegatedLabel}" no te atrae por ahora. Si quieres, también puedes afinar habilidades opcionales o pasar directo al siguiente paso.`;
+
+    case 5:
+      if (snapshot.horizonte2Anios.trim().length >= 8) {
+        return "Me ayuda mucho leer cómo te imaginas en 2 años. Puedes agregar cursos donde te sientas cómodo o avanzar para cruzarlo con tu ciudad y presupuesto.";
+      }
+      return "No necesitas tener un plan perfecto a 10 años: basta una frase breve de lo que te gustaría estar aprendiendo o haciendo en 2 años. ¿Quieres ideas de ejemplo?";
+
+    case 6:
+      if (snapshot.presionFamiliar) {
+        return `Tomo en cuenta tu contexto en ${snapshot.ciudad} (presupuesto ref. S/ ${snapshot.presupuestoMensual}/mes) y que hay expectativas distintas en casa. Al terminar te daré argumentos claros en Modo Familia.`;
+      }
+      if (snapshot.ciudad !== "Lima") {
+        return `Desde ${snapshot.ciudad} con presupuesto ref. S/ ${snapshot.presupuestoMensual}/mes revisaremos opciones públicas S/ 0 y si conviene considerar traslado (~S/ 1,260/mes) o Beca 18.`;
+      }
+      return `Último paso: ajusto las 3 rutas a ${snapshot.ciudad} y tu presupuesto referencial de S/ ${snapshot.presupuestoMensual}/mes. Si tienes dudas sobre pensiones o becas, pregúntame aquí.`;
+
+    default:
+      return "Te acompaño en tu exploración paso a paso. Escríbeme si tienes dudas sobre alguna pregunta o carrera.";
+  }
+}
 
 export function getProactiveGreeting(
   viewMode: ViewMode,
-  result: OrientarResponse | null
+  result: OrientarResponse | null,
+  guidanceSnapshot?: GuidanceFlowSnapshot | null
 ): string {
   if (viewMode === "results" && result && result.rutas.length > 0) {
     const names = result.rutas.map((r) => r.datosOficialesCsv.nombre);
@@ -20,14 +84,70 @@ export function getProactiveGreeting(
     return "Veo que estás explorando el catálogo oficial de 40 carreras en Perú. Pregúntame qué opciones permiten trabajar pronto, cuáles tienen alternativa pública S/ 0 o cómo evolucionan con la IA.";
   }
   if (viewMode === "focus") {
-    return "Te acompaño en tu exploración paso a paso. Si dudas entre dos caminos o prefieres contarme tus intereses con tus palabras, escríbeme o háblame aquí.";
+    return buildFocusGreeting(guidanceSnapshot ?? null);
   }
   return "Hola, soy Rumbo, tu guía vocacional con 40 carreras reales en Perú. Cuéntame qué te gusta, tu ciudad o presupuesto en soles, o elige una situación real para empezar.";
 }
 
+function buildFocusQuestions(snapshot: GuidanceFlowSnapshot | null): string[] {
+  if (!snapshot) {
+    return [
+      "Me gustan dos áreas distintas, ¿cómo elijo sin cerrar puertas?",
+      "¿Y si todavía no sé en qué soy bueno o buena?",
+      "¿Cómo saber si una carrera es para mí antes de postular?",
+    ];
+  }
+
+  switch (snapshot.step) {
+    case 1:
+      return [
+        "¿Qué pasa si todavía no sé en qué soy bueno o buena?",
+        "Tengo dos carreras en mente, ¿cómo las comparo con datos reales?",
+        "Siento presión para elegir rápido, ¿cómo bajo el estrés?",
+      ];
+    case 2:
+      return [
+        "Me gustan dos actividades de esta feria, ¿cuál marco?",
+        "¿Qué carreras combinan trabajo práctico con ayudar a personas?",
+        "¿Cómo influye la actividad que decido delegar?",
+      ];
+    case 3:
+      return [
+        "Me gustan dos áreas distintas, ¿cómo elijo sin cerrar puertas?",
+        "¿Qué carreras técnicas cortas existen en estas áreas?",
+        "¿Qué carreras ganan más valor humano frente a la IA?",
+      ];
+    case 4:
+      return [
+        "¿Cómo puedo probar una carrera gratis antes de postular?",
+        "¿Por qué importa distinguir 'no me gusta' de 'nunca lo probé'?",
+        "¿Qué pasa si quiero cambiar de ruta técnica a universitaria luego?",
+      ];
+    case 5:
+      return [
+        "¿Mis notas del colegio limitan qué carrera puedo estudiar?",
+        "¿Qué carreras permiten empezar a trabajar en 3 años?",
+        "No sé qué escribir en mi horizonte de 2 años, ¿me das ejemplos?",
+      ];
+    case 6:
+      return [
+        `¿Qué opciones públicas S/ 0 existen desde ${snapshot.ciudad}?`,
+        "¿Qué costos considerar si estudio fuera de mi región o con Beca 18?",
+        "¿Cómo converso estas opciones con mi familia sin discutir?",
+      ];
+    default:
+      return [
+        "Me gustan dos áreas distintas, ¿cómo elijo sin cerrar puertas?",
+        "¿Y si todavía no sé en qué soy bueno o buena?",
+        "¿Cómo saber si una carrera es para mí antes de postular?",
+      ];
+  }
+}
+
 export function getSuggestedQuestions(
   viewMode: ViewMode,
-  hasResult: boolean
+  hasResult: boolean,
+  guidanceSnapshot?: GuidanceFlowSnapshot | null
 ): string[] {
   if (viewMode === "results" && hasResult) {
     return [
@@ -44,11 +164,7 @@ export function getSuggestedQuestions(
     ];
   }
   if (viewMode === "focus") {
-    return [
-      "Me gustan dos áreas distintas, ¿cómo elijo sin cerrar puertas?",
-      "¿Y si todavía no sé en qué soy bueno o buena?",
-      "¿Cómo saber si una carrera es para mí antes de postular?",
-    ];
+    return buildFocusQuestions(guidanceSnapshot ?? null);
   }
   return [
     "No sé qué estudiar, pero me gusta resolver problemas y crear cosas",
@@ -71,13 +187,13 @@ export function ChatStarterPrompts({
   return (
     <section aria-label="Ideas para iniciar una consulta" className="space-y-2">
       <div className="flex items-center justify-between">
-        <p className="text-xs font-bold text-[#334155]">
+        <p className="text-xs font-bold text-[#115E59]">
           Situaciones para empezar
         </p>
         <button
           type="button"
           onClick={onDismiss}
-          className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0B1B3A] focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
+          className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-[#475569] hover:bg-[#CCFBF1]/60 hover:text-[#115E59] focus-visible:outline-2 focus-visible:outline-[#0F766E]"
         >
           Ocultar
         </button>
@@ -88,7 +204,7 @@ export function ChatStarterPrompts({
             key={question}
             type="button"
             onClick={() => onSelect(question)}
-            className="w-full cursor-pointer rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-left text-xs font-semibold leading-snug text-[#334155] transition-colors hover:border-[#1D4ED8] hover:bg-[#EFF6FF] hover:text-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1D4ED8] active:bg-[#DBEAFE]"
+            className="w-full cursor-pointer rounded-xl border border-[#99E2D8] bg-white px-3 py-2 text-left text-xs font-semibold leading-snug text-[#134E4A] shadow-[0_1px_2px_rgba(15,118,110,0.06)] transition-colors hover:border-[#0F766E] hover:bg-[#E6F5F2] hover:text-[#0F5E59] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0F766E] active:bg-[#CCFBF1]"
           >
             {question}
           </button>

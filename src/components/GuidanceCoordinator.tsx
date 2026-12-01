@@ -16,6 +16,7 @@ interface GuidanceCoordinatorProps {
   viewMode: ViewMode;
   audience: AudienceMode;
   familyJumpSignal?: number;
+  isAgentOpen?: boolean;
   onAudienceChange: (mode: AudienceMode) => void;
   catalogItems: CatalogExplorerItem[];
   totalCareers: number;
@@ -32,6 +33,7 @@ export function GuidanceCoordinator({
   viewMode,
   audience,
   familyJumpSignal = 0,
+  isAgentOpen = false,
   onAudienceChange,
   catalogItems,
   totalCareers,
@@ -83,6 +85,7 @@ export function GuidanceCoordinator({
         <GuidanceFlowContainer
           totalCareers={totalCareers}
           isLoading={isLoading}
+          isAgentOpen={isAgentOpen}
           onSubmit={onSubmitGuidance}
           onExitFocus={() => onNavigate("landing")}
         />

@@ -35,11 +35,13 @@ import {
   TurnDots,
   type AgentDiscovery,
 } from "@/components/rumbo/AgentTurnBubble";
+import { buildGuidanceSnapshot } from "@/hooks/useGuidanceContext";
 
 interface GuidedFlowProps {
   onSubmit: (payload: OrientarInput) => void;
   onExitFocus?: () => void;
   isLoading: boolean;
+  isAgentOpen?: boolean;
 }
 
 const TRIAJE_NOTO: Record<"descubrir" | "comparar" | "bloqueo", { src: string; alt: string }> = {
@@ -52,6 +54,7 @@ export function GuidedFlow({
   onSubmit,
   onExitFocus,
   isLoading,
+  isAgentOpen = false,
 }: GuidedFlowProps) {
   const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<number>(1);
@@ -218,20 +221,40 @@ export function GuidedFlow({
   }, [sjt1Best, sjt2Best, step, sondaMotivo, delegatedPole]);
 
   useEffect(() => {
-    const selected = [sjt1Best, sjt1Worst, sjt2Best, sjt2Worst]
+    const energyPoles = [sjt1Best, sjt2Best]
       .filter((pole): pole is RiasecKey => Boolean(pole))
       .map((pole) => RIASEC_LABELS[pole].nombre);
-    const progress = [
-      `Paso ${step} de 6`,
-      selected.length ? `Elecciones actuales: ${selected.join(", ")}` : "Aún no eligió actividades",
-      step >= 4 ? `Motivo explorado: ${SONDA_SCCT_OPCIONES.find((option) => option.id === sondaMotivo)?.etiqueta ?? "sin responder"}` : "",
-      step >= 5 && horizonte2Anios.trim() ? `Horizonte: ${horizonte2Anios.trim().slice(0, 160)}` : "",
-      step >= 6 ? `Contexto elegido: ${ciudad}, presupuesto mensual referencial S/ ${presupuestoMensual}; prioridad ${preferencia}; preocupación ${preocupacion}` : "",
-    ].filter(Boolean).join(". ").slice(0, 360);
-    window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: progress }));
-  }, [step, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, sondaMotivo, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion]);
+    const delegatePoles = [sjt1Worst, sjt2Worst]
+      .filter((pole): pole is RiasecKey => Boolean(pole))
+      .map((pole) => RIASEC_LABELS[pole].nombre);
+    const snapshot = buildGuidanceSnapshot({
+      step,
+      triaje: turno1Triaje,
+      energyPoles,
+      delegatePoles,
+      delegatedLabel: RIASEC_LABELS[delegatedPole].nombre.split("/")[0].trim(),
+      sondaMotivo,
+      sondaMotivoLabel:
+        SONDA_SCCT_OPCIONES.find((o) => o.id === sondaMotivo)?.etiqueta ?? "sin responder",
+      valorOcupacional,
+      horizonte2Anios,
+      ciudad,
+      presupuestoMensual,
+      preferencia,
+      preocupacion,
+      presionFamiliar,
+    });
+    window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: snapshot }));
+  }, [step, turno1Triaje, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, delegatedPole, sondaMotivo, valorOcupacional, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion, presionFamiliar]);
+
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: null }));
+    };
+  }, []);
 
   const showSideBubble = step === 1 || step === 4;
+  const sideBubbleAsideLayout = showSideBubble && !isAgentOpen;
   const sideBubble =
     step === 1 && turno1Triaje === "bloqueo"
       ? {
@@ -279,15 +302,15 @@ export function GuidedFlow({
 
       <div
         className={
-          showSideBubble
-            ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-12"
-            : ""
+          sideBubbleAsideLayout
+            ? "grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center"
+            : "space-y-4"
         }
       >
         <form
           onSubmit={handleFinish}
           className={`rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] sm:p-6 ${
-            showSideBubble ? "lg:col-span-8" : ""
+            sideBubbleAsideLayout ? "lg:col-span-8" : ""
           }`}
         >
         <AgentTurnBubble turnKey={step} message={agentMessage[step]} discovery={discovery} />
@@ -556,11 +579,13 @@ export function GuidedFlow({
         </div>
       </form>
 
-      {/* Nubecita contextual fija al costado derecho (se reutiliza sin desmontar ni parpadear) */}
+      {/* Nota contextual: centrada al costado derecho cuando el chat está cerrado, o integrada debajo si el chat ocupa la derecha */}
       {showSideBubble && (
         <aside
           aria-live="polite"
-          className="relative min-h-[120px] rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4]/85 p-5 shadow-sm lg:col-span-4"
+          className={`relative rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4]/85 p-5 shadow-sm ${
+            sideBubbleAsideLayout ? "min-h-[120px] lg:col-span-4 lg:self-center" : ""
+          }`}
         >
           <div className="flex items-start gap-3.5">
             <img

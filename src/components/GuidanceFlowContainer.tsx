@@ -8,6 +8,7 @@ import { LoadingChecklist } from "./LoadingChecklist";
 interface GuidanceFlowContainerProps {
   totalCareers: number;
   isLoading: boolean;
+  isAgentOpen?: boolean;
   onSubmit: (payload: OrientarInput) => void;
   onExitFocus: () => void;
 }
@@ -15,6 +16,7 @@ interface GuidanceFlowContainerProps {
 export function GuidanceFlowContainer({
   totalCareers,
   isLoading,
+  isAgentOpen = false,
   onSubmit,
   onExitFocus,
 }: GuidanceFlowContainerProps) {
@@ -27,6 +29,7 @@ export function GuidanceFlowContainer({
       onSubmit={onSubmit}
       onExitFocus={onExitFocus}
       isLoading={isLoading}
+      isAgentOpen={isAgentOpen}
     />
   );
 }

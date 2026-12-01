@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   ArrowRight,
-  ChevronDown,
+  BookOpen,
   Compass,
   Download,
+  HelpCircle,
+  Home,
   KeyRound,
+  LayoutGrid,
+  ListChecks,
   Menu,
   Trash2,
   Upload,
   Users,
+  Waypoints,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,72 +27,107 @@ import {
 import { SessionManagementPanel } from "@/components/SessionManagementPanel";
 
 export type ViewMode = "landing" | "catalog" | "focus" | "results";
+export type LandingSectionId =
+  | "inicio"
+  | "como-funciona"
+  | "para-familias"
+  | "evidencia"
+  | "preguntas-frecuentes";
 
 interface SiteNavbarProps {
   viewMode: ViewMode;
+  activeSection: Exclude<LandingSectionId, "preguntas-frecuentes">;
   totalCareers: number;
   hasResult: boolean;
+  compact?: boolean;
   onNavigate: (mode: ViewMode) => void;
-  onJumpToFamily: () => void;
+  onJumpToSection: (sectionId: LandingSectionId) => void;
   onOpenRecoverCode: () => void;
   onExportJson: () => void;
   onTriggerImport: () => void;
   onClearSession: () => void;
 }
 
+const LANDING_NAV_ITEMS: ReadonlyArray<{
+  id: Exclude<LandingSectionId, "preguntas-frecuentes">;
+  label: string;
+  Icon: typeof Home;
+}> = [
+  { id: "inicio", label: "Inicio", Icon: Home },
+  { id: "como-funciona", label: "Cómo funciona", Icon: Waypoints },
+  { id: "para-familias", label: "Modo Familia", Icon: Users },
+  { id: "evidencia", label: "Estudios y FAQ", Icon: BookOpen },
+];
+
+function desktopNavItemClass(
+  active: boolean,
+  tone: "navy" | "green" = "navy",
+  compact = false
+) {
+  const base = `inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border font-bold transition-all duration-150 ${
+    compact ? "px-2 py-1.5 text-xs" : "px-3 py-1.5 text-sm"
+  }`;
+  if (tone === "green") {
+    return active
+      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D] shadow-[inset_0_-2.5px_0_0_#16A34A]`
+      : `${base} border-[#16A34A]/30 bg-[#F0FDF4]/50 text-[#15803D] hover:border-[#16A34A] hover:bg-[#F0FDF4]`;
+  }
+  return active
+    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]`
+    : `${base} border-transparent text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]`;
+}
+
+function mobileNavItemClass(active: boolean, tone: "navy" | "green" = "navy") {
+  const base =
+    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition-colors";
+  if (tone === "green") {
+    return active
+      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D]`
+      : `${base} border-[#16A34A]/25 bg-white text-[#15803D] hover:bg-[#F0FDF4]`;
+  }
+  return active
+    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A]`
+    : `${base} border-transparent text-[#334155] hover:border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]`;
+}
+
 export function SiteNavbar({
   viewMode,
+  activeSection,
   totalCareers,
   hasResult,
+  compact = false,
   onNavigate,
-  onJumpToFamily,
+  onJumpToSection,
   onOpenRecoverCode,
   onExportJson,
   onTriggerImport,
   onClearSession,
 }: SiteNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [guidesOpen, setGuidesOpen] = useState(false);
-  const guidesRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!guidesOpen) return;
-    function handleOutsideClick(ev: MouseEvent) {
-      if (guidesRef.current && !guidesRef.current.contains(ev.target as Node)) {
-        setGuidesOpen(false);
-      }
-    }
-    function handleEscape(ev: KeyboardEvent) {
-      if (ev.key === "Escape") setGuidesOpen(false);
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [guidesOpen]);
-
-  useEffect(() => {
-    if (viewMode !== "landing") setGuidesOpen(false);
-  }, [viewMode]);
 
   function handleMobileNav(mode: ViewMode) {
     setMobileMenuOpen(false);
     onNavigate(mode);
   }
 
+  function handleMobileSection(sectionId: LandingSectionId) {
+    setMobileMenuOpen(false);
+    onJumpToSection(sectionId);
+  }
+
   return (
     <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <nav
         aria-label="Navegación principal"
-        className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
+        className={`mx-auto flex max-w-[1440px] items-center justify-between py-3 ${
+          compact ? "gap-2 px-4 lg:px-5" : "gap-3 px-4 sm:px-6 lg:px-10"
+        }`}
       >
         {/* Marca */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate("landing")}
+            onClick={() => onJumpToSection("inicio")}
             className="group flex min-h-10 cursor-pointer items-center gap-2.5 text-left"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12">
@@ -97,117 +137,84 @@ export function SiteNavbar({
               Rumbo
             </span>
           </button>
-          <span className="hidden rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D] sm:inline-block">
-            Perú
-          </span>
+          {!compact && (
+            <span className="hidden rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D] sm:inline-block">
+              Perú
+            </span>
+          )}
         </div>
 
-        {/* Enlaces centrales consistentes en escritorio (>= 1024px) */}
-        <div className="hidden items-center gap-1.5 lg:flex">
+        {/* Enlaces centrales consistentes en escritorio (>= 1024px) — nunca desaparecen entre vistas */}
+        <div className={`hidden items-center lg:flex ${compact ? "gap-0.5" : "gap-1"}`}>
+          {LANDING_NAV_ITEMS.map(({ id, label }) => {
+            const isActive = viewMode === "landing" && activeSection === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-current={isActive ? "location" : undefined}
+                onClick={() => onJumpToSection(id)}
+                className={desktopNavItemClass(isActive, "navy", compact)}
+              >
+                <span>{label}</span>
+              </button>
+            );
+          })}
+
+          <span
+            aria-hidden="true"
+            className={`h-5 w-px bg-[#CBD5E1] ${compact ? "mx-1" : "mx-1.5"}`}
+          />
+
           <button
             type="button"
-            onClick={() => onNavigate("focus")}
-            className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
-              viewMode === "focus"
-                ? "bg-[#EEF2F8] text-[#0B1B3A]"
-                : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-            }`}
-          >
-            Orientador
-          </button>
-          <button
-            type="button"
+            aria-current={viewMode === "catalog" ? "page" : undefined}
             onClick={() => onNavigate("catalog")}
-            className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
-              viewMode === "catalog"
-                ? "bg-[#EEF2F8] text-[#0B1B3A]"
-                : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-            }`}
+            className={desktopNavItemClass(viewMode === "catalog", "navy", compact)}
           >
-            Catálogo ({totalCareers})
+            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Catálogo ({totalCareers})</span>
           </button>
-          <button
-            type="button"
-            onClick={onJumpToFamily}
-            className="cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-          >
-            Modo Familia
-          </button>
+
           {hasResult && (
             <button
               type="button"
+              aria-current={viewMode === "results" ? "page" : undefined}
               onClick={() => onNavigate("results")}
-              className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
-                viewMode === "results"
-                  ? "bg-[#EEF2F8] text-[#0B1B3A]"
-                  : "text-[#15803D] hover:bg-[#F0FDF4]"
-              }`}
+              className={desktopNavItemClass(viewMode === "results", "green", compact)}
             >
-              Mis resultados
+              <ListChecks className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Mis resultados</span>
             </button>
-          )}
-          {viewMode === "landing" && (
-            <div ref={guidesRef} className="relative">
-              <button
-                type="button"
-                aria-expanded={guidesOpen}
-                onClick={() => setGuidesOpen((open) => !open)}
-                className={`flex cursor-pointer items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
-                  guidesOpen
-                    ? "bg-[#EEF2F8] text-[#0B1B3A]"
-                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-                }`}
-              >
-                <span>Guías</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform duration-150 ${
-                    guidesOpen ? "rotate-180" : ""
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
-              {guidesOpen && (
-                <div
-                  aria-label="Enlaces de guías"
-                  className="absolute right-0 top-11 z-40 w-52 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl"
-                >
-                  <a
-                    onClick={() => setGuidesOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-                    href="#como-funciona"
-                  >
-                    Cómo funciona
-                  </a>
-                  <a
-                    onClick={() => setGuidesOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-                    href="#evidencia"
-                  >
-                    Estudios y método
-                  </a>
-                  <a
-                    onClick={() => setGuidesOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
-                    href="#preguntas-frecuentes"
-                  >
-                    Preguntas frecuentes
-                  </a>
-                </div>
-              )}
-            </div>
           )}
         </div>
 
         {/* Acción principal consistente + menú compacto */}
-        <div className="relative flex items-center gap-2">
+        <div className="relative flex shrink-0 items-center gap-2">
           <Button
-            variant="primary"
+            variant={viewMode === "focus" ? "secondary" : "primary"}
             size="sm"
+            aria-current={viewMode === "focus" ? "page" : undefined}
             onClick={() => onNavigate("focus")}
+            className={
+              viewMode === "focus"
+                ? "ring-2 ring-[#F25C1F]/40 ring-offset-2"
+                : undefined
+            }
           >
-            <span className="hidden sm:inline">Empezar (3 min)</span>
-            <span className="sm:hidden">Empezar</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            {viewMode === "focus" ? (
+              <>
+                <Compass className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
+                <span className="hidden sm:inline">Test en curso</span>
+                <span className="sm:hidden">En curso</span>
+              </>
+            ) : (
+              <>
+                <span className="hidden sm:inline">Empezar (3 min)</span>
+                <span className="sm:hidden">Empezar</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
           </Button>
 
           <div className="hidden lg:flex">
@@ -233,7 +240,7 @@ export function SiteNavbar({
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
             </SheetTrigger>
-            <SheetContent side="right">
+            <SheetContent side="right" className="overflow-y-auto">
               <SheetTitle className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0B1B3A] text-[#F25C1F]">
                   <Compass className="h-4 w-4" aria-hidden="true" />
@@ -241,52 +248,106 @@ export function SiteNavbar({
                 <span>Rumbo Perú</span>
               </SheetTitle>
 
-              <div className="mt-6 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleMobileNav("focus")}
-                  className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
-                >
-                  <span>Orientador (3 min)</span>
-                  <ArrowRight className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleMobileNav("catalog")}
-                  className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
-                >
-                  <span>Catálogo ({totalCareers} carreras)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onJumpToFamily();
-                  }}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
-                >
-                  <Users className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
-                  <span>Modo Familia</span>
-                </button>
-                {viewMode === "landing" && <div className="mt-2 border-t border-[#E2E8F0] pt-2">
-                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">En esta página</p>
-                  <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Inicio</a>
-                  <a href="#catalogo" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Carreras destacadas</a>
-                  <a href="#como-funciona" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Cómo funciona</a>
-                  <a href="#para-familias" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Familias</a>
-                  <a href="#evidencia" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Estudios y método</a>
-                  <a href="#preguntas-frecuentes" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Preguntas frecuentes</a>
-                </div>}
-                {hasResult && (
+              <div className="mt-6 flex flex-col gap-4">
+                {/* Grupo 1: Secciones de portada */}
+                <div className="space-y-1">
+                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    Secciones
+                  </p>
+                  {LANDING_NAV_ITEMS.map(({ id, label, Icon }) => {
+                    const isActive = viewMode === "landing" && activeSection === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-current={isActive ? "location" : undefined}
+                        onClick={() => handleMobileSection(id)}
+                        className={mobileNavItemClass(isActive)}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Icon
+                            className={`h-4 w-4 ${
+                              isActive ? "text-[#F25C1F]" : "text-[#475569]"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span>{label}</span>
+                        </span>
+                        {isActive && (
+                          <span className="h-2 w-2 rounded-full bg-[#F25C1F]" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
                   <button
                     type="button"
-                    onClick={() => handleMobileNav("results")}
-                    className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
+                    onClick={() => handleMobileSection("preguntas-frecuentes")}
+                    className={mobileNavItemClass(false)}
                   >
-                    <span>Mis resultados</span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <HelpCircle className="h-4 w-4 text-[#475569]" aria-hidden="true" />
+                      <span>Preguntas frecuentes</span>
+                    </span>
                   </button>
-                )}
-                <div className="mt-2 border-t border-[#E2E8F0] pt-2">
+                </div>
+
+                {/* Grupo 2: Herramientas interactivas */}
+                <div className="space-y-1 border-t border-[#E2E8F0] pt-3">
+                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    Herramientas
+                  </p>
+                  <button
+                    type="button"
+                    aria-current={viewMode === "catalog" ? "page" : undefined}
+                    onClick={() => handleMobileNav("catalog")}
+                    className={mobileNavItemClass(viewMode === "catalog")}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <LayoutGrid
+                        className={`h-4 w-4 ${
+                          viewMode === "catalog" ? "text-[#F25C1F]" : "text-[#0B1B3A]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>Catálogo ({totalCareers} carreras)</span>
+                    </span>
+                    {viewMode === "catalog" && (
+                      <span className="h-2 w-2 rounded-full bg-[#F25C1F]" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  {hasResult && (
+                    <button
+                      type="button"
+                      aria-current={viewMode === "results" ? "page" : undefined}
+                      onClick={() => handleMobileNav("results")}
+                      className={mobileNavItemClass(viewMode === "results", "green")}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <ListChecks className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+                        <span>Mis resultados</span>
+                      </span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    aria-current={viewMode === "focus" ? "page" : undefined}
+                    onClick={() => handleMobileNav("focus")}
+                    className={mobileNavItemClass(viewMode === "focus")}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Compass className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
+                      <span>
+                        {viewMode === "focus" ? "Test en curso" : "Empezar test (3 min)"}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Grupo 3: Sesión y privacidad */}
+                <div className="space-y-1 border-t border-[#E2E8F0] pt-3">
                   <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">
                     Mi sesión y privacidad
                   </p>

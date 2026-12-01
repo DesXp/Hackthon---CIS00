@@ -86,7 +86,7 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     await expect(page.getByRole("dialog")).toBeHidden();
   });
 
-  test("Navegación del landing: guías, evidencia y FAQ accesibles en escritorio y móvil", async ({ page }) => {
+  test("Navegación del landing: orden coherente, estados activos, evidencia y FAQ accesibles en escritorio y móvil", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /¿Cómo construimos estas rutas\?/i })).toBeAttached();
@@ -106,18 +106,41 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     expect(sectionOrder[2]).toBeGreaterThan(sectionOrder[1]);
     expect(sectionOrder[3]).toBeGreaterThan(sectionOrder[2]);
 
-    await page.getByText("Guías", { exact: true }).click();
-    await page.getByRole("link", { name: "Estudios y método" }).click();
+    // Verificar navbar consistente: sin botón duplicado "Orientador" y Catálogo después de Modo Familia
+    const header = page.locator("header").first();
+    await expect(header.getByRole("button", { name: /^Orientador$/i })).toHaveCount(0);
+    const familyBox = await header.getByRole("button", { name: /^Modo Familia$/i }).boundingBox();
+    const catalogBox = await header.getByRole("button", { name: /Catálogo \(40\)/i }).boundingBox();
+    expect(familyBox).not.toBeNull();
+    expect(catalogBox).not.toBeNull();
+    expect(catalogBox!.x).toBeGreaterThan(familyBox!.x);
+
+    // Estado activo inicial en Inicio
+    await expect(header.getByRole("button", { name: /^Inicio$/i })).toHaveAttribute("aria-current", "location");
+
+    // Ir a Estudios y FAQ desde el navbar (mantiene estado activo claro)
+    await header.getByRole("button", { name: /^Estudios y FAQ$/i }).click();
     await expect(page).toHaveURL(/#evidencia$/);
-    // El menú Guías debe cerrarse automáticamente tras elegir un enlace
-    await expect(page.getByRole("link", { name: "Estudios y método" })).toBeHidden();
+    await expect(header.getByRole("button", { name: /^Estudios y FAQ$/i })).toHaveAttribute("aria-current", "location");
+
+    // Ir a Catálogo: los mismos enlaces permanecen visibles (nada desaparece) y Catálogo queda activo
+    await header.getByRole("button", { name: /Catálogo \(40\)/i }).click();
+    await expect(page.locator("#explorador-carreras")).toBeVisible();
+    await expect(header.getByRole("button", { name: /Catálogo \(40\)/i })).toHaveAttribute("aria-current", "page");
+    await expect(header.getByRole("button", { name: /^Estudios y FAQ$/i })).toBeVisible();
+    await expect(header.getByRole("button", { name: /^Modo Familia$/i })).toBeVisible();
+
+    // Volver a Modo Familia desde Catálogo mantiene el distintivo activo
+    await header.getByRole("button", { name: /^Modo Familia$/i }).click();
+    await expect(page).toHaveURL(/#para-familias$/);
+    await expect(header.getByRole("button", { name: /^Modo Familia$/i })).toHaveAttribute("aria-current", "location");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: /Abrir menú de navegación/i }).click();
     await expect(page.getByRole("button", { name: /Borrar sesión/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /Recuperar con código/i })).toBeVisible();
-    await page.getByRole("link", { name: "Preguntas frecuentes" }).click();
+    await page.getByRole("button", { name: /^Preguntas frecuentes$/i }).click();
     await expect(page).toHaveURL(/#preguntas-frecuentes$/);
   });
 

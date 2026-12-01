@@ -6,7 +6,7 @@ const sections = [
   ["#inicio", "Inicio", "inicio"],
   ["#catalogo", "Carreras", "catalogo"],
   ["#como-funciona", "Cómo funciona", "como-funciona"],
-  ["#para-familias", "Familias", "para-familias"],
+  ["#para-familias", "Modo Familia", "para-familias"],
   ["#evidencia", "Estudios y FAQ", "evidencia"],
 ] as const;
 

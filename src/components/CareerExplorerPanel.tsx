@@ -6,6 +6,7 @@ import {
   Eye,
   LayoutGrid,
   Plus,
+  RotateCcw,
   Scale,
   Search,
   X,
@@ -52,13 +53,6 @@ const SEMANTIC_ALIASES: Record<string, string[]> = {
   gratis: ["publica", "0"],
 };
 
-const AI_SHORT_LABEL: Record<CatalogExplorerItem["nivelTransformacion"], string> = {
-  alta: "Alta transf. IA",
-  "media-alta": "Media-alta IA",
-  media: "Moderada IA",
-  "baja-media": "Alta ventaja presencial",
-};
-
 function normalizeText(value: string): string {
   return value
     .normalize("NFD")
@@ -76,6 +70,27 @@ export function CareerExplorerPanel({
   const [areaFilter, setAreaFilter] = useState<string>("todas");
   const [detailItem, setDetailItem] = useState<CatalogExplorerItem | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+
+  const typeCounts = useMemo(() => {
+    let tecnica = 0;
+    let universitaria = 0;
+    let publica = 0;
+    for (const { career } of items) {
+      if (career.tipo === "Programa técnico") tecnica++;
+      if (career.tipo === "Carrera universitaria") universitaria++;
+      if (career.pension_mensual_min_soles_ref === 0) publica++;
+    }
+    return { todas: items.length, tecnica, universitaria, publica };
+  }, [items]);
+
+  const hasActiveFilters =
+    query.trim().length > 0 || typeFilter !== "todas" || areaFilter !== "todas";
+
+  function resetFilters() {
+    setQuery("");
+    setTypeFilter("todas");
+    setAreaFilter("todas");
+  }
 
   const areaCounts = useMemo(() => {
     const map = new Map<string, number>();
@@ -146,30 +161,33 @@ export function CareerExplorerPanel({
       className="no-print space-y-6"
     >
       {/* Cabecera con switch directo Explorar / Comparar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold text-[#0B1B3A] sm:text-3xl">
+          <span className="mb-2 inline-block rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            Catálogo oficial Perú
+          </span>
+          <h1 className="text-2xl font-extrabold text-[#0B1B3A] sm:text-3xl">
             Explora y compara {items.length} carreras en Perú
-          </h2>
+          </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Filtra por área, revisa fichas rápidas o compara hasta 3 carreras lado a lado.
+            Filtra por tipo, costo o área de estudio, abre fichas rápidas o compara hasta 3 carreras lado a lado.
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="Modo del catálogo"
-          className="inline-flex rounded-2xl border border-[#CBD5E1] bg-white p-1 shadow-xs"
+          className="inline-flex gap-1 rounded-2xl border border-[#CBD5E1] bg-white p-1 shadow-xs"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === "explorar"}
             onClick={() => setTab("explorar")}
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all ${
               tab === "explorar"
-                ? "bg-[#0B1B3A] text-white"
-                : "text-[#475569] hover:text-[#0B1B3A]"
+                ? "border-[#0B1B3A] bg-[#0B1B3A] text-white shadow-xs"
+                : "border-transparent text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
             }`}
           >
             <LayoutGrid className="h-4 w-4" aria-hidden="true" />
@@ -180,10 +198,10 @@ export function CareerExplorerPanel({
             role="tab"
             aria-selected={tab === "comparar"}
             onClick={() => setTab("comparar")}
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold transition-all ${
               tab === "comparar"
-                ? "bg-[#F25C1F] text-white"
-                : "text-[#475569] hover:text-[#0B1B3A]"
+                ? "border-[#B83B0B] bg-[#F25C1F] text-white shadow-xs"
+                : "border-transparent text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
             }`}
           >
             <Scale className="h-4 w-4" aria-hidden="true" />
@@ -196,7 +214,8 @@ export function CareerExplorerPanel({
       {tab === "explorar" && (
         <>
           <div className="space-y-4 rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)]">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            {/* Bloque 1: Buscador + contador + limpiar filtros */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1">
                 <label htmlFor="career-search-input" className="sr-only">
                   Buscar carrera, área o interés
@@ -225,66 +244,116 @@ export function CareerExplorerPanel({
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Modalidad">
-                {(
-                  [
-                    { id: "todas", label: "Todas" },
-                    { id: "tecnica", label: "Técnicas 3 años" },
-                    { id: "universitaria", label: "Universitarias" },
-                    { id: "publica", label: "Pública S/ 0" },
-                  ] as const
-                ).map((f) => (
+              <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                <span className="text-sm font-bold tabular-nums text-[#475569]">
+                  Mostrando{" "}
+                  <strong className="text-[#0B1B3A]">{filtered.length}</strong>{" "}
+                  de {items.length}
+                </span>
+                {hasActiveFilters && (
                   <button
-                    key={f.id}
                     type="button"
-                    aria-pressed={typeFilter === f.id}
-                    onClick={() => setTypeFilter(f.id)}
-                    className={`min-h-11 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${
-                      typeFilter === f.id
-                        ? "bg-[#0B1B3A] text-white"
-                        : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8]"
-                    }`}
+                    onClick={resetFilters}
+                    className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0B1B3A] transition-colors hover:border-[#0B1B3A] hover:bg-[#EEF2F8]"
                   >
-                    {f.label}
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Limpiar</span>
                   </button>
-                ))}
+                )}
               </div>
             </div>
 
-            {/* 8 Áreas Oficiales clicables */}
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Áreas profesionales">
-              <button
-                type="button"
-                aria-pressed={areaFilter === "todas"}
-                onClick={() => setAreaFilter("todas")}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
-                  areaFilter === "todas"
-                    ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
-                    : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]"
-                }`}
-              >
-                <span>Todas las áreas</span>
-                <span className="text-xs tabular-nums">({items.length})</span>
-              </button>
-              {areaCounts.map(([area, count]) => {
-                const active = areaFilter === area;
-                return (
-                  <button
-                    key={area}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setAreaFilter(area)}
-                    className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
-                      active
-                        ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
-                        : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]/40"
-                    }`}
-                  >
-                    <span>{area}</span>
-                    <span className="text-xs tabular-nums opacity-80">({count})</span>
-                  </button>
-                );
-              })}
+            {/* Bloque 2: Tipo y costo */}
+            <div className="border-t border-[#E2E8F0] pt-4">
+              <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+                Tipo y financiamiento
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo y financiamiento">
+                {(
+                  [
+                    { id: "todas", label: "Todas", count: typeCounts.todas, tone: "navy" },
+                    { id: "tecnica", label: "Técnicas · 3 años", count: typeCounts.tecnica, tone: "navy" },
+                    { id: "universitaria", label: "Universitarias", count: typeCounts.universitaria, tone: "navy" },
+                    { id: "publica", label: "Pública S/ 0", count: typeCounts.publica, tone: "green" },
+                  ] as const
+                ).map((f) => {
+                  const active = typeFilter === f.id;
+                  const activeStyle =
+                    f.tone === "green"
+                      ? "border-[#16A34A] bg-[#16A34A] text-white shadow-xs"
+                      : "border-[#0B1B3A] bg-[#0B1B3A] text-white shadow-xs";
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTypeFilter(f.id)}
+                      className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-all ${
+                        active
+                          ? activeStyle
+                          : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A]/50 hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                      }`}
+                    >
+                      {active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                      <span>{f.label}</span>
+                      <span
+                        className={`text-xs tabular-nums ${
+                          active ? "opacity-90" : "text-[#475569]"
+                        }`}
+                      >
+                        ({f.count})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bloque 3: 8 Áreas Oficiales */}
+            <div className="border-t border-[#E2E8F0] pt-4">
+              <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+                Área de estudio
+              </p>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Áreas profesionales">
+                <button
+                  type="button"
+                  aria-pressed={areaFilter === "todas"}
+                  onClick={() => setAreaFilter("todas")}
+                  className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-all ${
+                    areaFilter === "todas"
+                      ? "border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]"
+                      : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A]/50 hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                  }`}
+                >
+                  {areaFilter === "todas" && (
+                    <Check className="h-4 w-4 shrink-0 text-[#F25C1F]" aria-hidden="true" />
+                  )}
+                  <span>Todas las áreas</span>
+                  <span className="text-xs tabular-nums text-[#475569]">({items.length})</span>
+                </button>
+                {areaCounts.map(([area, count]) => {
+                  const active = areaFilter === area;
+                  return (
+                    <button
+                      key={area}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setAreaFilter(area)}
+                      className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-all ${
+                        active
+                          ? "border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]"
+                          : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A]/50 hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                      }`}
+                    >
+                      {active && (
+                        <Check className="h-4 w-4 shrink-0 text-[#F25C1F]" aria-hidden="true" />
+                      )}
+                      <span>{area}</span>
+                      <span className="text-xs tabular-nums text-[#475569]">({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
@@ -294,14 +363,7 @@ export function CareerExplorerPanel({
                 No encontramos carreras con esos filtros.
               </p>
               <div className="mt-4">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setQuery("");
-                    setTypeFilter("todas");
-                    setAreaFilter("todas");
-                  }}
-                >
+                <Button variant="outline" onClick={resetFilters}>
                   Restablecer filtros
                 </Button>
               </div>
