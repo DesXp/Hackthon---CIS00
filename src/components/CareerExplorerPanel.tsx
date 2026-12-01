@@ -211,7 +211,7 @@ export function CareerExplorerPanel({
           <button
             type="button"
             onClick={applyMemoryToCatalog}
-            className="inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-xs font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-[#0F5E59] active:scale-[0.97]"
+            className="inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-xl bg-[#0F766E] px-3.5 py-1.5 text-xs font-extrabold text-white transition-[background-color,transform] duration-150 hover:bg-[#0F5E59] active:scale-[0.97]"
           >
             Filtrar con tus datos
           </button>
