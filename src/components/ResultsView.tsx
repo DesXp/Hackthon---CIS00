@@ -369,7 +369,7 @@ export function ResultsView({
                     <FileSpreadsheet className="h-5 w-5 text-[#0B1B3A]" aria-hidden="true" />
                     <div>
                       <p className="text-sm font-extrabold text-[#0B1B3A]">
-                        Ficha ROI en Soles (Retorno referencial)
+                        Inversión vs. ingresos estimados en soles
                       </p>
                       <p className="text-xs text-[#475569]">
                         Compara años de estudio vs. años generando ingresos.
@@ -381,7 +381,7 @@ export function ResultsView({
                     size="sm"
                     onClick={() => setShowRoiSheet((v) => !v)}
                   >
-                    {showRoiSheet ? "Ocultar ficha ROI" : "Ver ficha ROI"}
+                    {showRoiSheet ? "Ocultar comparativa" : "Ver comparativa en soles"}
                   </Button>
                 </div>
 

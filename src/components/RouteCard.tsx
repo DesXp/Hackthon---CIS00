@@ -7,8 +7,10 @@ import {
   Briefcase,
   CheckCircle2,
   ChevronDown,
+  ClipboardCheck,
   Clock,
   HelpCircle,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import type { RutaRecomendada } from "@/lib/schemas";
@@ -92,7 +94,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           </h3>
         </div>
 
-        {/* 3 datos clave en lista limpia */}
+        {/* Datos oficiales exigidos visibles de inmediato: Duración, Costo, Sueldo, Requisitos y Salidas */}
         <dl className="space-y-2 rounded-xl bg-[#F8FAFC] p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
@@ -110,7 +112,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
               <span>Costo ref.</span>
             </dt>
             <dd
-              className={`font-semibold tabular-nums ${
+              className={`text-right font-semibold tabular-nums ${
                 cost.hasPublic ? "text-[#15803D]" : "text-[#0F172A]"
               }`}
             >
@@ -120,19 +122,44 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
 
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
-              <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <TrendingUp className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Sueldo inicial*</span>
             </dt>
             <dd className="font-semibold tabular-nums text-[#0F172A]">
               {salary.label}
             </dd>
           </div>
+
+          <div className="border-t border-[#E2E8F0] pt-2">
+            <dt className="flex items-center gap-1.5 font-semibold text-[#0B1B3A]">
+              <ClipboardCheck className="h-3.5 w-3.5 shrink-0 text-[#0B1B3A]" aria-hidden="true" />
+              <span>Requisitos</span>
+            </dt>
+            <dd className="mt-0.5 leading-snug text-[#475569]">
+              {c.requisitos}
+            </dd>
+          </div>
+
+          <div className="border-t border-[#E2E8F0] pt-2">
+            <dt className="flex items-center gap-1.5 font-semibold text-[#0B1B3A]">
+              <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#15803D]" aria-hidden="true" />
+              <span>Salidas laborales</span>
+            </dt>
+            <dd className="mt-0.5 leading-snug text-[#475569]">
+              {c.salidas_laborales.slice(0, 3).join(" · ")}
+            </dd>
+          </div>
         </dl>
 
-        {/* Explicación breve */}
-        <p className="line-clamp-3 text-sm leading-relaxed text-[#475569]">
-          {cleanUiCopy(ruta.porQueEncaja)}
-        </p>
+        {/* Explicación protagonista completa (sin recortar con line-clamp) */}
+        <div className="rounded-xl border border-[#0B1B3A]/10 bg-[#EEF2F8]/65 p-3.5">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+            ¿Por qué encaja contigo?
+          </p>
+          <p className="mt-1 text-sm leading-relaxed text-[#0F172A]">
+            {cleanUiCopy(ruta.porQueEncaja)}
+          </p>
+        </div>
 
         {/* Barra visual animada de ajuste (sin prometer certeza ni porcentajes absolutos) */}
         <div className="space-y-1.5">

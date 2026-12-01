@@ -53,7 +53,7 @@ export function ExportableRoiSheet({
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
       onExported?.();
-      toast.success("Resumen ROI copiado. Listo para pegar en WhatsApp.");
+      toast.success("Resumen en soles copiado. Listo para pegar en WhatsApp.");
     } catch {
       toast.error("No se pudo copiar automáticamente. Usa Imprimir / Guardar PDF.");
     }

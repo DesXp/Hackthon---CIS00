@@ -23,7 +23,7 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
           Compara tus 3 rutas de un vistazo
         </h2>
         <p className="mt-1 text-sm text-[#475569]">
-          Duración, costo mensual real en soles, sueldo inicial referencial y salidas laborales.
+          Duración, costo mensual real en soles, requisitos, sueldo inicial referencial y salidas laborales.
         </p>
       </div>
 
@@ -68,6 +68,10 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
                   <div>
                     <dt className="font-semibold text-[#475569]">Sueldo ref. inicial*</dt>
                     <dd className="font-bold tabular-nums text-[#0F172A]">{salary.label}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#475569]">Requisitos</dt>
+                    <dd className="text-[#0F172A]">{c.requisitos}</dd>
                   </div>
                   <div>
                     <dt className="font-semibold text-[#475569]">Salidas laborales</dt>
@@ -187,6 +191,17 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
 
               <tr>
                 <td className="px-5 py-4 text-sm font-bold text-[#475569]">
+                  Requisitos
+                </td>
+                {rutas.map((r) => (
+                  <td key={r.carreraId} className="px-5 py-4 text-sm text-[#475569]">
+                    {r.datosOficialesCsv.requisitos}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="px-5 py-4 text-sm font-bold text-[#475569]">
                   Salidas laborales
                 </td>
                 {rutas.map((r) => (
@@ -201,7 +216,7 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
       </Card>
 
       <p className="text-xs text-[#475569]">
-        *Sueldos iniciales: estimación referencial del equipo (validar en MTPE Mi Carrera). Pensiones y duración provienen del catálogo referencial CSV.
+        *Sueldos iniciales: estimación referencial del equipo (validar en MTPE Mi Carrera). Pensiones y duración provienen del catálogo oficial de 40 carreras en Perú.
       </p>
     </div>
   );

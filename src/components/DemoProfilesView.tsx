@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ResultsView } from "@/components/ResultsView";
 import { LoadingChecklist } from "@/components/LoadingChecklist";
 import { RumboAgentRail } from "@/components/rumbo/RumboAgentRail";
+import { DemoProfileSummaryCard } from "@/components/rumbo/DemoProfileSummaryCard";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 
 interface DemoProfilesViewProps {
@@ -81,6 +82,11 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
     return runOrientar(profile.id, profile.payload);
   }
 
+  const selectedOfficial =
+    demoProfiles.find((p) => p.id === selectedId) ?? null;
+  const selectedSynthetic =
+    SYNTHETIC_STRESS_PROFILES.find((sp) => sp.id === selectedId) ?? null;
+
   return (
     <div className={`min-h-screen bg-[#F8FAFC] transition-[padding] duration-300 ${agentOpen ? "lg:pr-[376px]" : ""}`}>
       <Toaster position="bottom-right" richColors />
@@ -145,14 +151,21 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
                     className="h-auto flex-col items-start gap-0.5 py-3 text-left"
                   >
                     <span className="text-sm font-extrabold">
-                      Ejemplo {idx + 1} · {p.ciudad}
+                      Ejemplo {idx + 1} ({p.id}) · {p.ciudad}
                     </span>
                     <span
-                      className={`text-sm font-medium tabular-nums ${
+                      className={`text-xs font-semibold tabular-nums ${
                         active ? "text-[#CBD5E1]" : "text-[#475569]"
                       }`}
                     >
-                      S/ {p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes
+                      S/ {p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes · {p.edad} años
+                    </span>
+                    <span
+                      className={`line-clamp-1 text-xs ${
+                        active ? "text-[#E2E8F0]" : "text-[#475569]"
+                      }`}
+                    >
+                      {p.intereses.slice(0, 2).join(", ")}
                     </span>
                   </Button>
                 );
@@ -213,6 +226,10 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
 
         {!isLoading && result && (
           <div id="demo-results-anchor">
+            <DemoProfileSummaryCard
+              profile={selectedOfficial}
+              synthetic={selectedSynthetic}
+            />
             <ResultsView
               result={result}
               onRestart={() => {
