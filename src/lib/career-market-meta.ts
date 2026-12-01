@@ -18,48 +18,48 @@ export interface SocialForce2030 {
 }
 
 /**
- * 3 fuerzas sociales y laborales verificadas rumbo al Perú 2030.
- * Cada cifra corresponde a fuentes primarias verificadas (INEI, WEF 2025, MTPE/MINEDU/OCDE).
+ * 3 bloques verificados con separación explícita entre datos observados en Perú
+ * (INEI, MTPE Mi Carrera / EDO 2025, MINEDU 2025-2026) y contexto global (WEF 2025).
  */
 export const SOCIAL_FORCES_2030: readonly SocialForce2030[] = [
   {
     id: "envejecimiento",
-    etiquetaCorta: "Tendencia demográfica · Sube",
-    cifra: ">14% → ~24%",
+    etiquetaCorta: "Contexto demográfico · Perú",
+    cifra: "2040 · 24,1% al 2050",
     titulo: "Perú envejece más rápido de lo que parece",
     resumenCorto:
-      "Rumbo al 2050, casi 1 de cada 4 peruanos tendrá más de 60 años.",
+      "El INEI proyecta que en 2040 las personas de 60+ años superarán a menores de 15 y llegarán a 24,1% de la población en 2050.",
     detalle:
-      "Los adultos mayores (60+) superan el 14% hoy, hacia 2040 superarán a los menores de 15 años y rumbo al 2050 serán cerca de 1 de cada 4 peruanos (~24%).",
+      "Es una proyección demográfica oficial del INEI y CEPLAN para la población total del Perú (umbral 60+ años). No prueba por sí sola creación automática de empleo formal.",
     impactoCarreras:
-      "Sube la demanda en Enfermería, Medicina, Psicología, Nutrición y salud ocupacional.",
-    fuente: "INEI · Boletín de Análisis Demográfico N.º 24",
+      "Es contexto demográfico de largo plazo en Perú; a nivel global, grandes empleadores sí proyectan crecimiento en salud y cuidado (WEF 2025).",
+    fuente: "INEI (Lib1852) · CEPLAN Perú 2050",
   },
   {
     id: "ia_habilidades",
-    etiquetaCorta: "Cambio laboral · Se transforma",
+    etiquetaCorta: "Contexto global · No predicción Perú",
     cifra: "39% habilidades",
-    titulo: "La IA no borra todo: cambia cómo trabajas",
+    titulo: "El trabajo cambia: cómo se combinan habilidades al 2030",
     resumenCorto:
-      "Se proyectan +78M empleos netos al 2030, pero 4 de cada 10 habilidades cambian.",
+      "A nivel mundial, grandes empleadores formales esperan que 39% de habilidades cambien entre 2025 y 2030 (+78M empleos netos globales).",
     detalle:
-      "El Foro Económico Mundial proyecta 170M de empleos nuevos y 92M desplazados (+78M netos al 2030). Caen tareas administrativas rutinarias; suben datos, ciberseguridad, transición verde y cuidado humano.",
+      "Encuesta global WEF 2025 a más de 1 000 grandes empresas (170M empleos creados y 92M desplazados; sin perfil específico de Perú). La transformación combina tecnología, demografía y economía, no solo IA.",
     impactoCarreras:
-      "Ganan valor las carreras con trato humano, criterio propio o pericia técnica + uso de IA.",
-    fuente: "WEF · Future of Jobs Report 2025",
+      "En la muestra global bajan tareas administrativas rutinarias y ganan fuerza datos, ciberseguridad, transición verde, criterio humano y aprendizaje continuo.",
+    fuente: "WEF · Future of Jobs Report 2025 (contexto global)",
   },
   {
     id: "pertinencia_tecnica",
-    etiquetaCorta: "Empleabilidad · Clave dónde estudias",
-    cifra: "65% demanda técnica",
-    titulo: "Importa qué estudias y dónde, no solo el título",
+    etiquetaCorta: "Demanda formal y licenciamiento · Perú",
+    cifra: "51 públicos licenciados",
+    titulo: "Importa la carrera y elegir una institución licenciada",
     resumenCorto:
-      "Hay alta demanda de técnicos especializados, pero solo 51 de 343 IESTP públicos están licenciados.",
+      "En 2025, empresas privadas formales (20+ trabajadores) proyectaron fuerte demanda técnica en Gestión, Mecánica, Marketing, Contabilidad y Sistemas; el MINEDU registra 51 institutos públicos licenciados (de 246 totales) frente a 343 IEST públicos.",
     detalle:
-      "En Perú hay alta demanda de perfiles técnicos especializados y sobreoferta en algunas carreras universitarias tradicionales, pero el retorno depende de elegir una institución licenciada.",
+      "Los 343 IEST públicos ofrecieron 48 000 vacantes sin pensión mensual en 2025-I (sujeto a admisión y gastos propios), y al 1 de julio de 2026 había 246 institutos licenciados por MINEDU (51 públicos y 195 privados).",
     impactoCarreras:
-      "Técnicos y oficios son valorados y con demanda si te especializas en un instituto licenciado por MINEDU.",
-    fuente: "MTPE Mi Carrera · PRONABEC · MINEDU · OCDE",
+      "Verificar el licenciamiento vigente (MINEDU / SUNEDU) y revisar la demanda formal en Mi Carrera protege tu tiempo y presupuesto familiar.",
+    fuente: "MTPE Mi Carrera (EDO 2025) · MINEDU (2025–2026)",
   },
 ] as const;
 
@@ -93,20 +93,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
       {
         eje: "Demanda Perú",
         resumen:
-          "Sistemas y Cómputo lidera los rankings de demanda formal universitaria y técnica proyectada.",
-        fuente: "MTPE Mi Carrera",
+          "En 2025, Sistemas y Cómputo lideró el Top universitario (5 226 puestos proyectados) y figuró en el Top 5 técnico (2 132) en empresas privadas formales (20+ trabajadores).",
+        fuente: "MTPE Mi Carrera (EDO 2025)",
       },
       {
         eje: "Tendencia global 2030",
         resumen:
-          "Big Data, IA, desarrollo de software y ciberseguridad figuran entre los roles de mayor crecimiento al 2030.",
-        fuente: "WEF Future of Jobs 2025",
+          "Contexto global (no específico de Perú): grandes empresas proyectan mayor demanda en habilidades de IA, datos, software y ciberseguridad al 2030.",
+        fuente: "WEF Future of Jobs 2025 (global)",
       },
       {
         eje: "Fuerza social",
         resumen:
-          "Digitalización de banca, Estado, salud y pymes crea brecha de talento técnico y profesional en LatAm.",
-        fuente: "CEPAL · OIT",
+          "La digitalización de banca, comercios y servicios impulsa perfiles técnicos y universitarios con portafolio comprobable.",
+        fuente: "Contexto sectorial",
       },
     ],
     alertaHonesta:
@@ -144,20 +144,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
       {
         eje: "Demanda Perú",
         resumen:
-          "Ingeniería Civil e Ingeniería Industrial aparecen entre las carreras universitarias más requeridas por empresas formales.",
-        fuente: "MTPE Mi Carrera",
+          "En 2025, Construcción e Ingeniería Civil (3 647) e Ingeniería Industrial y de Procesos (2 702) figuraron en el Top 4 universitario de empresas privadas formales (20+ trabajadores).",
+        fuente: "MTPE Mi Carrera (EDO 2025)",
       },
       {
         eje: "Tendencia global 2030",
         resumen:
-          "Ingeniería ambiental, energías renovables y sostenibilidad lideran el crecimiento ligado a la transición verde.",
-        fuente: "WEF Future of Jobs 2025",
+          "Contexto global (no específico de Perú): grandes empleadores proyectan crecimiento en habilidades de ingeniería ambiental, energías renovables y sostenibilidad.",
+        fuente: "WEF Future of Jobs 2025 (global)",
       },
       {
         eje: "Fuerza social",
         resumen:
-          "Brecha de infraestructura regional, gestión de agua y eficiencia energética sostienen la demanda en Perú.",
-        fuente: "INEI · CEPAL",
+          "Proyectos de infraestructura, agua y eficiencia energética sostienen la necesidad de especialistas con licenciamiento SUNEDU.",
+        fuente: "CEPLAN · Contexto sectorial",
       },
     ],
     alertaHonesta:
@@ -195,20 +195,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
       {
         eje: "Demanda Perú",
         resumen:
-          "Aunque no lidera por volumen masivo en rankings empresariales, mantiene absorción constante en MINSA, EsSalud, clínicas y regiones.",
-        fuente: "MTPE · MINSA",
+          "Mantiene absorción en el sistema público y privado (MINSA, EsSalud y clínicas); aún no existen proyecciones oficiales de empleo formal al 2030 equivalentes a las globales.",
+        fuente: "Contexto sanitario Perú",
       },
       {
         eje: "Tendencia global 2030",
         resumen:
-          "Enfermería y profesionales del cuidado están entre los roles de mayor crecimiento absoluto hacia el 2030.",
-        fuente: "WEF Future of Jobs 2025",
+          "Contexto global (no específico de Perú): grandes empleadores esperan crecimiento en enfermería y cuidado al 2030, sobre todo en economías de altos ingresos.",
+        fuente: "WEF Future of Jobs 2025 (global)",
       },
       {
         eje: "Fuerza social",
         resumen:
-          "El Perú pasa de >14% de adultos mayores hoy a ~24% en 2050, multiplicando la necesidad de cuidados crónicos y prevención.",
-        fuente: "INEI · OPS",
+          "Contexto demográfico nacional: el INEI proyecta que en 2040 los adultos de 60+ superarán a menores de 15 y llegarán a 24,1% de la población peruana en 2050.",
+        fuente: "INEI (Lib1852) · CEPLAN",
       },
     ],
     alertaHonesta:
@@ -246,20 +246,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
       {
         eje: "Demanda Perú",
         resumen:
-          "Gestión, Administración, Contabilidad y Marketing encabezan el volumen de puestos formales universitarios y técnicos.",
-        fuente: "MTPE Mi Carrera",
+          "En 2025, Gestión y Administración (6 044 téc. / 3 822 univ.), Marketing (4 296 téc.) y Contabilidad (3 541 téc.) lideraron la demanda proyectada en empresas privadas formales (20+ trabajadores).",
+        fuente: "MTPE Mi Carrera (EDO 2025)",
       },
       {
         eje: "Tendencia global 2030",
         resumen:
-          "Roles administrativos y de digitación rutinaria caen; crecen analítica de negocio, fintech y gestión comercial consultiva.",
-        fuente: "WEF Future of Jobs 2025",
+          "Contexto global: grandes empleadores proyectan caídas en puestos administrativos rutinarios y mayor valor en analítica, gestión comercial y adaptación tecnológica.",
+        fuente: "WEF Future of Jobs 2025 (global)",
       },
       {
         eje: "Fuerza social",
         resumen:
-          "La formalización y digitalización de pymes en Perú demanda perfiles que dominen datos, finanzas reales y comercio electrónico.",
-        fuente: "INEI · BID",
+          "Un título no garantiza trabajar en tu área: reportes del MTPE advierten alta inadecuación ocupacional entre jóvenes profesionales, por lo que conviene especializarse.",
+        fuente: "MTPE · INEI",
       },
     ],
     alertaHonesta:
@@ -399,24 +399,24 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
       {
         eje: "Demanda Perú",
         resumen:
-          "Mecánica, Metalúrgica, Electricidad y Automatización figuran entre las especialidades técnicas más buscadas por industria y minería.",
-        fuente: "MTPE Mi Carrera · PRONABEC",
+          "En 2025, Mecánica y Metalúrgica (5 738), Electricidad y Energía (1 553) y Electrónica y Automatización (974) figuraron en el Top 10 técnico proyectado por empresas privadas formales (20+ trabajadores).",
+        fuente: "MTPE Mi Carrera (EDO 2025)",
       },
       {
         eje: "Tendencia global 2030",
         resumen:
-          "El mantenimiento físico, diagnóstico técnico, vehículos eléctricos y automatización industrial son resilientes frente a la IA.",
-        fuente: "WEF Future of Jobs 2025",
+          "Contexto global: grandes empresas proyectan crecimiento en roles técnicos de campo, energía y mantenimiento frente a tareas administrativas rutinarias.",
+        fuente: "WEF Future of Jobs 2025 (global)",
       },
       {
         eje: "Fuerza social",
         resumen:
-          "La sobreoferta universitaria en oficina contrasta con la escasez de técnicos calificados en planta, taller y campo.",
-        fuente: "OCDE · BID",
+          "La tasa de actividad en educación superior no universitaria alcanzó 78,4% en Perú (II Trim. 2026), frente a 63,7% en secundaria.",
+        fuente: "INEI (Empleo Nacional 2026)",
       },
     ],
     alertaHonesta:
-      "La remuneración formal depende del licenciamiento y equipamiento del instituto (solo 51 de 343 IESTP públicos están licenciados por MINEDU).",
+      "Verifica siempre el licenciamiento y equipamiento del instituto: al 1 de julio de 2026, el MINEDU registraba 51 institutos públicos licenciados (de 246 totales) frente a 343 IEST públicos reportados en 2025.",
     nivelIndependencia: {
       nivel: "Alta",
       resumen: "Permite abrir taller técnico especializado, servicio de mantenimiento o contratista eléctrico/automotriz.",

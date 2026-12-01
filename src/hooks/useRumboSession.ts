@@ -42,9 +42,18 @@ export function useRumboSession() {
         body: JSON.stringify(payload),
       });
 
-      const data = (await res.json()) as OrientarResponse & { error?: string };
+      const data = (await res.json()) as OrientarResponse & {
+        error?: string;
+        detalles?: string[];
+      };
       if (!res.ok) {
-        throw new Error(data.error || "No se pudo completar la orientación.");
+        const detail =
+          Array.isArray(data.detalles) && data.detalles[0]
+            ? ` (${data.detalles[0]})`
+            : "";
+        throw new Error(
+          `${data.error || "No se pudo completar la orientación."}${detail}`
+        );
       }
 
       setResult(data);

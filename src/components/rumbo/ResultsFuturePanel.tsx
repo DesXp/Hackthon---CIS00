@@ -40,14 +40,13 @@ export function ResultsFuturePanel({
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#86EFAC]">
               <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Estudio social y laboral · Perú 2030</span>
+              <span>Datos oficiales Perú + contexto global 2030</span>
             </span>
             <h2 className="mt-2.5 text-xl font-extrabold text-white sm:text-2xl">
-              Elige con el Perú de 2030 a la vista, no solo con el de hoy
+              Datos observados en Perú y contexto global de habilidades al 2030
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[#CBD5E1]">
-              Tres cambios reales que ya están moviendo qué carreras tienen
-              demanda sostenida y cuáles exigen especialización.
+              Separamos las cifras nacionales verificadas (INEI, MTPE Mi Carrera y MINEDU) de las expectativas globales de grandes empleadores (WEF 2025, no predicción local).
             </p>
           </div>
         </div>

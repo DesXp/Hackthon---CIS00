@@ -62,10 +62,13 @@ export function MethodologyDialog({
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                <strong>Catálogo base (Manantial · 40 opciones C01–C40):</strong> nombre, tipo, duración, requisitos, cursos, salidas laborales y <em>pensiones mensuales referenciales</em> (no tarifas oficiales).
+                <strong>Catálogo base (Manantial · 40 opciones C01–C40):</strong> nombre, tipo, duración, requisitos, cursos, salidas laborales y <em>pensiones mensuales referenciales</em> (la modalidad pública sin pensión no elimina gastos de admisión, materiales, pasajes ni titulación).
               </li>
               <li>
-                <strong>Señales de demanda Perú 2030 (capa separada, sin índices inventados):</strong> demanda formal peruana (<strong>MTPE Mi Carrera</strong>), transformación de empleos y habilidades al 2030 (<strong>WEF Future of Jobs 2025</strong>: +78M empleos netos y 39% habilidades en cambio), transición demográfica (<strong>INEI Boletín N.º 24</strong>: 60+ pasa de &gt;14% a ~24% al 2050) y contexto educativo (<strong>MINEDU / SUNEDU TUNI.PE / PRONABEC / OCDE</strong>).
+                <strong>Datos oficiales de Perú (capa verificada con alcance explícito):</strong> demanda formal proyectada en empresas privadas de 20+ trabajadores (<strong>MTPE Mi Carrera / EDO 2025</strong>), informalidad nacional 69,3% / juvenil 84,0% y tasa de actividad por nivel educativo (<strong>INEI Empleo Nacional, II Trim. 2026</strong>), transición demográfica 2040 / 24,1% al 2050 (<strong>INEI Lib1852 / CEPLAN</strong>) y licenciamiento + vacantes públicas (<strong>MINEDU 2025–2026</strong>: 51 institutos públicos licenciados de 246 totales; 343 IEST públicos con 48 000 vacantes sin pensión).
+              </li>
+              <li>
+                <strong>Contexto global de habilidades al 2030 (separado de Perú):</strong> <strong>WEF Future of Jobs Report 2025</strong> (encuesta a más de 1 000 grandes empleadores globales: 39% recambio de habilidades y +78M empleos netos). Se presenta solo como referencia global complementaria, no como predicción de empleo formal en Perú.
               </li>
             </ul>
           </section>

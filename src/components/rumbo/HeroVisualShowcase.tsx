@@ -13,12 +13,14 @@ import type { AudienceMode } from "@/components/LandingHero";
 
 interface HeroVisualShowcaseProps {
   audience: AudienceMode;
+  isAgentOpen?: boolean;
   publicCareersCount: number;
   totalCareers: number;
 }
 
 export function HeroVisualShowcase({
   audience,
+  isAgentOpen = false,
   publicCareersCount,
   totalCareers,
 }: HeroVisualShowcaseProps) {
@@ -26,7 +28,11 @@ export function HeroVisualShowcase({
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative flex flex-col items-center lg:col-span-5">
+    <div
+      className={`relative flex flex-col items-center ${
+        isAgentOpen ? "min-[1400px]:col-span-5" : "lg:col-span-5"
+      }`}
+    >
       <div className="relative w-full max-w-md pb-12 lg:pb-8">
         {/* Escena documental persistente con crossfade suave (cero parpadeo a vacío) */}
         <div className="relative h-[360px] overflow-hidden rounded-[22px] border border-white/20 bg-[#071228] shadow-2xl sm:h-[430px]">

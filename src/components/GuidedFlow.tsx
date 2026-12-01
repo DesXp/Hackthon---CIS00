@@ -36,6 +36,7 @@ import {
 import { buildGuidanceSnapshot } from "@/hooks/useGuidanceContext";
 import { useStudentMemory } from "@/hooks/useStudentMemory";
 import {
+  extractSafeFreeTokens,
   interestIdToLabel,
   interestLabelToId,
   skillIdToLabel,
@@ -231,13 +232,10 @@ export function GuidedFlow({
   function handleFinish(e: React.FormEvent) {
     e.preventDefault();
     const hasAutoeficacia = Object.keys(autoeficaciaScct).length > 0;
-    const horizonteTokens = horizonte2Anios
-      .split(/[,.;]+/)
-      .map((x) => x.trim())
-      .filter((x) => x.length >= 3);
-    const interesesLibres = Array.from(
-      new Set([...interesesSeleccionados, ...horizonteTokens])
-    ).slice(0, 10);
+    const horizonteTokens = extractSafeFreeTokens(horizonte2Anios, { minLen: 3, maxLen: 60, maxItems: 7 });
+    const interesesLibres = Array.from(new Set([...interesesSeleccionados, ...horizonteTokens]))
+      .map((item) => item.slice(0, 60))
+      .slice(0, 10);
 
     onSubmit({
       modo: "conversacional",
@@ -247,15 +245,15 @@ export function GuidedFlow({
       sondaScct: { polo: delegatedPole, motivo: sondaMotivo },
       autoeficaciaScct: hasAutoeficacia ? autoeficaciaScct : undefined,
       valorOcupacional,
-      horizonte2Anios: horizonte2Anios.trim(),
+      horizonte2Anios: horizonte2Anios.trim().slice(0, 300),
       interesesLibres,
-      fortalezasLibres: fortalezasSeleccionadas,
+      fortalezasLibres: fortalezasSeleccionadas.map((item) => item.slice(0, 60)).slice(0, 10),
       notas,
       contexto: {
-        ciudad,
-        presupuestoMensual,
-        preferencia,
-        preocupacion,
+        ciudad: ciudad.slice(0, 60),
+        presupuestoMensual: Math.min(10000, Math.max(0, Math.round(presupuestoMensual))),
+        preferencia: preferencia.slice(0, 120),
+        preocupacion: preocupacion.slice(0, 220),
         presionFamiliar,
       },
     });

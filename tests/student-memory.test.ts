@@ -10,8 +10,14 @@ import {
   loadOfficialCareers,
 } from "@/lib/data-loader";
 import {
+  buildChatQuickRouteSummary,
+  formatMissingFieldsGuide,
+} from "@/lib/chat-quick-route";
+import { OrientarInputSchema } from "@/lib/schemas";
+import {
   buildStudentMemorySummary,
   EMPTY_STUDENT_MEMORY,
+  extractSafeFreeTokens,
   extractStudentSignalsFromText,
   getStudentMemoryChips,
   mergeStudentMemory,
@@ -131,5 +137,137 @@ describe("student-memory (cero suposiciones + memoria compartida Zero-PII)", () 
     expect(extractStudentSignalsFromText("tengo 0 soles").presupuestoMensual).toBe(0);
     expect(extractStudentSignalsFromText("no tengo plata").presupuestoMensual).toBe(0);
     expect(extractStudentSignalsFromText("tengo 16 años y estoy en 5to").presupuestoMensual).toBeUndefined();
+  });
+
+  it("extractSafeFreeTokens divide mensajes largos de chat sin exceder 60 caracteres y pasa OrientarInputSchema", () => {
+    const longStarterPrompt =
+      "Quiero estudiar con opción pública S/ 0 o trabajar pronto desde mi región sin endeudar a mi familia";
+    const tokens = extractSafeFreeTokens(longStarterPrompt, {
+      minLen: 4,
+      maxLen: 60,
+      maxItems: 8,
+    });
+
+    expect(tokens.length).toBeGreaterThanOrEqual(2);
+    for (const token of tokens) {
+      expect(token.length).toBeLessThanOrEqual(60);
+    }
+
+    const parsed = OrientarInputSchema.safeParse({
+      modo: "conversacional",
+      turno1Triaje: "comparar",
+      horizonte2Anios: longStarterPrompt.slice(0, 260),
+      interesesLibres: tokens,
+      fortalezasLibres: [],
+      notas: {},
+      contexto: {
+        ciudad: "Lima",
+        presupuestoMensual: 0,
+        preferencia: "opción pública (S/ 0) o con beca",
+        preocupacion: "costos y presupuesto familiar",
+        presionFamiliar: false,
+      },
+    });
+    expect(parsed.success).toBe(true);
+  });
+
+  it("chat-grounding adapta el contexto a audiencia familia y entrega señales verificadas Perú 2030", () => {
+    const careers = loadOfficialCareers();
+    const enrichment = loadCareerEnrichment();
+    const routes = selectRelevantCatalogCareers("tecnología software", careers);
+
+    const { systemPrompt, userPrompt } = buildGroundedChatPrompts({
+      sanitizedQuestion: "¿Cómo cambia el mercado laboral al 2030?",
+      viewMode: "landing",
+      audience: "familia",
+      guidanceContext: "",
+      studentMemorySummary: "",
+      history: [],
+      routes,
+      enrichmentMap: enrichment.carreras,
+      ejesEtiquetas: [],
+      routeReasons: [],
+    });
+
+    expect(systemPrompt).toContain("padre, madre o tutor");
+    expect(userPrompt).toContain("Contexto oficial verificado");
+    expect(userPrompt).toContain("Independencia:");
+    expect(userPrompt).toContain("Exterior:");
+
+    const sources = new Set<string>();
+    const steps: { label: string; detail: string; status: "done" | "shield" }[] = [];
+    const reply2030 = buildDeterministicChatReply({
+      question: "¿Cómo cambia el mercado al 2030 con la IA?",
+      viewMode: "landing",
+      audience: "familia",
+      selectedRoutes: routes,
+      ejesEtiquetas: [],
+      routeReasons: [],
+      studentMemorySummary: "",
+      sources,
+      steps,
+    });
+    expect(reply2030).toContain("2030");
+    expect(reply2030).toContain("51 institutos públicos licenciados");
+    expect(reply2030).toContain("no predicción local de Perú");
+    expect(Array.from(sources).join(" ")).toContain("WEF");
+
+    const replyFamilyGreeting = buildDeterministicChatReply({
+      question: "hola",
+      viewMode: "landing",
+      audience: "familia",
+      selectedRoutes: routes,
+      ejesEtiquetas: [],
+      routeReasons: [],
+      studentMemorySummary: "",
+      sources: new Set(),
+      steps: [],
+    });
+    expect(replyFamilyGreeting).toContain("familias en Perú");
+    expect(replyFamilyGreeting).toContain("2030");
+  });
+
+  it("buildChatQuickRouteSummary detecta datos faltantes cuando solo hay Pública S/ 0 sin nada más y siempre entrega payload Zod válido", () => {
+    // Caso exacto: solo Pública S/ 0 sin intereses ni ciudad
+    const onlyBudget = buildChatQuickRouteSummary([], {
+      ...EMPTY_STUDENT_MEMORY,
+      presupuestoMensual: 0,
+      updatedAt: 1,
+    });
+    expect(onlyBudget).not.toBeNull();
+    expect(onlyBudget?.missingFields).toEqual(["interes", "ciudad"]);
+    expect(formatMissingFieldsGuide(onlyBudget?.missingFields ?? [])).toContain(
+      "1 tema de interés"
+    );
+    expect(OrientarInputSchema.safeParse(onlyBudget?.payload).success).toBe(true);
+
+    // Caso captura del usuario: fortaleza + carrera vista, pero sin presupuesto ni ciudad (y no revive chips borrados)
+    const partialWithOldMsg = buildChatQuickRouteSummary(
+      ["Quiero estudiar con opción pública S/ 0 o trabajar pronto desde mi región"],
+      {
+        ...EMPTY_STUDENT_MEMORY,
+        fortalezasIds: ["problem_solving"],
+        carrerasExploradas: [{ id: "C02", nombre: "Ciencia de Datos", area: "Tecnología" }],
+        updatedAt: 1,
+      }
+    );
+    expect(partialWithOldMsg).not.toBeNull();
+    expect(partialWithOldMsg?.confirmedBudget).toBeUndefined();
+    expect(partialWithOldMsg?.missingFields).toEqual(["presupuesto", "ciudad"]);
+    expect(OrientarInputSchema.safeParse(partialWithOldMsg?.payload).success).toBe(true);
+
+    // Caso completo: interés + presupuesto + ciudad -> 0 faltantes y 100% válido
+    const complete = buildChatQuickRouteSummary(
+      ["Quiero estudiar con opción pública S/ 0 o trabajar pronto desde mi región"],
+      {
+        ...EMPTY_STUDENT_MEMORY,
+        interesesIds: ["technology"],
+        presupuestoMensual: 0,
+        ciudad: "Lima",
+        updatedAt: 1,
+      }
+    );
+    expect(complete?.missingFields).toEqual([]);
+    expect(OrientarInputSchema.safeParse(complete?.payload).success).toBe(true);
   });
 });

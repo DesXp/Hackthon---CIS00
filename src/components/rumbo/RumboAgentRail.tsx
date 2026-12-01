@@ -5,12 +5,14 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ArrowUp, MessageCircle, Mic, MicOff, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
+import type { AudienceMode } from "@/components/LandingHero";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import { sanitizePii } from "@/lib/security";
 import { buildStudentMemorySummary, interestIdToLabel } from "@/lib/student-memory";
 import { useGuidanceContext } from "@/hooks/useGuidanceContext";
 import { useStudentMemory } from "@/hooks/useStudentMemory";
 import { useChatCareerAsk } from "@/hooks/useChatCareerAsk";
+import { useSpeechDictation } from "@/hooks/useSpeechDictation";
 import { ChatStarterPrompts, getProactiveGreeting, getSuggestedQuestions } from "@/components/rumbo/ChatStarterPrompts";
 import { ChatMemoryStrip } from "@/components/rumbo/ChatMemoryStrip";
 import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
@@ -19,6 +21,7 @@ import { ChatMessageList, type ChatMessage } from "@/components/rumbo/ChatMessag
 
 interface RumboAgentRailProps {
   viewMode: ViewMode;
+  audience?: AudienceMode;
   result: OrientarResponse | null;
   isOpen: boolean;
   hidePrimaryCta?: boolean;
@@ -28,49 +31,26 @@ interface RumboAgentRailProps {
   onGenerateRoutes?: (payload: OrientarInput) => void;
 }
 
-interface SpeechRecognitionLike {
-  lang: string;
-  interimResults: boolean;
-  maxAlternatives: number;
-  start: () => void;
-  stop: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
-  onend: (() => void) | null;
-}
-
 const MAX_TURNS = 15;
 const CHAT_STORAGE_KEY = "rumbo_chat_local_v1";
 
 function sanitizeSavedMessages(value: unknown): ChatMessage[] {
   if (!Array.isArray(value)) return [];
+  const validMotors = ["gemini", "openrouter", "determinista_csv", "circuit_breaker"];
   return value
     .slice(-20)
-    .filter(
-      (item): item is ChatMessage =>
-        typeof item === "object" &&
-        item !== null &&
-        typeof (item as ChatMessage).id === "string" &&
-        ((item as ChatMessage).role === "user" || (item as ChatMessage).role === "agent") &&
-        typeof (item as ChatMessage).text === "string"
-    )
-    .map((item) => {
-      const motor = ["gemini", "openrouter", "determinista_csv", "circuit_breaker"].includes(
-        item.motor ?? ""
-      )
-        ? item.motor
-        : undefined;
-      return {
-        id: item.id.slice(0, 80),
-        role: item.role,
-        text: sanitizePii(item.text).sanitizedText,
-        motor,
-      };
-    });
+    .filter((i): i is ChatMessage => Boolean(i && typeof i === "object" && typeof (i as ChatMessage).id === "string" && ((i as ChatMessage).role === "user" || (i as ChatMessage).role === "agent") && typeof (i as ChatMessage).text === "string"))
+    .map((i) => ({
+      id: i.id.slice(0, 80),
+      role: i.role,
+      text: sanitizePii(i.text).sanitizedText,
+      motor: validMotors.includes(i.motor ?? "") ? i.motor : undefined,
+    }));
 }
 
 export function RumboAgentRail({
   viewMode,
+  audience = "estudiante",
   result,
   isOpen,
   hidePrimaryCta = false,
@@ -95,21 +75,13 @@ export function RumboAgentRail({
   const [turnCount, setTurnCount] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [listening, setListening] = useState(false);
+  const { listening, toggleVoiceInput } = useSpeechDictation(setInput);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [latestLiveAgentId, setLatestLiveAgentId] = useState<string | null>(null);
   const [chatReady, setChatReady] = useState(false);
   const guidanceSnapshot = useGuidanceContext();
-  const {
-    memory: studentMemory,
-    patchMemory,
-    ingestChatText,
-    removeChip,
-    clearMemory,
-  } = useStudentMemory();
+  const { memory: studentMemory, patchMemory, ingestChatText, recordExploredCareer, removeChip, clearMemory } = useStudentMemory();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
-  const lastAnimatedModeRef = useRef<string>("");
 
   useEffect(() => {
     try {
@@ -118,6 +90,7 @@ export function RumboAgentRail({
         const restored = sanitizeSavedMessages(JSON.parse(saved));
         setMessages(restored);
         setTurnCount(restored.filter((message) => message.role === "user").length);
+        if (restored.length > 0) setShowSuggestions(false);
       }
     } catch {
       // La conversación sigue disponible durante esta visita si el almacenamiento falla.
@@ -128,6 +101,7 @@ export function RumboAgentRail({
     const clearChat = () => {
       setMessages([]);
       setTurnCount(0);
+      setShowSuggestions(true);
       clearMemory();
       try {
         window.localStorage.removeItem(CHAT_STORAGE_KEY);
@@ -156,84 +130,16 @@ export function RumboAgentRail({
   }, [chatReady, messages]);
 
   const greetingText = useMemo(
-    () => getProactiveGreeting(viewMode, result, guidanceSnapshot),
-    [viewMode, result, guidanceSnapshot]
+    () => getProactiveGreeting(viewMode, result, guidanceSnapshot, audience),
+    [viewMode, result, guidanceSnapshot, audience]
   );
-
-  // Typewriter suave solo al abrir o cambiar de vista; dentro de los pasos actualiza al instante
-  const [typedGreeting, setTypedGreeting] = useState("");
-  const isTypingGreeting = isOpen && typedGreeting.length < greetingText.length;
-
-  useEffect(() => {
-    if (!isOpen) {
-      lastAnimatedModeRef.current = "";
-      return;
-    }
-    const modeSignature = `${viewMode}:${result ? "with-result" : "no-result"}`;
-    if (reduceMotion || lastAnimatedModeRef.current === modeSignature) {
-      setTypedGreeting(greetingText);
-      lastAnimatedModeRef.current = modeSignature;
-      return;
-    }
-    lastAnimatedModeRef.current = modeSignature;
-    setTypedGreeting("");
-    let idx = 0;
-    const interval = window.setInterval(() => {
-      idx += 2;
-      if (idx >= greetingText.length) {
-        setTypedGreeting(greetingText);
-        window.clearInterval(interval);
-      } else {
-        setTypedGreeting(greetingText.slice(0, idx));
-      }
-    }, 22);
-    return () => window.clearInterval(interval);
-  }, [greetingText, isOpen, reduceMotion, viewMode, result]);
 
   const suggestedQuestions = useMemo(
-    () => getSuggestedQuestions(viewMode, Boolean(result), guidanceSnapshot),
-    [viewMode, result, guidanceSnapshot]
+    () => getSuggestedQuestions(viewMode, Boolean(result), guidanceSnapshot, audience),
+    [viewMode, result, guidanceSnapshot, audience]
   );
 
-  function toggleVoiceInput() {
-    if (listening) {
-      recognitionRef.current?.stop();
-      setListening(false);
-      return;
-    }
-
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const RecognitionCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
-    if (!RecognitionCtor) {
-      toast.info("Tu navegador no soporta dictado por voz. Escribe tu pregunta abajo.");
-      return;
-    }
-
-    try {
-      const recognition = new RecognitionCtor();
-      recognition.lang = "es-PE";
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-          setInput(transcript);
-        }
-      };
-      recognition.onerror = () => setListening(false);
-      recognition.onend = () => setListening(false);
-      recognitionRef.current = recognition;
-      setListening(true);
-      recognition.start();
-    } catch {
-      setListening(false);
-    }
-  }
-
-  async function sendQuestion(text: string) {
+  async function sendQuestion(text: string, focusCareerId?: string) {
     const sanitized = sanitizePii(text.trim());
     const clean = sanitized.sanitizedText;
     if (!clean || loading || turnCount >= MAX_TURNS) return;
@@ -244,6 +150,7 @@ export function RumboAgentRail({
     const nextTurn = turnCount + 1;
     setTurnCount(nextTurn);
     setInput("");
+    setLatestLiveAgentId(null);
     setLoading(true);
     setShowSuggestions(false);
 
@@ -278,15 +185,22 @@ export function RumboAgentRail({
 
     const startedAt = Date.now();
     try {
+      const exploredIds = Array.from(
+        new Set([
+          ...(focusCareerId ? [focusCareerId] : []),
+          ...updatedMemory.carrerasExploradas.map((c) => c.id),
+        ])
+      ).slice(0, 6);
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: clean,
           viewMode,
+          audience,
           guidanceContext: guidanceSnapshot?.summary ?? "",
           studentMemorySummary: buildStudentMemorySummary(updatedMemory),
-          exploredCareerIds: updatedMemory.carrerasExploradas.map((c) => c.id),
+          exploredCareerIds: exploredIds,
           careerIds: result ? result.rutas.map((r) => r.carreraId) : [],
           ...(confirmedCiudad ? { ciudad: confirmedCiudad } : {}),
           ...(confirmedPresupuesto !== undefined
@@ -311,8 +225,8 @@ export function RumboAgentRail({
           : data.error ?? "No pude procesar tu consulta. Intenta nuevamente.";
 
       const elapsed = Date.now() - startedAt;
-      if (!reduceMotion && elapsed < 380) {
-        await new Promise((resolve) => window.setTimeout(resolve, 380 - elapsed));
+      if (!reduceMotion && elapsed < 750) {
+        await new Promise((resolve) => window.setTimeout(resolve, 750 - elapsed));
       }
 
       const agentId = `a-${Date.now() + 1}`;
@@ -343,9 +257,12 @@ export function RumboAgentRail({
     }
   }
 
-  useChatCareerAsk((prompt) => {
+  useChatCareerAsk((prompt, detail) => {
+    if (detail.careerId && detail.careerArea) {
+      recordExploredCareer({ id: detail.careerId, nombre: detail.careerName, area: detail.careerArea });
+    }
     onOpenChange(true);
-    void sendQuestion(prompt);
+    void sendQuestion(prompt, detail.careerId);
   });
 
   const primaryCta =
@@ -359,16 +276,34 @@ export function RumboAgentRail({
     <>
       <AnimatePresence>
         {isOpen && (
-          <motion.aside
-            initial={reduceMotion ? false : { x: "100%", opacity: 0.6 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { x: "100%", opacity: 0.6 }}
-            transition={{ duration: 0.28, ease: [0.19, 1, 0.22, 1] }}
-            aria-label="Agente Orientador IA Rumbo"
-            className="no-print fixed top-0 right-0 bottom-0 z-50 flex w-full max-w-[356px] flex-col border-l-2 border-[#0F766E]/25 bg-[#F2F9F7] shadow-2xl xl:max-w-[368px]"
-          >
-            {/* Cabecera diferenciada Verde Petróleo: separa al instante el chat IA del lienzo principal */}
-            <div className="flex items-center justify-between border-b border-[#0D4F4B] bg-[#0F5E59] px-5 py-3.5 text-white">
+          <>
+            {/* Fondo atenuado en móvil, tablet y portátil compacto (< 1280px): nunca aplasta el contenido */}
+            <motion.div
+              key="rumbo-chat-scrim"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              aria-hidden="true"
+              onClick={() => onOpenChange(false)}
+              className="no-print fixed inset-0 z-40 bg-[#0B1B3A]/45 backdrop-blur-[2px] xl:hidden"
+            />
+            <motion.aside
+              key="rumbo-chat-drawer"
+              initial={reduceMotion ? false : { opacity: 0.65, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
+              transition={{ duration: 0.22, ease: [0.19, 1, 0.22, 1] }}
+              aria-label="Agente Orientador IA Rumbo"
+              className="no-print fixed inset-x-0 bottom-0 z-50 flex h-[84dvh] max-h-[700px] w-full flex-col overflow-hidden rounded-t-[24px] border-t-2 border-[#0F766E]/30 bg-[#F2F9F7] shadow-2xl md:inset-x-auto md:top-0 md:right-0 md:bottom-0 md:h-auto md:max-h-none md:max-w-[380px] md:rounded-none md:border-t-0 md:border-l-2 xl:max-w-[360px]"
+            >
+              {/* Indicador visual de bottom-sheet solo en smartphones (< 768px) */}
+              <div className="flex justify-center bg-[#0F5E59] pt-2 pb-0.5 md:hidden" aria-hidden="true">
+                <span className="h-1 w-10 rounded-full bg-white/35" />
+              </div>
+
+              {/* Cabecera diferenciada Verde Petróleo */}
+              <div className="flex items-center justify-between border-b border-[#0D4F4B] bg-[#0F5E59] px-4 py-2.5 text-white md:px-5 md:py-3.5">
               <div>
                 <p className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-white">
                   <span>Rumbo</span>
@@ -430,45 +365,46 @@ export function RumboAgentRail({
             {/* Historial confirmado en vivo (solo muestra lo que el estudiante compartió) */}
             <ChatMemoryStrip memory={studentMemory} onRemoveChip={removeChip} />
 
-            {/* Pill de voz centrada ("Hablar con Rumbo") */}
-            <div className="flex justify-center px-5 pt-3.5 pb-1.5">
-              <button
-                type="button"
-                onClick={toggleVoiceInput}
-                aria-pressed={listening}
-                className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-xs font-bold transition-all ${
-                  listening
-                    ? "border-[#0F766E] bg-[#CCFBF1] text-[#0F5E59] shadow-sm"
-                    : "border-[#99E2D8] bg-white text-[#115E59] shadow-xs hover:border-[#0F766E] hover:bg-[#E6F5F2]"
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                    listening ? "bg-[#0F766E] text-white" : "bg-[#E6F5F2] text-[#0F766E]"
+            {/* Pill de voz centrada solo antes de conversar o mientras dicta (libera altura al leer) */}
+            {(messages.length === 0 || listening) && (
+              <div className="flex justify-center px-4 pt-2.5 pb-1 lg:px-5 lg:pt-3">
+                <button
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  aria-pressed={listening}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all ${
+                    listening
+                      ? "border-[#0F766E] bg-[#CCFBF1] text-[#0F5E59] shadow-sm"
+                      : "border-[#99E2D8] bg-white text-[#115E59] shadow-xs hover:border-[#0F766E] hover:bg-[#E6F5F2]"
                   }`}
                 >
-                  {listening ? (
-                    <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                </span>
-                <span>{listening ? "Escuchando tu consulta..." : "Hablar con Rumbo"}</span>
-              </button>
-            </div>
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full ${
+                      listening ? "bg-[#0F766E] text-white" : "bg-[#E6F5F2] text-[#0F766E]"
+                    }`}
+                  >
+                    {listening ? (
+                      <MicOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span>{listening ? "Escuchando tu consulta..." : "Hablar con Rumbo"}</span>
+                </button>
+              </div>
+            )}
 
             {/* Área de conversación limpia y diferenciada */}
             <ChatMessageList
               scrollRef={scrollRef}
-              typedGreeting={typedGreeting}
-              isTypingGreeting={isTypingGreeting}
+              greetingText={greetingText}
               messages={messages}
               loading={loading}
               latestLiveAgentId={latestLiveAgentId}
             />
 
             {/* Bloque inferior con identidad Teal diferenciada del lienzo principal */}
-            <div className="space-y-3 border-t border-[#CBEAE4] bg-[#E8F6F3] px-5 pt-3 pb-4">
+            <div className="space-y-2.5 border-t border-[#CBEAE4] bg-[#E8F6F3] px-4 pt-2.5 pb-3 lg:space-y-3 lg:px-5 lg:pt-3 lg:pb-4">
               {showSuggestions && (
                 <ChatStarterPrompts
                   questions={suggestedQuestions}
@@ -504,15 +440,24 @@ export function RumboAgentRail({
               )}
 
               {!hidePrimaryCta && (
-                <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={primaryCta.action}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0F766E]/45 bg-[#D4F0EA] px-3.5 py-1.5 text-xs font-bold text-[#0F5E59] transition-colors hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0F766E]/45 bg-[#D4F0EA] px-3 py-1 text-xs font-bold text-[#0F5E59] transition-colors hover:border-[#0F766E] hover:bg-[#0F766E] hover:text-white"
                   >
                     <span>{primaryCta.label}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
+                  {!showSuggestions && (
+                    <button
+                      type="button"
+                      onClick={() => setShowSuggestions(true)}
+                      className="cursor-pointer rounded-md px-2 py-1 text-xs font-semibold text-[#0F5E59] hover:bg-[#CCFBF1]/70"
+                    >
+                      Ver ideas
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -529,6 +474,7 @@ export function RumboAgentRail({
                 <input
                   id="rumbo-agent-input"
                   type="text"
+                  autoComplete="off"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   disabled={loading || turnCount >= MAX_TURNS}
@@ -574,6 +520,7 @@ export function RumboAgentRail({
               </p>
             </div>
           </motion.aside>
+          </>
         )}
       </AnimatePresence>
 
@@ -595,7 +542,7 @@ export function RumboAgentRail({
             transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}
             onClick={() => onOpenChange(true)}
             aria-label="Abrir Agente IA Rumbo"
-            className="no-print fixed right-5 bottom-5 z-40 flex cursor-pointer items-center gap-2.5 rounded-full border border-[#0D4F4B] bg-[#0F766E] px-4 py-3 text-sm font-bold text-white shadow-xl ring-2 ring-white/80 transition-transform hover:scale-[1.03] hover:bg-[#115E59]"
+            className="no-print fixed right-4 bottom-4 z-40 flex cursor-pointer items-center gap-2 rounded-full border border-[#0D4F4B] bg-[#0F766E] px-3.5 py-2.5 text-xs font-bold text-white shadow-xl ring-2 ring-white/80 transition-transform hover:scale-[1.03] hover:bg-[#115E59] sm:right-5 sm:bottom-5 sm:gap-2.5 sm:px-4 sm:py-3 sm:text-sm"
           >
             <MessageCircle className="h-4 w-4 text-[#99F6E4]" aria-hidden="true" />
             <span>Pregúntale a Rumbo</span>

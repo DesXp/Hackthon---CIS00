@@ -75,21 +75,26 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
       if (Date.now() < scrollLockUntilRef.current) return;
 
       const offset = 180;
-      let current: TrackedLandingSection = "inicio";
-
-      for (const id of TRACKED_SECTIONS) {
+      const measured = TRACKED_SECTIONS.map((id) => {
         const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= offset) {
-          current = id;
+        return el ? { id, top: el.getBoundingClientRect().top } : null;
+      })
+        .filter((item): item is { id: TrackedLandingSection; top: number } => Boolean(item))
+        .sort((a, b) => a.top - b.top);
+
+      let current: TrackedLandingSection = measured[0]?.id ?? "inicio";
+      for (const item of measured) {
+        if (item.top <= offset) {
+          current = item.id;
         }
       }
 
       if (
+        measured.length > 0 &&
         window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40
+          document.documentElement.scrollHeight - 40
       ) {
-        current = "evidencia";
+        current = measured[measured.length - 1].id;
       }
 
       setActiveSection(current);
@@ -102,7 +107,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
       window.removeEventListener("scroll", syncActiveSection);
       window.removeEventListener("resize", syncActiveSection);
     };
-  }, [viewMode]);
+  }, [viewMode, audience]);
 
   const {
     result,
@@ -139,7 +144,8 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
       return;
     }
 
-    if (sectionId === "para-familias") {
+    const switchingToFamily = sectionId === "para-familias" && audience !== "familia";
+    if (switchingToFamily) {
       setAudience("familia");
     }
 
@@ -162,7 +168,11 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
 
     if (viewMode !== "landing") {
       setViewMode("landing");
-      setTimeout(scrollTarget, 80);
+      setTimeout(scrollTarget, 90);
+    } else if (switchingToFamily) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(scrollTarget);
+      });
     } else {
       scrollTarget();
     }
@@ -188,7 +198,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   return (
     <div
       className={`flex min-h-screen flex-col bg-[#F8FAFC] transition-[padding] duration-300 ${
-        agentOpen ? "lg:pr-[356px] xl:pr-[368px]" : ""
+        agentOpen ? "xl:pr-[360px]" : ""
       }`}
     >
       <Toaster position="bottom-left" richColors closeButton />
@@ -255,6 +265,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
 
       <RumboAgentRail
         viewMode={viewMode}
+        audience={audience}
         result={result}
         isOpen={agentOpen}
         onOpenChange={handleAgentOpenChange}

@@ -207,43 +207,47 @@ const SEMANTIC_ALIASES: Record<string, string[]> = {
 
 export const PERU_EVIDENCE_METRICS: readonly PeruEvidenceMetric[] = [
   {
-    id: "aspiracion-culminacion",
-    headline: "91% vs. 40% / 19%",
-    label: "Aspiración frente a culminación a tiempo",
+    id: "informalidad-juvenil",
+    headline: "69,3% · 84,0%",
+    label: "Informalidad laboral nacional y juvenil en Perú",
     detail:
-      "91% de escolares peruanos de 15 años aspira a estudios superiores, pero la culminación oportuna cae a 40% en universidad y 19% en carreras técnicas.",
-    caveat: "Además, 39% sigue sin claridad vocacional pese a que 64% ya hizo un test tradicional.",
-    source: "OCDE · Education and Skills in Peru (2026) / PISA 2022",
-    tone: "navy",
-  },
-  {
-    id: "demanda-tecnica",
-    headline: "65% vs. 31–35%",
-    label: "Demanda laboral técnica vs. matrícula",
-    detail:
-      "65% de las vacantes proyectadas busca perfiles técnicos, pero apenas 31%–35% de estudiantes se matricula en educación tecnológica.",
-    caveat: "Matiz clave: solo 51 de 343 IESTP públicos (14.9%) cuentan con licenciamiento MINEDU; revisar calidad es indispensable.",
-    source: "PRONABEC RDE 033-2026 · MTPE EDO · MINEDU",
-    tone: "green",
-  },
-  {
-    id: "economia-desinformacion",
-    headline: "55.1% y solo 13%",
-    label: "Abandono económico y baja consulta de salidas",
-    detail:
-      "55.1% de quienes interrumpen estudios superiores lo hace por barreras económicas o necesidad de trabajar; solo 13% revisa salidas laborales al elegir.",
-    caveat: "En Perú, 61% del costo terciario recae en las familias y mudarse de región ronda ~S/ 1,260/mes de manutención.",
-    source: "BID (2025 / ENAHO) · Banco Mundial / SENAJU · PRONABEC",
+      "Entre julio de 2025 y junio de 2026, 69,3% de los trabajadores tuvo empleo informal (63,7% urbano y 84,0% rural), y subió a 84,0% en jóvenes de 14 a 24 años.",
+    caveat:
+      "Por eso conviene comparar opciones con demanda formal documentada antes de comprometer años y presupuesto.",
+    source: "INEI · Boletín de Empleo Nacional (II Trim. 2026)",
     tone: "amber",
   },
   {
-    id: "impacto-familia",
-    headline: "+8% retorno · 1.48x",
-    label: "Efecto de informar a jóvenes y familias juntos",
+    id: "participacion-superior",
+    headline: "78,4% y 75,4%",
+    label: "Mayor participación laboral con estudios superiores",
     detail:
-      "Entregar información clara sobre costos y salidas a estudiantes y padres elevó el retorno esperado (+8%) y redujo la deserción desde el primer año en Perú.",
-    caveat: "Conversar en casa con datos a los 15 años reduce 1.48x el riesgo de quedar sin estudio ni empleo a los 25.",
-    source: "MineduLAB / J-PAL / Banco Mundial · OCDE",
+      "En el II Trimestre de 2026, la tasa de actividad laboral alcanzó 78,4% en educación superior no universitaria y 75,4% en universitaria, frente a 63,7% en secundaria.",
+    caveat:
+      "Tanto la ruta técnica (3 años) como la universitaria amplían la participación laboral frente a culminar solo secundaria.",
+    source: "INEI · Boletín de Empleo Nacional (II Trim. 2026)",
+    tone: "navy",
+  },
+  {
+    id: "licenciamiento-demanda",
+    headline: "51 públicos · 48 000 vacantes",
+    label: "Institutos licenciados MINEDU y demanda formal MTPE",
+    detail:
+      "Al 1 de julio de 2026, el MINEDU registraba 246 institutos licenciados (51 públicos y 195 privados), frente a 343 IEST públicos con 48 000 vacantes sin pensión en 2025-I.",
+    caveat:
+      "En 2025, empresas privadas formales (20+ trabajadores) proyectaron mayor demanda técnica en Gestión, Mecánica/Metalúrgica, Marketing, Contabilidad y Sistemas (MTPE Mi Carrera).",
+    source: "MINEDU (2025–2026) · MTPE Mi Carrera (EDO 2025)",
+    tone: "green",
+  },
+  {
+    id: "demografia-hogar",
+    headline: "2040 · 24,1% y 30%",
+    label: "Envejecimiento en Perú y peso del gasto familiar",
+    detail:
+      "El INEI proyecta que en 2040 las personas de 60+ años superarán a menores de 15 y llegarán a 24,1% en 2050; a nivel mundial, las familias cubren en promedio 30% del gasto educativo.",
+    caveat:
+      "El costo de estudiar y las responsabilidades del hogar influyen en la continuidad; revisar opciones públicas sin pensión y becas ayuda a decidir con calma.",
+    source: "INEI (Lib1852) · CEPLAN · UNESCO (2020/2022)",
     tone: "orange",
   },
 ];
@@ -253,7 +257,8 @@ export const METHOD_PILLARS = [
     title: "Datos oficiales sin alterar",
     summary:
       "Las 40 carreras, su duración y rangos de pensión se consultan directamente del catálogo base del proyecto. La IA nunca inventa carreras ni cambia montos.",
-    detail: "Los sueldos iniciales y tendencias 2024–2028 se muestran como capa referencial con su fuente (MTPE / WEF).",
+    detail:
+      "Los sueldos iniciales referenciales (MTPE Mi Carrera) y las tendencias globales de habilidades al 2030 (WEF 2025) se muestran en capas separadas con su alcance y fuente.",
   },
   {
     title: "Exploración trazable en 4–5 min",

@@ -14,22 +14,22 @@ const DIFFERENTIATORS = [
   {
     title: "Explica el porqué en lenguaje simple",
     detail:
-      "Conecta tus intereses y fortalezas reales con cada carrera, sin veredictos cerrados ni jerga psicológica.",
+      "Conecta tus intereses y fortalezas declaradas con cada carrera, sin veredictos cerrados ni jerga psicológica.",
   },
   {
-    title: "Costos reales en soles (S/) sin sorpresas",
+    title: "Costos referenciales en soles (S/) con contexto",
     detail:
-      "Compara opción pública S/ 0, privada y mudanza regional antes de comprometer el presupuesto familiar.",
+      "Compara modalidad pública sin pensión mensual, pensiones privadas y manutención por mudanza antes de decidir.",
   },
   {
-    title: "Prueba gratis 7 días antes de elegir",
+    title: "Actividades prácticas gratuitas (7 días)",
     detail:
-      "Cada ruta incluye un micro-reto práctico para comprobar si la carrera realmente te da energía.",
+      "Cada ruta sugiere un micro-reto exploratorio gratuito para conocer de qué trata la carrera antes de postular.",
   },
   {
-    title: "Conversación en casa en 15 minutos",
+    title: "Guía breve para conversar en casa",
     detail:
-      "Modo Familia reúne datos verificados y preguntas concretas para decidir juntos, sin presión ni peleas.",
+      "Modo Familia ordena datos verificados y preguntas concretas para conversar con calma en alrededor de 15 minutos.",
   },
 ] as const;
 
@@ -47,17 +47,17 @@ export function LandingFutureHooksBand({
         <div className="mx-auto max-w-3xl text-center">
           <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
             <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Estudio social y laboral · Perú 2030</span>
+            <span>Datos oficiales Perú + contexto global 2030</span>
           </span>
           <h2 className="text-2xl font-extrabold tracking-tight text-[#0B1B3A] sm:text-3xl lg:text-4xl">
             {audience === "familia"
-              ? "El mercado laboral ya cambió: conoce el Perú de 2030 para orientar mejor a tu hijo"
-              : "Elige con el Perú de 2030 a la vista, no solo con las carreras de moda"}
+              ? "Datos oficiales del Perú y tendencias globales para orientar mejor a tu hijo"
+              : "Elige con datos oficiales de Perú y tendencias globales a la vista"}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#475569] sm:text-lg">
             {audience === "familia"
-              ? "Las reglas del trabajo de hoy no son las de hace 20 años. Estas 3 tendencias reales te ayudan a apoyarlo con criterio, tranquilidad y datos verificados."
-              : "Tres cambios reales ya están moviendo qué carreras crecen y cuáles requieren especializarse. Rumbo cruza tus intereses y fortalezas con este panorama."}
+              ? "Separamos los datos observados en Perú (INEI, MTPE y MINEDU) del contexto global de habilidades al 2030 (WEF) para conversar en casa con criterio."
+              : "Separamos lo observado en el mercado peruano (INEI, MTPE y MINEDU) de las tendencias globales de habilidades al 2030 (WEF) para que explores con claridad."}
           </p>
         </div>
 

@@ -30,6 +30,7 @@ export type AudienceMode = "estudiante" | "familia";
 
 interface LandingHeroProps {
   audience: AudienceMode;
+  isAgentOpen?: boolean;
   onAudienceChange: (mode: AudienceMode) => void;
   totalCareers: number;
   publicCareersCount: number;
@@ -76,6 +77,7 @@ const HOW_IT_WORKS_STEPS = [
 
 export function LandingHero({
   audience,
+  isAgentOpen = false,
   onAudienceChange,
   totalCareers,
   publicCareersCount,
@@ -87,7 +89,7 @@ export function LandingHero({
 
   return (
     <div className="no-print">
-      <LandingSectionNav />
+      <LandingSectionNav audience={audience} isAgentOpen={isAgentOpen} />
       {/* BANDA 1: HERO DINÁMICO OSCURO (#0B1B3A) CON RETRATO DOCUMENTAL PERUANO */}
       <section
         id="inicio"
@@ -112,8 +114,14 @@ export function LandingHero({
           }}
         />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-14">
-          <div className="lg:col-span-7">
+        <div
+          className={`relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-28 ${
+            isAgentOpen
+              ? "min-[1400px]:grid-cols-12 min-[1400px]:gap-14"
+              : "lg:grid-cols-12 lg:gap-14"
+          }`}
+        >
+          <div className={isAgentOpen ? "min-[1400px]:col-span-7" : "lg:col-span-7"}>
             {/* Switch Estudiante / Padre-Madre con píldora elástica layoutId */}
             <div
               role="tablist"
@@ -162,14 +170,14 @@ export function LandingHero({
               >
                 <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
                   {audience === "estudiante"
-                    ? "Descubre 3 caminos reales para tu 2030, ninguno es definitivo."
-                    : "Acompaña el futuro de tu hijo entendiendo cómo cambia el mercado."}
+                    ? "Explora 3 caminos reales para empezar, con información clara."
+                    : "Acompaña el futuro de tu hijo entendiendo el mercado actual."}
                 </h1>
 
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#E2E8F0]">
                   {audience === "estudiante"
-                    ? "Descubre tus intereses y fortalezas en 4–5 min, sin registro. Compara opciones universitarias y técnicas de 3 años con costos reales en soles y pruébalas gratis 7 días."
-                    : `Conoce qué carreras crecen rumbo al 2030, cómo orientarlo sin presiones y calcula costos reales en soles (${publicCareersCount} de ${totalCareers} opciones tienen modalidad pública S/ 0).`}
+                    ? "Explora tus intereses y fortalezas en 4–5 min, sin registro. Compara opciones universitarias y técnicas de 3 años con costos referenciales en soles y actividades prácticas gratuitas."
+                    : `Revisa la demanda formal en Perú, qué habilidades globales cambian al 2030 y compara costos referenciales en soles (${publicCareersCount} de ${totalCareers} opciones del catálogo tienen modalidad pública sin pensión mensual).`}
                 </p>
               </motion.div>
             </div>
@@ -219,6 +227,7 @@ export function LandingHero({
           {/* Escena documental y tarjeta flotante dinámica (Estudiante vs. Familia) */}
           <HeroVisualShowcase
             audience={audience}
+            isAgentOpen={isAgentOpen}
             publicCareersCount={publicCareersCount}
             totalCareers={totalCareers}
           />
@@ -266,7 +275,7 @@ export function LandingHero({
                 de {totalCareers}
               </p>
               <p className="mt-1.5 max-w-[240px] text-sm font-bold text-[#475569]">
-                Con opción en universidad o instituto público (S/ 0 pensión)
+                Del catálogo con modalidad pública sin pensión mensual (sujeto a admisión y gastos propios)
               </p>
             </motion.div>
 

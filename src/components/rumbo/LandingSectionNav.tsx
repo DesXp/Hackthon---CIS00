@@ -1,38 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { AudienceMode } from "@/components/LandingHero";
 
-const sections = [
-  ["#inicio", "Inicio", "inicio"],
-  ["#catalogo", "Carreras", "catalogo"],
-  ["#como-funciona", "Cómo funciona", "como-funciona"],
-  ["#para-familias", "Modo Familia", "para-familias"],
-  ["#evidencia", "Estudios y FAQ", "evidencia"],
-] as const;
+type SectionNavItem = readonly [href: string, label: string, id: string];
 
-export function LandingSectionNav() {
+/**
+ * Navegación de progreso no intrusiva:
+ * 1) Línea superior de lectura (2.5px) visible en todos los viewports sin ocupar espacio.
+ * 2) Rail vertical minimalista de puntos en pantallas amplias (solo 26px de ancho,
+ *    con etiqueta flotante solo al pasar el cursor o enfocar: 0 colisiones con el contenido).
+ */
+export function LandingSectionNav({
+  audience = "estudiante",
+  isAgentOpen = false,
+}: {
+  audience?: AudienceMode;
+  isAgentOpen?: boolean;
+}) {
+  const sections = useMemo<readonly SectionNavItem[]>(
+    () =>
+      audience === "familia"
+        ? [
+            ["#inicio", "Inicio", "inicio"],
+            ["#para-familias", "Modo Familia", "para-familias"],
+            ["#como-funciona", "Cómo funciona", "como-funciona"],
+            ["#catalogo", "Carreras", "catalogo"],
+            ["#evidencia", "Estudios y FAQ", "evidencia"],
+          ]
+        : [
+            ["#inicio", "Inicio", "inicio"],
+            ["#como-funciona", "Cómo funciona", "como-funciona"],
+            ["#para-familias", "Modo Familia", "para-familias"],
+            ["#catalogo", "Carreras", "catalogo"],
+            ["#evidencia", "Estudios y FAQ", "evidencia"],
+          ],
+    [audience]
+  );
+
   const [activeSection, setActiveSection] = useState<string>("inicio");
   const [visible, setVisible] = useState<boolean>(false);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
 
   useEffect(() => {
     function updateActiveSection() {
-      setVisible(window.scrollY > 420);
-      const offset = 180;
-      let current: string = "inicio";
+      const scrollY = window.scrollY;
+      setVisible(scrollY > 420);
 
-      for (const [, , id] of sections) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= offset) {
-          current = id;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, scrollY / maxScroll)));
+
+      const offset = 180;
+      const measured = sections
+        .map(([, , id]) => {
+          const el = document.getElementById(id);
+          return el ? { id, top: el.getBoundingClientRect().top } : null;
+        })
+        .filter((item): item is { id: string; top: number } => Boolean(item))
+        .sort((a, b) => a.top - b.top);
+
+      let current: string = measured[0]?.id ?? "inicio";
+      for (const item of measured) {
+        if (item.top <= offset) {
+          current = item.id;
         }
       }
 
       if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40
+        measured.length > 0 &&
+        window.innerHeight + scrollY >=
+          document.documentElement.scrollHeight - 40
       ) {
-        current = sections[sections.length - 1][2];
+        current = measured[measured.length - 1].id;
       }
 
       setActiveSection(current);
@@ -47,41 +89,61 @@ export function LandingSectionNav() {
       window.removeEventListener("resize", updateActiveSection);
       window.removeEventListener("hashchange", updateActiveSection);
     };
-  }, []);
+  }, [sections]);
 
   return (
-    <nav
-      aria-label="Secciones de esta página"
-      aria-hidden={!visible}
-      className={`fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 transition-opacity duration-200 min-[1720px]:block ${
-        visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
-      }`}
-    >
-      <div className="w-40 rounded-2xl border border-[#E2E8F0] bg-white/95 p-2 shadow-lg backdrop-blur-md">
-        <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">
-          En esta página
-        </p>
-        <div className="flex flex-col gap-1">
-          {sections.map(([href, label, id]) => {
-            const active = activeSection === id;
-            return (
-              <a
-                key={href}
-                href={href}
-                onClick={() => setActiveSection(id)}
-                aria-current={active ? "location" : undefined}
-                className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-[#1D4ED8] ${
+    <>
+      {/* Línea sutil de progreso de lectura arriba (0 colisiones en cualquier pantalla) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-40 h-[2.5px] bg-transparent"
+      >
+        <div
+          className="h-full origin-left bg-[#F25C1F] transition-transform duration-100 ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
+      {/* Rail vertical compacto de puntos en el borde izquierdo (solo cuando hay margen real) */}
+      <nav
+        aria-label="Secciones de esta página"
+        aria-hidden={!visible}
+        className={`fixed top-1/2 left-3 z-20 hidden -translate-y-1/2 flex-col items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white/90 px-1.5 py-2.5 shadow-sm backdrop-blur-md transition-opacity duration-200 ${
+          isAgentOpen ? "min-[1760px]:flex" : "min-[1440px]:flex"
+        } ${
+          visible
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      >
+        {sections.map(([href, label, id]) => {
+          const active = activeSection === id;
+          return (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setActiveSection(id)}
+              aria-label={label}
+              aria-current={active ? "location" : undefined}
+              className="group relative flex h-6 w-5 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]"
+            >
+              <span
+                className={`block rounded-full transition-all duration-150 ${
                   active
-                    ? "bg-[#0B1B3A] text-white"
-                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                    ? "h-5 w-2 bg-[#F25C1F]"
+                    : "h-2 w-2 bg-[#94A3B8] group-hover:scale-125 group-hover:bg-[#0B1B3A]"
                 }`}
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-7 whitespace-nowrap rounded-lg bg-[#0B1B3A] px-2.5 py-1 text-xs font-bold text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
                 {label}
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </nav>
+              </span>
+            </a>
+          );
+        })}
+      </nav>
+    </>
   );
 }

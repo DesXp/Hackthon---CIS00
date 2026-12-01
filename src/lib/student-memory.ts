@@ -525,6 +525,53 @@ export function hasStudentMemorySignals(memory: StudentMemory): boolean {
 }
 
 /**
+ * Divide texto libre en frases cortas <= maxLen (60 por defecto) sin romper
+ * palabras, cumpliendo siempre los límites estrictos de OrientarInputSchema.
+ */
+export function extractSafeFreeTokens(
+  rawText: string,
+  options?: { minLen?: number; maxLen?: number; maxItems?: number }
+): string[] {
+  const minLen = options?.minLen ?? 4;
+  const maxLen = options?.maxLen ?? 60;
+  const maxItems = options?.maxItems ?? 8;
+
+  const segments = rawText
+    .split(/[,.;?!\n]+/)
+    .map((segment) => segment.replace(/\s+/g, " ").trim())
+    .filter((segment) => segment.length >= minLen);
+
+  const tokens: string[] = [];
+
+  for (const segment of segments) {
+    if (segment.length <= maxLen) {
+      tokens.push(segment);
+      continue;
+    }
+
+    const words = segment.split(" ");
+    let current = "";
+    for (const word of words) {
+      const safeWord = word.slice(0, maxLen);
+      const candidate = current ? `${current} ${safeWord}` : safeWord;
+      if (candidate.length <= maxLen) {
+        current = candidate;
+      } else {
+        if (current.length >= minLen) {
+          tokens.push(current);
+        }
+        current = safeWord;
+      }
+    }
+    if (current.length >= minLen) {
+      tokens.push(current);
+    }
+  }
+
+  return Array.from(new Set(tokens)).slice(0, maxItems);
+}
+
+/**
  * Resume únicamente los datos confirmados por el estudiante para el prompt del chatbot.
  * Devuelve "" si todavía no compartió ningún dato (evita cualquier suposición).
  */

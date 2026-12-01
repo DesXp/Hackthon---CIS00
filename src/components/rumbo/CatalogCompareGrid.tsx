@@ -334,7 +334,7 @@ export function CatalogCompareGrid({
 
                     <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
                       <p className="font-extrabold text-[#0B1B3A]">
-                        Prueba gratis 7 días:
+                        Micro-reto gratuito (7 días):
                       </p>
                       <p className="mt-0.5 text-[#334155]">
                         {item.microRetoTitulo}

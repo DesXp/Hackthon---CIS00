@@ -137,10 +137,10 @@ export function LandingFamilySection({
             Para madres, padres y tutores · Modo Familia
           </span>
           <h2 className="mb-3 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Cómo orientarlo y planificar los costos en casa, sin discusiones.
+            Cómo orientarlo y planificar los costos en casa con claridad.
           </h2>
           <p className="text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-            Apoyar el futuro de tu hijo es más fácil cuando tienen números claros. Compara 3 escenarios reales en soles aquí mismo y lleva a casa una guía de 1 página para conversar en 15 minutos.
+            Apoyar el futuro de tu hijo es más sencillo cuando tienen números claros. Compara 3 escenarios referenciales en soles aquí mismo y lleva a casa una guía de 1 página para conversar en alrededor de 15 minutos.
           </p>
         </div>
 
@@ -159,12 +159,12 @@ export function LandingFamilySection({
                 <div className="rounded-xl border border-white/15 bg-black/60 p-3.5 backdrop-blur-md">
                   <p className="text-sm font-medium leading-relaxed text-[#F1F5F9]">
                     <strong className="text-[#86EFAC]">
-                      {publicCareersCount} de {totalCareers} carreras
+                      {publicCareersCount} de {totalCareers} carreras del catálogo
                     </strong>{" "}
-                    tienen opción pública gratuita (S/ 0), y las técnicas de 3 años son valoradas y con demanda si eligen un instituto licenciado.
+                    cuentan con modalidad pública sin pensión mensual (sujeto a vacantes, admisión y gastos propios), y las técnicas de 3 años destacan en demanda formal cuando se elige un instituto licenciado.
                   </p>
                   <p className="mt-1.5 text-xs font-bold text-[#86EFAC]">
-                    Fuentes verificadas: MINEDU · MTPE · SUNEDU · PRONABEC
+                    Fuentes verificadas: INEI · MTPE Mi Carrera · MINEDU · SUNEDU
                   </p>
                 </div>
               </div>
@@ -287,9 +287,9 @@ export function LandingFamilySection({
                 variant="primary"
                 size="lg"
                 onClick={onStartExploration}
-                className="w-full"
+                className="h-auto w-full whitespace-normal py-3 text-center"
               >
-                <HeartHandshake className="h-5 w-5" aria-hidden="true" />
+                <HeartHandshake className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>Armar nuestra guía familiar en 4–5 min (WhatsApp / PDF)</span>
               </Button>
             </div>

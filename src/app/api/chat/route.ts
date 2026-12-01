@@ -17,10 +17,12 @@ import {
 import type { CareerCsvRow, CareerEnrichment, CareerId } from "@/lib/schemas";
 import { resolveFreeOpenRouterModel } from "@/lib/openrouter-model-policy";
 import { resolveGeminiFreeModelCandidates } from "@/lib/gemini-model-policy";
+import { getCareerSalaryRange } from "@/lib/career-ui-meta";
 import {
   buildDeterministicChatReply,
   buildGroundedChatPrompts,
   selectRelevantCatalogCareers,
+  type ChatAudienceMode,
   type ChatTraceStep,
   type ChatViewMode,
 } from "@/lib/chat-grounding";
@@ -36,6 +38,7 @@ const serverTurnTracker = new Map<string, { count: number; resetAt: number }>();
 const ChatRequestSchema = z.object({
   message: z.string().min(1).max(260),
   viewMode: z.enum(["landing", "catalog", "focus", "results"]).optional().default("results"),
+  audience: z.enum(["estudiante", "familia"]).optional().default("estudiante"),
   guidanceContext: z.string().max(400).optional().default(""),
   studentMemorySummary: z.string().max(480).optional().default(""),
   exploredCareerIds: z
@@ -97,6 +100,7 @@ function consumeServerChatTurn(key: string): number {
 async function tryLlmGroundedChatReply(params: {
   sanitizedQuestion: string;
   viewMode: ChatViewMode;
+  audience: ChatAudienceMode;
   guidanceContext: string;
   studentMemorySummary: string;
   history: { role: "user" | "agent"; text: string }[];
@@ -129,7 +133,10 @@ async function tryLlmGroundedChatReply(params: {
     const yearMatches = text.matchAll(/\b(\d{1,2})\s*a[ñn]os?\b/gi);
     for (const m of yearMatches) {
       const y = Number(m[1]);
-      if (!params.allowedYears.includes(y) && y !== 2 && y !== 3 && y !== 5 && y !== 7) {
+      if (
+        !params.allowedYears.includes(y) &&
+        ![2, 3, 5, 7, 15, 16, 17, 60].includes(y)
+      ) {
         return false;
       }
     }
@@ -256,6 +263,7 @@ export async function POST(req: NextRequest) {
   const {
     message,
     viewMode,
+    audience,
     guidanceContext,
     studentMemorySummary,
     exploredCareerIds,
@@ -373,12 +381,18 @@ export async function POST(req: NextRequest) {
 
   const allowedAmounts = [
     0,
+    1130,
     1260,
     ...(presupuestoMensual !== undefined ? [presupuestoMensual] : []),
-    ...selectedRoutes.flatMap((r) => [
-      r.pension_mensual_min_soles_ref,
-      r.pension_mensual_max_soles_ref,
-    ]),
+    ...selectedRoutes.flatMap((r) => {
+      const salary = getCareerSalaryRange(r.id);
+      return [
+        r.pension_mensual_min_soles_ref,
+        r.pension_mensual_max_soles_ref,
+        salary.min,
+        salary.max,
+      ];
+    }),
   ];
 
   const allowedYears = selectedRoutes.map((r) => r.duracion_anios);
@@ -411,6 +425,7 @@ export async function POST(req: NextRequest) {
   const llmReply = await tryLlmGroundedChatReply({
     sanitizedQuestion: pii.sanitizedText,
     viewMode,
+    audience,
     guidanceContext,
     studentMemorySummary,
     history,
@@ -452,6 +467,7 @@ export async function POST(req: NextRequest) {
   const reply = buildDeterministicChatReply({
     question: pii.sanitizedText,
     viewMode,
+    audience,
     selectedRoutes,
     ejesEtiquetas,
     routeReasons,

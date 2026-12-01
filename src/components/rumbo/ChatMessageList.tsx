@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown } from "lucide-react";
-import { useReducedMotion } from "motion/react";
-import { Trace, type TraceStep } from "@/components/ui/trace";
+import { ArrowDown, ShieldCheck } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { TraceDetails, type TraceStep } from "@/components/ui/trace";
 
 export interface ChatMessage {
   id: string;
@@ -18,17 +18,104 @@ export interface ChatMessage {
 
 interface ChatMessageListProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
-  typedGreeting: string;
-  isTypingGreeting: boolean;
+  greetingText: string;
   messages: ChatMessage[];
   loading: boolean;
   latestLiveAgentId?: string | null;
 }
 
+function getMotorBadgeLabel(motor: NonNullable<ChatMessage["motor"]>): string {
+  switch (motor) {
+    case "gemini":
+      return "Respuesta IA · Gemini";
+    case "openrouter":
+      return "Respuesta IA · OpenRouter";
+    case "circuit_breaker":
+      return "Apoyo humano";
+    default:
+      return "Catálogo oficial";
+  }
+}
+
+function getMotorBadgeClass(motor: NonNullable<ChatMessage["motor"]>): string {
+  if (motor === "gemini" || motor === "openrouter") {
+    return "bg-[#E6F5F2] text-[#115E59]";
+  }
+  if (motor === "circuit_breaker") {
+    return "bg-[#FFF4EE] text-[#B83B0B]";
+  }
+  return "bg-[#F8FAFC] text-[#475569] ring-1 ring-[#CBD5E1]";
+}
+
+function AgentMessageBubble({ message }: { message: ChatMessage }) {
+  const [traceOpen, setTraceOpen] = useState(false);
+  const hasTrace = Boolean(
+    message.trace &&
+      (message.trace.steps.length > 0 || message.trace.sources.length > 0)
+  );
+  const sourcesCount = message.trace?.sources.length ?? 0;
+
+  return (
+    <div className="max-w-[92%] whitespace-pre-line rounded-2xl rounded-bl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#0F172A] shadow-[0_1px_2px_rgba(15,118,110,0.05)]">
+      {(message.motor || hasTrace) && (
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          {message.motor ? (
+            <span
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold tracking-wide ${getMotorBadgeClass(
+                message.motor
+              )}`}
+            >
+              {getMotorBadgeLabel(message.motor)}
+            </span>
+          ) : (
+            <span />
+          )}
+
+          {hasTrace && (
+            <button
+              type="button"
+              onClick={() => setTraceOpen((prev) => !prev)}
+              aria-expanded={traceOpen}
+              aria-label={`Ver fuentes y verificación (${sourcesCount})`}
+              title={`Ver fuentes y verificación (${sourcesCount})`}
+              className={`ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0F766E] ${
+                traceOpen
+                  ? "border-[#16A34A] bg-[#DCFCE7] text-[#15803D]"
+                  : "border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:border-[#16A34A]/60 hover:bg-[#F0FDF4] hover:text-[#15803D]"
+              }`}
+            >
+              <ShieldCheck
+                className="h-3.5 w-3.5 text-[#16A34A]"
+                aria-hidden="true"
+              />
+              {sourcesCount > 0 && (
+                <span className="tabular-nums">{sourcesCount}</span>
+              )}
+            </button>
+          )}
+        </div>
+      )}
+
+      {traceOpen && message.trace && (
+        <div className="mb-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
+          <p className="mb-1.5 text-xs font-extrabold text-[#0B1B3A]">
+            Fuentes y verificación
+          </p>
+          <TraceDetails
+            steps={message.trace.steps}
+            sources={message.trace.sources}
+          />
+        </div>
+      )}
+
+      <p>{message.text}</p>
+    </div>
+  );
+}
+
 export function ChatMessageList({
   scrollRef,
-  typedGreeting,
-  isTypingGreeting,
+  greetingText,
   messages,
   loading,
   latestLiveAgentId = null,
@@ -37,11 +124,6 @@ export function ChatMessageList({
   const contentRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
   const [showJumpDown, setShowJumpDown] = useState(false);
-  const [streamState, setStreamState] = useState<{
-    id: string | null;
-    text: string;
-    done: boolean;
-  }>({ id: null, text: "", done: true });
 
   const scrollToBottom = useCallback(
     (smooth = false) => {
@@ -56,53 +138,14 @@ export function ChatMessageList({
     [scrollRef]
   );
 
-  // Revelado progresivo natural palabra por palabra solo para la última respuesta en vivo
-  useEffect(() => {
-    if (!latestLiveAgentId) return;
-    const target = messages.find(
-      (m) => m.id === latestLiveAgentId && m.role === "agent"
-    );
-    if (!target) return;
-
-    if (reduceMotion) {
-      setStreamState({ id: target.id, text: target.text, done: true });
-      return;
-    }
-
-    const chunks = target.text.match(/\S+\s*/g) ?? [target.text];
-    if (chunks.length <= 2) {
-      setStreamState({ id: target.id, text: target.text, done: true });
-      return;
-    }
-
-    let index = 0;
-    setStreamState({ id: target.id, text: "", done: false });
-
-    const interval = window.setInterval(() => {
-      index += 2;
-      if (index >= chunks.length) {
-        setStreamState({ id: target.id, text: target.text, done: true });
-        window.clearInterval(interval);
-      } else {
-        setStreamState({
-          id: target.id,
-          text: chunks.slice(0, index).join(""),
-          done: false,
-        });
-      }
-    }, 30);
-
-    return () => window.clearInterval(interval);
-  }, [latestLiveAgentId, messages, reduceMotion]);
-
-  // Al enviar un mensaje nuevo o empezar a escribir, volvemos a fijar el scroll abajo al instante
+  // Al enviar o recibir un mensaje nuevo, mantiene el scroll abajo suavemente
   useLayoutEffect(() => {
     stickToBottomRef.current = true;
     setShowJumpDown(false);
     scrollToBottom(false);
   }, [messages.length, loading, scrollToBottom]);
 
-  // Mantiene el scroll pegado abajo sin retrasos mientras crece el texto (typing o resize)
+  // Acompaña cambios de altura (ej. abrir fuentes y verificación) sin saltos bruscos
   useEffect(() => {
     const contentEl = contentRef.current;
     if (!contentEl || typeof ResizeObserver === "undefined") return;
@@ -114,12 +157,6 @@ export function ChatMessageList({
     observer.observe(contentEl);
     return () => observer.disconnect();
   }, [scrollToBottom]);
-
-  useLayoutEffect(() => {
-    if (stickToBottomRef.current) {
-      scrollToBottom(false);
-    }
-  }, [streamState.text, typedGreeting, scrollToBottom]);
 
   function handleScroll() {
     const el = scrollRef.current;
@@ -139,89 +176,58 @@ export function ChatMessageList({
         className="flex-1 overflow-y-auto px-5 py-3 text-sm"
       >
         <div ref={contentRef} className="space-y-3.5 pb-1">
-          {/* Burbuja guía reactiva a la sección y paso actual */}
-          <div className="rounded-2xl rounded-tl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#1E293B] shadow-[0_1px_2px_rgba(15,118,110,0.06)]">
-            <p>
-              {typedGreeting}
-              {isTypingGreeting && (
-                <span
-                  className="ml-0.5 inline-block h-3.5 w-1.5 align-middle bg-[#0F766E]"
-                  aria-hidden="true"
-                />
-              )}
-            </p>
-          </div>
+          {/* Burbuja guía reactiva con entrada suave (sin efecto de letras rápido) */}
+          <motion.div
+            key={greetingText}
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.19, 1, 0.22, 1] }}
+            className="rounded-2xl rounded-tl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#1E293B] shadow-[0_1px_2px_rgba(15,118,110,0.06)]"
+          >
+            <p>{greetingText}</p>
+          </motion.div>
 
           {messages.map((m) => {
-            const isStreamingThis =
-              m.role === "agent" &&
-              m.id === latestLiveAgentId &&
-              streamState.id === m.id &&
-              !streamState.done;
-            const visibleText =
-              m.role === "agent" &&
-              m.id === latestLiveAgentId &&
-              streamState.id === m.id
-                ? streamState.text
-                : m.text;
+            const animateEntrance =
+              !reduceMotion && m.role === "agent" && m.id === latestLiveAgentId;
 
             return (
-              <div
+              <motion.div
                 key={m.id}
+                initial={
+                  animateEntrance
+                    ? { opacity: 0, y: 10, scale: 0.985 }
+                    : false
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.26, ease: [0.19, 1, 0.22, 1] }}
                 className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}
               >
-                <div
-                  className={`max-w-[92%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
-                    m.role === "user"
-                      ? "rounded-br-sm bg-[#115E59] font-medium text-white"
-                      : "rounded-bl-sm border border-[#B7E4DC] bg-white text-[#0F172A] shadow-[0_1px_2px_rgba(15,118,110,0.05)]"
-                  }`}
-                >
-                  {m.role === "agent" && m.motor && (
-                    <span
-                      className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
-                        m.motor === "gemini" || m.motor === "openrouter"
-                          ? "bg-[#E6F5F2] text-[#115E59]"
-                          : m.motor === "circuit_breaker"
-                            ? "bg-[#FFF4EE] text-[#B83B0B]"
-                            : "bg-[#F8FAFC] text-[#475569] ring-1 ring-[#CBD5E1]"
-                      }`}
-                    >
-                      {m.motor === "gemini"
-                        ? "Respuesta con IA · Gemini"
-                        : m.motor === "openrouter"
-                          ? "Respuesta con IA · OpenRouter"
-                          : m.motor === "circuit_breaker"
-                            ? "Apoyo humano"
-                            : "Datos del catálogo oficial"}
-                    </span>
-                  )}
-                  <p>
-                    {visibleText}
-                    {isStreamingThis && (
-                      <span
-                        className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse align-middle bg-[#0F766E]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </p>
-                  {m.role === "agent" && m.trace && !isStreamingThis && (
-                    <Trace steps={m.trace.steps} sources={m.trace.sources} />
-                  )}
-                </div>
-              </div>
+                {m.role === "user" ? (
+                  <div className="max-w-[92%] whitespace-pre-line rounded-2xl rounded-br-sm bg-[#115E59] px-3.5 py-2.5 text-[13.5px] font-medium leading-relaxed text-white">
+                    <p>{m.text}</p>
+                  </div>
+                ) : (
+                  <AgentMessageBubble message={m} />
+                )}
+              </motion.div>
             );
           })}
 
           {loading && (
-            <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#115E59] shadow-[0_1px_2px_rgba(15,118,110,0.05)]">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.19, 1, 0.22, 1] }}
+              className="inline-flex items-center gap-2.5 rounded-2xl rounded-bl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#115E59] shadow-[0_1px_2px_rgba(15,118,110,0.05)]"
+            >
               <span className="inline-flex items-center gap-1" aria-hidden="true">
                 <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F766E]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F766E] [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F766E] [animation-delay:240ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F766E] [animation-delay:140ms]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0F766E] [animation-delay:280ms]" />
               </span>
               <span>Rumbo está escribiendo…</span>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>

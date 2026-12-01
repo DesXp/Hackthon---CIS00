@@ -2,6 +2,7 @@
 
 import React from "react";
 import type { OrientarResponse } from "@/lib/schemas";
+import type { AudienceMode } from "@/components/LandingHero";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import type { GuidanceFlowSnapshot } from "@/hooks/useGuidanceContext";
 
@@ -90,7 +91,8 @@ function buildFocusGreeting(snapshot: GuidanceFlowSnapshot | null): string {
 export function getProactiveGreeting(
   viewMode: ViewMode,
   result: OrientarResponse | null,
-  guidanceSnapshot?: GuidanceFlowSnapshot | null
+  guidanceSnapshot?: GuidanceFlowSnapshot | null,
+  audience: AudienceMode = "estudiante"
 ): string {
   if (viewMode === "results" && result && result.rutas.length > 0) {
     const names = result.rutas.map((r) => r.datosOficialesCsv.nombre);
@@ -98,15 +100,23 @@ export function getProactiveGreeting(
       names.length >= 2
         ? `${names[0]} y ${names[1]}`
         : names[0] ?? "tus rutas sugeridas";
-    return `Veo tus 3 rutas sugeridas (incluyendo ${list}) desde ${result.resumenPerfil.ciudad} con presupuesto ref. S/ ${result.resumenPerfil.presupuestoMensual}/mes. ¿Quieres que te explique por qué encajan contigo o preparamos cómo conversarlo en casa?`;
+    if (audience === "familia") {
+      return `Aquí están las 3 rutas sugeridas (${list}) desde ${result.resumenPerfil.ciudad} con presupuesto ref. S/ ${result.resumenPerfil.presupuestoMensual}/mes. Pregúntame por su proyección al 2030, costos reales en soles o cómo conversarlas en casa sin presión.`;
+    }
+    return `Veo tus 3 rutas sugeridas (incluyendo ${list}) desde ${result.resumenPerfil.ciudad} con presupuesto ref. S/ ${result.resumenPerfil.presupuestoMensual}/mes. ¿Quieres que te explique por qué encajan contigo, su proyección al 2030 o cómo conversarlo en casa?`;
   }
   if (viewMode === "catalog") {
-    return "Veo que estás explorando el catálogo oficial de 40 carreras en Perú. Pregúntame qué opciones permiten trabajar pronto, cuáles tienen alternativa pública S/ 0 o cómo evolucionan con la IA.";
+    return audience === "familia"
+      ? "Estás viendo el catálogo oficial de 40 carreras en Perú (33 con opción pública S/ 0). Pregúntame qué carreras crecen al 2030, cuáles permiten emprender o trabajar fuera, o cómo comparar técnica de 3 años vs universitaria."
+      : "Veo que estás explorando el catálogo oficial de 40 carreras en Perú. Pregúntame qué opciones permiten trabajar pronto, emprender o proyectarse al exterior, cuáles tienen pública S/ 0 o cómo cambian al 2030 con la IA.";
   }
   if (viewMode === "focus") {
     return buildFocusGreeting(guidanceSnapshot ?? null);
   }
-  return "Hola, soy Rumbo, tu guía vocacional con 40 carreras reales en Perú. Cuéntame qué te gusta, tu ciudad o presupuesto en soles, o elige una situación real para empezar.";
+  if (audience === "familia") {
+    return "Hola, soy Rumbo. Te ayudo a acompañar el futuro de tu hijo o hija con datos reales de 40 carreras en Perú, cambios del mercado al 2030 y planificación en soles (33 con opción pública S/ 0). ¿Qué duda quieres aclarar hoy?";
+  }
+  return "Hola, soy Rumbo, tu guía vocacional con 40 carreras reales en Perú y señales del mercado al 2030. Cuéntame qué te gusta, tu ciudad o presupuesto en soles, o elige una situación real para empezar.";
 }
 
 function buildFocusQuestions(snapshot: GuidanceFlowSnapshot | null): string[] {
@@ -181,11 +191,19 @@ function buildFocusQuestions(snapshot: GuidanceFlowSnapshot | null): string[] {
 export function getSuggestedQuestions(
   viewMode: ViewMode,
   hasResult: boolean,
-  guidanceSnapshot?: GuidanceFlowSnapshot | null
+  guidanceSnapshot?: GuidanceFlowSnapshot | null,
+  audience: AudienceMode = "estudiante"
 ): string[] {
   if (viewMode === "results" && hasResult) {
+    if (audience === "familia") {
+      return [
+        "¿Qué proyección al 2030 y demanda real tienen estas 3 rutas en Perú?",
+        "¿Cuál conviene más por presupuesto en soles o alternativa pública S/ 0?",
+        "¿Cómo conversamos estas 3 rutas en casa sin presionar a nuestro hijo?",
+      ];
+    }
     return [
-      "¿Por qué estas 3 rutas encajan con mis respuestas?",
+      "¿Por qué estas 3 rutas encajan con mis respuestas y cómo cambian al 2030?",
       "¿Qué puedo probar gratis esta semana para validar el Plan A?",
       "¿Cómo converso estas opciones con mi familia con datos claros?",
     ];
@@ -193,12 +211,19 @@ export function getSuggestedQuestions(
   if (viewMode === "catalog") {
     return [
       "¿Qué carreras de 3 años permiten trabajar pronto y luego convalidar?",
-      "¿Qué carreras ganan más valor humano frente a la IA en Perú?",
-      "¿Cuáles tienen opción pública S/ 0 y buena salida laboral?",
+      "¿Qué carreras permiten trabajar independiente o con proyección al exterior?",
+      "¿Qué carreras crecen al 2030 y tienen opción pública S/ 0?",
     ];
   }
   if (viewMode === "focus") {
     return buildFocusQuestions(guidanceSnapshot ?? null);
+  }
+  if (audience === "familia") {
+    return [
+      "¿Cómo cambia el mercado laboral al 2030 y qué carreras crecen en Perú?",
+      "¿Conviene una carrera técnica de 3 años o una universitaria de 5 años?",
+      "¿Cuánto cuesta estudiar en opción pública S/ 0 o fuera de nuestra ciudad?",
+    ];
   }
   return [
     "No sé qué estudiar, pero me gusta resolver problemas y crear cosas",

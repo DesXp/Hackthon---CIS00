@@ -61,6 +61,7 @@ export function GuidanceCoordinator({
 
         <LandingHero
           audience={audience}
+          isAgentOpen={isAgentOpen}
           onAudienceChange={onAudienceChange}
           totalCareers={totalCareers}
           publicCareersCount={publicCareersCount}

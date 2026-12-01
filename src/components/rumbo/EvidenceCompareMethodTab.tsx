@@ -197,7 +197,7 @@ export function EvidenceCompareMethodTab({
               Checklist honesto antes de matricularte (MINEDU / SUNEDU):
             </p>
             <p className="mt-1">
-              1) Verifica que la universidad o instituto esté <strong>licenciado</strong> (solo 51 de 343 IESTP públicos lo están). 2) Si planeas convalidar de técnica a universidad, pide el <strong>convenio escrito vigente</strong> antes de inscribirte.
+              1) Verifica que la universidad o instituto esté <strong>licenciado</strong> (al 1 de julio de 2026 el MINEDU registraba 51 institutos públicos licenciados de 246 totales, frente a 343 IEST públicos reportados en 2025). 2) Si planeas convalidar de técnica a universidad, pide el <strong>convenio escrito vigente</strong> antes de inscribirte.
             </p>
           </div>
         </div>
