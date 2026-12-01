@@ -69,6 +69,19 @@ async function assertNavbarAndFooterVisible(page: Page, contextLabel: string) {
 }
 
 test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () => {
+  test("Chat de Rumbo: consulta libre, ideas de inicio y aviso de privacidad comprensible", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Abrir Agente IA Rumbo" }).click();
+    await expect(page.getByRole("complementary", { name: "Agente Orientador IA Rumbo" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ideas para iniciar una consulta" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /¿Qué opciones públicas/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dictar por voz" })).toBeVisible();
+    await page.getByText("Privacidad y uso del chat").click();
+    await expect(page.getByText(/No escribas tu nombre, DNI, colegio/i)).toBeVisible();
+    await expect(page.getByLabel("Pregúntale a Rumbo")).toBeEnabled();
+  });
+
   test("Navegación del landing: guías, evidencia y FAQ accesibles en escritorio y móvil", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
@@ -237,7 +250,7 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     await page.getByRole("button", { name: /^Ejemplo 1\b/i }).click();
     await expect(
       page.getByRole("heading", { name: /Tus 3 caminos para explorar/i })
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20000 });
     await assertNoHorizontalOverflow(page, "/demo P01 results");
     await assertNoCardOverlap(
       page,

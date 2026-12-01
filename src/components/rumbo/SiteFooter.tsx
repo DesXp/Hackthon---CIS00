@@ -99,7 +99,7 @@ export function SiteFooter({
               </button>
               <div className="mt-1 inline-flex items-center gap-2 rounded-xl border border-[#16A34A]/35 bg-[#16A34A]/15 px-3 py-2 text-xs font-bold text-[#86EFAC]">
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Datos guardados solo en tu celular o PC</span>
+                <span>El avance se guarda en tu dispositivo</span>
               </div>
             </div>
           </div>

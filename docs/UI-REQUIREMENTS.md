@@ -119,3 +119,4 @@
 
 - El panel Rumbo puede acompañar el cuestionario con el paso actual y las elecciones ya marcadas. El resumen es acotado, se sanitiza en servidor y se trata como dato no confiable; no reemplaza el payload estructurado usado por el motor de orientación.
 - Los escenarios SJT deben mantener imágenes centradas y con altura suficiente para reconocer la escena en móvil y escritorio. Las opciones deben conservar texto y controles legibles sin cambiar la puntuación determinista.
+- El chat ofrece preguntas de inicio contextuales sin bloquear el texto libre; el aviso de privacidad explica almacenamiento local, sanitización limitada y posible envío a un proveedor IA, sin exigir una aceptación modal para continuar.

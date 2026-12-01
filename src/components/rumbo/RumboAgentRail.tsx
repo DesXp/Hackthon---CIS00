@@ -16,6 +16,7 @@ import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import { Trace, type TraceStep } from "@/components/ui/trace";
 import { sanitizePii } from "@/lib/security";
 import { useGuidanceContext } from "@/hooks/useGuidanceContext";
+import { ChatStarterPrompts } from "@/components/rumbo/ChatStarterPrompts";
 
 interface ChatMessage {
   id: string;
@@ -106,6 +107,13 @@ function getSuggestedQuestions(viewMode: ViewMode, hasResult: boolean): string[]
     return [
       "¿Qué carreras técnicas de 3 años tienen opción pública S/ 0?",
       "¿Qué carreras de tecnología o ingeniería tienen mejor salida laboral?",
+    ];
+  }
+  if (viewMode === "focus") {
+    return [
+      "¿Puedo cambiar una respuesta si no me representa?",
+      "¿Qué significa que una actividad me dé energía?",
+      "¿Y si todavía no tengo una carrera en mente?",
     ];
   }
   return [
@@ -487,46 +495,26 @@ export function RumboAgentRail({
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A] [animation-delay:120ms]" />
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A] [animation-delay:240ms]" />
                   </span>
-                  <span>Consultando catálogo oficial con IA…</span>
+                  <span>Revisando tu pregunta y las fuentes disponibles…</span>
                 </div>
               )}
             </div>
 
             {/* Bloque inferior estilo referencia: Preguntas sugeridas + CTA contextual + Input */}
             <div className="space-y-3 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-4">
-              <p className="text-[11px] leading-relaxed text-[#64748B]">
-                El chat se guarda solo en este dispositivo. El código de recuperación conserva tus rutas, no la conversación.
-              </p>
+              <details className="group text-[11px] leading-relaxed text-[#64748B]">
+                <summary className="w-fit cursor-pointer rounded-md py-1 font-semibold text-[#334155] underline decoration-[#94A3B8] underline-offset-2 hover:text-[#1D4ED8]">Privacidad y uso del chat</summary>
+                <p className="mt-1.5">No escribas tu nombre, DNI, colegio ni datos de otras personas. Si hay un proveedor de IA habilitado, tu pregunta puede enviarse para generar la respuesta; antes intentamos quitar algunos datos personales evidentes. El historial se guarda en este dispositivo y puedes borrarlo desde el chat. El código de recuperación conserva tus rutas, no la conversación.</p>
+              </details>
               {showSuggestions && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-[#94A3B8]">
-                    <span>Pregúntame cosas como:</span>
-                    <button
-                      type="button"
-                      aria-label="Ocultar sugerencias"
-                      onClick={() => setShowSuggestions(false)}
-                      className="cursor-pointer p-0.5 text-[#94A3B8] hover:text-[#475569]"
-                    >
-                      <X className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  </div>
-                  <div className="space-y-1">
-                    {suggestedQuestions.map((q) => (
-                      <button
-                        key={q}
-                        type="button"
-                        disabled={loading}
-                        onClick={() => {
-                          void sendQuestion(q);
-                          if (q.toLowerCase().includes("papás")) onJumpToFamily();
-                        }}
-                        className="block w-full cursor-pointer rounded-lg py-1 text-left text-xs leading-snug text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0B1B3A] disabled:opacity-50"
-                      >
-                        {q}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <ChatStarterPrompts
+                  questions={suggestedQuestions}
+                  onDismiss={() => setShowSuggestions(false)}
+                  onSelect={(question) => {
+                    void sendQuestion(question);
+                    if (question.toLowerCase().includes("papás")) onJumpToFamily();
+                  }}
+                />
               )}
 
               {!hidePrimaryCta && (
@@ -587,8 +575,8 @@ export function RumboAgentRail({
                 </button>
               </form>
 
-              <p className="text-center text-[10px] leading-snug text-[#94A3B8]">
-                Sin cuenta ni datos personales · CSV oficial Manantial · IA Gemini con respaldo OpenRouter.
+              <p className="text-center text-[10px] leading-snug text-[#64748B]">
+                Sin cuenta · evita compartir datos personales · respuestas basadas en Rumbo.
               </p>
             </div>
           </motion.aside>
