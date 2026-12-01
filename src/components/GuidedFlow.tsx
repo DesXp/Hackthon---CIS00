@@ -31,9 +31,7 @@ import { GuidedStepStrengths } from "./GuidedStepStrengths";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
 import {
   AgentTurnBubble,
-  LiveCompassMini,
   TurnDots,
-  type AgentDiscovery,
 } from "@/components/rumbo/AgentTurnBubble";
 import { buildGuidanceSnapshot } from "@/hooks/useGuidanceContext";
 
@@ -206,37 +204,6 @@ export function GuidedFlow({
     6: "Última: ¿desde dónde estudiarías y cuánto pueden pagar al mes en casa?",
   };
 
-  const discovery: AgentDiscovery | null =
-    step === 3 && sjt1Best
-      ? {
-          notoSrc: "/images/noto/fire.webp",
-          notoAlt: "Energía",
-          text: `Te energiza: ${RIASEC_LABELS[sjt1Best].eje.toLowerCase()}`,
-        }
-      : step === 4 && sjt2Best
-        ? {
-            notoSrc: "/images/noto/lightbulb.webp",
-            notoAlt: "Idea",
-            text: `También te mueve: ${RIASEC_LABELS[sjt2Best].eje.toLowerCase()}`,
-          }
-        : step >= 5 && sondaMotivo === "falta_exposicion"
-          ? {
-              notoSrc: "/images/noto/plant.webp",
-              notoAlt: "Mente abierta",
-              text: "Dejamos un área abierta para explorar",
-            }
-          : null;
-
-  const activeCompassPoles = useMemo(() => {
-    const poles: RiasecKey[] = [];
-    if (sjt1Best) poles.push(sjt1Best);
-    if (sjt2Best) poles.push(sjt2Best);
-    if (step >= 4 && sondaMotivo === "falta_exposicion" && !poles.includes(delegatedPole)) {
-      poles.push(delegatedPole);
-    }
-    return poles;
-  }, [sjt1Best, sjt2Best, step, sondaMotivo, delegatedPole]);
-
   useEffect(() => {
     const energyPoles = [sjt1Best, sjt2Best]
       .filter((pole): pole is RiasecKey => Boolean(pole))
@@ -316,7 +283,6 @@ export function GuidedFlow({
         <span className="shrink-0 text-xs font-semibold tabular-nums text-[#0B1B3A]">
           Paso {step} de 6
         </span>
-        <LiveCompassMini activePoles={activeCompassPoles} />
       </div>
 
       <div
@@ -332,7 +298,7 @@ export function GuidedFlow({
             sideBubbleAsideLayout ? "lg:col-span-8" : ""
           }`}
         >
-        <AgentTurnBubble turnKey={step} message={agentMessage[step]} discovery={discovery} />
+        <AgentTurnBubble turnKey={step} message={agentMessage[step]} />
 
         {fastClickNotice && (
           <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#475569]">
