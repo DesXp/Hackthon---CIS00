@@ -163,13 +163,13 @@ export function LandingHero({
                 <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
                   {audience === "estudiante"
                     ? "Descubre 3 caminos reales para tu 2030, ninguno es definitivo."
-                    : "Antes de pagar una pensión, mira el retorno y el Perú de 2030 en soles."}
+                    : "Acompaña el futuro de tu hijo entendiendo cómo cambia el mercado."}
                 </h1>
 
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#E2E8F0]">
                   {audience === "estudiante"
                     ? "Descubre tus intereses y fortalezas en 4–5 min, sin registro. Compara opciones universitarias y técnicas de 3 años con costos reales en soles y pruébalas gratis 7 días."
-                    : `${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en instituciones públicas y hay rutas técnicas valoradas si eliges un instituto licenciado.`}
+                    : `Conoce qué carreras crecen rumbo al 2030, cómo orientarlo sin presiones y calcula costos reales en soles (${publicCareersCount} de ${totalCareers} opciones tienen modalidad pública S/ 0).`}
                 </p>
               </motion.div>
             </div>
@@ -293,22 +293,16 @@ export function LandingHero({
         </div>
       </section>
 
-      {/* ORDEN ESTRATÉGICO SEGÚN AUDIENCIA: lo más impactante siempre primero */}
-      {audience === "familia" ? (
-        <>
-          <LandingFamilySection
-            publicCareersCount={publicCareersCount}
-            totalCareers={totalCareers}
-            onStartExploration={onStartExploration}
-          />
-          <LandingFutureHooksBand
-            audience={audience}
-            onStartExploration={onStartExploration}
-          />
-        </>
-      ) : (
-        <LandingFutureHooksBand
-          audience={audience}
+      {/* ORDEN ESTRATÉGICO SEGÚN AUDIENCIA: primero cambios del mercado 2030; en familia seguido de planificación en soles */}
+      <LandingFutureHooksBand
+        audience={audience}
+        onStartExploration={onStartExploration}
+      />
+
+      {audience === "familia" && (
+        <LandingFamilySection
+          publicCareersCount={publicCareersCount}
+          totalCareers={totalCareers}
           onStartExploration={onStartExploration}
         />
       )}

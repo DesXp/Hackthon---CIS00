@@ -51,12 +51,12 @@ export function LandingFutureHooksBand({
           </span>
           <h2 className="text-2xl font-extrabold tracking-tight text-[#0B1B3A] sm:text-3xl lg:text-4xl">
             {audience === "familia"
-              ? "Un título solo no garantiza trabajo: elige con el Perú de 2030 a la vista"
+              ? "El mercado laboral ya cambió: conoce el Perú de 2030 para orientar mejor a tu hijo"
               : "Elige con el Perú de 2030 a la vista, no solo con las carreras de moda"}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#475569] sm:text-lg">
             {audience === "familia"
-              ? "En Perú, 55.1% abandona por barreras económicas (BID) y el mercado cambia rápido. Revisa estas 3 fuerzas antes de invertir en una pensión."
+              ? "Las reglas del trabajo de hoy no son las de hace 20 años. Estas 3 tendencias reales te ayudan a apoyarlo con criterio, tranquilidad y datos verificados."
               : "Tres cambios reales ya están moviendo qué carreras crecen y cuáles requieren especializarse. Rumbo cruza tus intereses y fortalezas con este panorama."}
           </p>
         </div>

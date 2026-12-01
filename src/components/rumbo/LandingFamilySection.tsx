@@ -137,10 +137,10 @@ export function LandingFamilySection({
             Para madres, padres y tutores · Modo Familia
           </span>
           <h2 className="mb-3 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-            Antes de comprometer una pensión, prueben los números reales en soles.
+            Cómo orientarlo y planificar los costos en casa, sin discusiones.
           </h2>
           <p className="text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-            Elegir carrera no debería generar peleas ni deudas sorpresa. Compara 3 escenarios reales aquí mismo y obtén una guía de 1 página para conversar en casa en 15 minutos.
+            Apoyar el futuro de tu hijo es más fácil cuando tienen números claros. Compara 3 escenarios reales en soles aquí mismo y lleva a casa una guía de 1 página para conversar en 15 minutos.
           </p>
         </div>
 
