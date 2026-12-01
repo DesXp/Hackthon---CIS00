@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -108,7 +108,7 @@ export function LandingHero({
           }}
         />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-14">
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-14 pb-24 sm:px-8 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
             {/* Switch Estudiante / Padre-Madre con píldora elástica layoutId */}
             <div
@@ -274,7 +274,7 @@ export function LandingHero({
         aria-label="Cómo funciona Rumbo en 3 pasos"
         className="w-full bg-gradient-to-b from-[#F1F5F9] via-white to-[#F1F5F9] py-20 sm:py-24"
       >
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto mb-14 max-w-3xl text-center">
             <span className="mb-3 inline-block rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1 text-sm font-bold uppercase tracking-wider text-[#0B1B3A]">
               Experiencia ágil
@@ -367,7 +367,7 @@ export function LandingHero({
         aria-label="Modo Familia con costos en soles"
         className="relative overflow-hidden bg-gradient-to-br from-[#060F22] via-[#0B1B3A] to-[#152E5D] py-20 text-white sm:py-24"
       >
-        <div className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12 max-w-3xl">
             <span className="mb-4 inline-block rounded-full border border-[#16A34A]/40 bg-[#16A34A]/20 px-3.5 py-1 text-sm font-bold uppercase tracking-wider text-[#86EFAC]">
               Modo Familia

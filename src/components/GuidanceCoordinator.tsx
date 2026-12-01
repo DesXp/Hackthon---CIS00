@@ -69,11 +69,7 @@ export function GuidanceCoordinator({
   }
 
   return (
-    <main
-      className={`mx-auto w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 ${
-        viewMode === "catalog" ? "max-w-7xl" : "max-w-6xl"
-      }`}
-    >
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
       {viewMode === "catalog" && (
         <CareerExplorerPanel
           items={catalogItems}

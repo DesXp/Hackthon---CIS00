@@ -235,7 +235,7 @@ export function GuidedFlow({
   return (
     <section
       aria-label="Conversación de orientación vocacional"
-      className="mx-auto max-w-6xl"
+      className="mx-auto w-full max-w-7xl"
     >
       <div className="mb-4 flex items-center gap-3">
         {onExitFocus && (
@@ -248,7 +248,7 @@ export function GuidedFlow({
             <X className="h-5 w-5" />
           </button>
         )}
-        <TurnDots step={step} />
+        <TurnDots step={step} onStepClick={(target) => setStep(target)} />
         <span className="shrink-0 text-xs font-extrabold tabular-nums text-[#0B1B3A]">
           {turno1Triaje === "bloqueo" ? `Paso ${step} de 6 · A tu ritmo` : `Paso ${step} de 6`}
         </span>

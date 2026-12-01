@@ -64,24 +64,48 @@ export function AgentTurnBubble({ turnKey, message, discovery }: AgentTurnBubble
   );
 }
 
-export function TurnDots({ step, total = 6 }: { step: number; total?: number }) {
+export function TurnDots({
+  step,
+  total = 6,
+  onStepClick,
+}: {
+  step: number;
+  total?: number;
+  onStepClick?: (targetStep: number) => void;
+}) {
   return (
     <div
-      className="flex flex-1 items-center gap-1.5"
+      className="flex flex-1 items-center gap-2"
       role="progressbar"
       aria-valuenow={step}
       aria-valuemin={1}
       aria-valuemax={total}
       aria-label={`Paso ${step} de ${total}`}
     >
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={`h-2.5 flex-1 rounded-full transition-colors duration-200 ${
-            i < step ? "bg-[#16A34A]" : "bg-[#E2E8F0]"
-          }`}
-        />
-      ))}
+      {Array.from({ length: total }, (_, i) => {
+        const target = i + 1;
+        const canJumpBack = Boolean(onStepClick && target < step);
+        if (canJumpBack) {
+          return (
+            <button
+              key={target}
+              type="button"
+              onClick={() => onStepClick?.(target)}
+              title={`Volver al paso ${target}`}
+              aria-label={`Volver al paso ${target}`}
+              className="h-3 flex-1 cursor-pointer rounded-full bg-[#16A34A] transition-all duration-150 hover:scale-y-125 hover:bg-[#15803D]"
+            />
+          );
+        }
+        return (
+          <span
+            key={target}
+            className={`h-3 flex-1 rounded-full transition-colors duration-200 ${
+              target <= step ? "bg-[#16A34A]" : "bg-[#E2E8F0]"
+            }`}
+          />
+        );
+      })}
     </div>
   );
 }

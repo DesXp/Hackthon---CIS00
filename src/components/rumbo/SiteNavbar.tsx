@@ -36,11 +36,6 @@ export function SiteNavbar({
 }: SiteNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // En modo enfoque (cuestionario conversacional), ocultar la navbar para cero distracciones
-  if (viewMode === "focus") {
-    return null;
-  }
-
   function handleMobileNav(mode: ViewMode) {
     setMobileMenuOpen(false);
     onNavigate(mode);
@@ -50,13 +45,14 @@ export function SiteNavbar({
     <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <nav
         aria-label="Navegación principal"
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8"
+        className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
       >
+        {/* Marca */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate("landing")}
-            className="group flex min-h-11 cursor-pointer items-center gap-2.5 text-left"
+            className="group flex min-h-10 cursor-pointer items-center gap-2.5 text-left"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12">
               <Compass className="h-5 w-5" aria-hidden="true" />
@@ -70,46 +66,54 @@ export function SiteNavbar({
           </span>
         </div>
 
-        <div className="hidden items-center gap-7 md:flex">
+        {/* Enlaces centrales consistentes en toda la web */}
+        <div className="hidden items-center gap-1.5 md:flex">
           <button
             type="button"
             onClick={() => onNavigate("focus")}
-            className="cursor-pointer text-sm font-semibold text-[#475569] transition-colors hover:text-[#0B1B3A]"
+            className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
+              viewMode === "focus"
+                ? "bg-[#EEF2F8] text-[#0B1B3A]"
+                : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+            }`}
           >
-            Orientador (3 min)
+            Orientador
           </button>
           <button
             type="button"
             onClick={() => onNavigate("catalog")}
-            className={`cursor-pointer text-sm font-semibold transition-colors ${
+            className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
               viewMode === "catalog"
-                ? "font-bold text-[#0B1B3A]"
-                : "text-[#475569] hover:text-[#0B1B3A]"
+                ? "bg-[#EEF2F8] text-[#0B1B3A]"
+                : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
             }`}
           >
-            Catálogo {totalCareers} Carreras
+            Catálogo ({totalCareers})
           </button>
           <button
             type="button"
             onClick={onJumpToFamily}
-            className="cursor-pointer text-sm font-semibold text-[#475569] transition-colors hover:text-[#0B1B3A]"
+            className="cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold text-[#475569] transition-colors hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
           >
             Modo Familia
           </button>
+          {hasResult && (
+            <button
+              type="button"
+              onClick={() => onNavigate("results")}
+              className={`cursor-pointer rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
+                viewMode === "results"
+                  ? "bg-[#EEF2F8] text-[#0B1B3A]"
+                  : "text-[#15803D] hover:bg-[#F0FDF4]"
+              }`}
+            >
+              Mis resultados
+            </button>
+          )}
         </div>
 
+        {/* Acción principal consistente + menú compacto */}
         <div className="relative flex items-center gap-2">
-          {hasResult && viewMode === "landing" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate("results")}
-              className="hidden lg:inline-flex"
-            >
-              Ver mis rutas
-            </Button>
-          )}
-
           <Button
             variant="primary"
             size="sm"
@@ -162,7 +166,7 @@ export function SiteNavbar({
                   onClick={() => handleMobileNav("catalog")}
                   className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
                 >
-                  <span>Catálogo {totalCareers} Carreras</span>
+                  <span>Catálogo ({totalCareers} carreras)</span>
                 </button>
                 <button
                   type="button"
@@ -181,7 +185,7 @@ export function SiteNavbar({
                     onClick={() => handleMobileNav("results")}
                     className="flex min-h-11 cursor-pointer items-center justify-between rounded-xl border border-[#CBD5E1] px-3.5 py-2.5 text-left text-sm font-bold text-[#0B1B3A] hover:bg-[#EEF2F8]"
                   >
-                    <span>Ver mis rutas guardadas</span>
+                    <span>Mis resultados</span>
                   </button>
                 )}
               </div>
