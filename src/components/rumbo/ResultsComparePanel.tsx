@@ -201,7 +201,7 @@ export function ResultsComparePanel({ rutas }: ResultsComparePanelProps) {
       </Card>
 
       <p className="text-xs text-[#475569]">
-        *Sueldos referenciales iniciales para jóvenes egresados en Perú (MTPE / Mi Carrera). Las pensiones provienen del catálogo oficial de referencia.
+        *Sueldos iniciales: estimación referencial del equipo (validar en MTPE Mi Carrera). Pensiones y duración provienen del catálogo referencial CSV.
       </p>
     </div>
   );

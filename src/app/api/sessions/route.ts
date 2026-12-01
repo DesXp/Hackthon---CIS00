@@ -92,6 +92,14 @@ export async function DELETE(req: NextRequest) {
     return jsonApiResponse({ error: "Origen no permitido." }, 403);
   }
 
+  const rate = checkRateLimit(`sess-del:${getClientIp(req)}`);
+  if (!rate.allowed) {
+    return jsonApiResponse(
+      { error: "Demasiadas solicitudes seguidas. Espera un minuto." },
+      429
+    );
+  }
+
   let parsedBody: unknown;
   try {
     parsedBody = await req.json();

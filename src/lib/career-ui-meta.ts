@@ -1,8 +1,8 @@
 import type { CareerId } from "./schemas";
 
 /**
- * Rangos referenciales de ingreso mensual inicial de jóvenes egresados en Perú
- * (referencia MTPE / Mi Carrera 2024–2025). Capa separada del CSV oficial.
+ * Estimación referencial del equipo sobre ingresos iniciales en Perú.
+ * Capa separada del CSV oficial; el usuario debe contrastar en Mi Carrera (MTPE).
  */
 const SALARY_REF_PERU: Record<CareerId, { min: number; max: number }> = {
   C01: { min: 2800, max: 5200 },

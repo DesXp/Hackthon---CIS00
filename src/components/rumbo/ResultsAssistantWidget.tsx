@@ -163,7 +163,7 @@ export function ResultsAssistantWidget({
                   />
                 </span>
                 <div>
-                  <p className="text-sm font-bold">Asistente Rumbo IA</p>
+                  <p className="text-sm font-bold">Asistente Rumbo</p>
                   <p className="text-[11px] text-[#CBD5E1]">
                     Anclado al CSV oficial · Zero-PII
                   </p>
@@ -348,7 +348,7 @@ export function ResultsAssistantWidget({
             aria-hidden="true"
             className="h-6 w-6 object-contain"
           />
-          <span className="hidden sm:inline">Chatbot IA · ¿Dudas?</span>
+          <span className="hidden sm:inline">Asistente · ¿Dudas?</span>
           <MessageCircle className="h-4 w-4 sm:hidden" aria-hidden="true" />
         </button>
       )}

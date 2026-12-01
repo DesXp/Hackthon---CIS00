@@ -7,7 +7,8 @@ Un orientador vocacional neuro-simbólico, empático y explicable diseñado para
 * **Flujo guiado anti-ansiedad en 6 turnos:** usa micro-escenarios situacionales (*SJT Pick Best / Pick Worst*), sonda de exposición (*SCCT*), horizonte cercano a 2 años (*EFT*), notas escolares MINEDU (`AD/A/B/C`) y realidad económica/regional.
 * **Anclaje estricto al catálogo oficial:** cruza respuestas con [`data/raw/manantial-carreras.csv`](data/raw/manantial-carreras.csv) (**40 carreras universitarias y programas técnicos**) sin inventar carreras, duraciones ni pensiones.
 * **3 caminos reversibles con paridad técnica/universitaria:** contrasta al menos 1 programa técnico (3 años) frente a rutas universitarias (5–7 años), con explicabilidad auditable, **Alivio de Preocupación**, **Radar IA 2026–2030 + Micro-Reto de 7 días** y **Ficha Modo Familia (1 página para WhatsApp / PDF)**.
-* **Privacidad Zero-PII y seguridad del agente:** sin registro ni base de datos, botón visible **"Borrar sesión"**, **PII Shield Pre-LLM**, defensa contra *Prompt Injection* y **Circuit-Breaker determinista** de crisis emocional con líneas gratuitas de Perú (Línea 113 op. 5 MINSA / Línea 100 MIMP).
+* **Privacidad Zero-PII y seguridad del agente:** sin registro ni cuentas de usuario, botón visible **"Borrar sesión"**, códigos de recuperación temporales (`RUMBO-XXXX-XXXX`, en memoria efímera en modo local/demo), **PII Shield Pre-LLM**, validador post-LLM anti-prescripción y anti-montos inventados, y **Circuit-Breaker determinista** de crisis emocional (Línea 113 op. 5 MINSA / Línea 100 MIMP).
+* **Transparencia de fuentes:** duración, área y pensiones referenciales provienen de `data/raw/manantial-carreras.csv`. Los sueldos iniciales mostrados y las gráficas de tendencia sectorial son **estimaciones referenciales del equipo** en capa separada (`src/lib/career-ui-meta.ts` y `src/lib/career-market-meta.ts`) para contrastar con portales oficiales (MTPE Mi Carrera, TUNI.PE, PRONABEC).
 
 ---
 
@@ -84,17 +85,16 @@ Configurar en `.env.local`:
 ### Verificación y Tests
 
 ```bash
-# Suite de evaluación integral (benchmark 10 perfiles + seguridad Zero-PII)
-npm test
-
-# Auditoría estricta de Sistema de Diseño y Gobernanza UI
+# Auditoría de reglas anti-slop, TypeScript y tests unitarios/seguridad (Vitest)
 npm run ui:guard
+
+# Suite E2E completa + Auditoría Global de Layout en 360px, 768px y 1280px (Playwright)
+npm run test:e2e
 ```
 
-### Despliegue en Producción (Vercel)
-1. Conectar este repositorio en [Vercel](https://vercel.com).
-2. Configurar opcionalmente las variables de entorno (`GEMINI_API_KEY`, `GROQ_API_KEY`).
-3. Desplegar con el comando estándar de Next.js (`npm run build`).
+### Despliegue (Vercel o AWS Amplify)
+1. **Despliegue rápido (Next.js SSR):** conectar este repositorio en Vercel o AWS Amplify Hosting y configurar opcionalmente `GEMINI_API_KEY` / `GROQ_API_KEY` (si no se configuran, el motor y el asistente operan 100% de forma determinista con el CSV).
+2. **Infraestructura AWS como código (listo para Fase 2):** en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se incluye la plantilla CloudFormation (DynamoDB Always-Free + IAM + AWS Budgets) para reemplazar el almacenamiento efímero en memoria en despliegues multi-instancia.
 
 ---
 

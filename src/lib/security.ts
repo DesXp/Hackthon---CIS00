@@ -101,9 +101,12 @@ export function sanitizePii(input: string): PiiSanitizeResult {
 }
 
 const CRISIS_PATTERNS: RegExp[] = [
-  /\b(suicid|matarme|quitarme la vida|no quiero vivir|ya no quiero seguir viviendo|acabar con mi vida)\b/i,
-  /\b(autolesion|cortarme los brazos|hacerme dano|hacerme daño|me corto)\b/i,
-  /\b(me pegan en casa|me maltratan|abuso sexual|me golpea|violencia en mi casa)\b/i,
+  /\b(suicid\w*|matarme)\b/i,
+  /\b(me\s+quiero|quiero)\s+(morir|morirme|matar|matarme|desaparecer)\b/i,
+  /\b(quitar(me)?\s+(la|mi)\s+vida|acabar\s+con\s+(la|mi)\s+vida)\b/i,
+  /\b(ya\s+)?no\s+quiero\s+(seguir\s+)?viv(ir|iendo)\b/i,
+  /\b(autolesion\w*|cortarme(\s+los\s+brazos)?|me\s+(hago\s+)?cortes|me\s+corto|hacerme\s+dano)\b/i,
+  /\b((mi\s+)?(papa|mama|padrastro|madrastra|tio|hermano|alguien)\s+(me\s+)?(pega|golpea|maltrata|toca|abusa)|me\s+pegan(\s+en\s+casa)?|me\s+maltratan|me\s+golpea|abuso\s+sexual|violencia\s+en\s+(mi\s+)?casa)\b/i,
 ];
 
 /**
@@ -159,17 +162,33 @@ const PRESCRIPTIVE_PATTERNS: RegExp[] = [
   /tu carrera ideal es/i,
   /debes estudiar\b/i,
   /tienes que estudiar\b/i,
-  /\b\d{2,3}%\s*de\s*(?:compatibilidad|afinidad|exito|éxito)/i,
+  /\b\d{2,3}%\s*(?:de\s*)?(?:compatibilidad|afinidad|exito|éxito|seguro)/i,
   /https?:\/\//i,
 ];
 
 /**
  * Valida que la narrativa generada por el LLM cumpla los principios éticos
- * ("orienta sin decidir", sin porcentajes falsos ni enlaces inventados).
+ * ("orienta sin decidir", sin porcentajes falsos, enlaces ni montos S/ inventados).
  */
-export function isNarrativeEthicallySafe(text: string): boolean {
+export function isNarrativeEthicallySafe(
+  text: string,
+  allowedAmounts?: number[]
+): boolean {
   if (!text || text.trim().length < 15) return false;
-  return !PRESCRIPTIVE_PATTERNS.some((rx) => rx.test(text));
+  if (PRESCRIPTIVE_PATTERNS.some((rx) => rx.test(text))) return false;
+
+  if (allowedAmounts) {
+    const allowedSet = new Set(allowedAmounts.map((n) => Math.round(n)));
+    const matches = text.matchAll(/S\/\s*([\d,.]+)/gi);
+    for (const m of matches) {
+      const numeric = Math.round(Number(m[1].replace(/,/g, "")));
+      if (!Number.isFinite(numeric) || !allowedSet.has(numeric)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
 }
 
 /**

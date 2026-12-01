@@ -206,13 +206,22 @@ function mergeValidatedLlmNarrative(
     if (!narrativeById.has(id)) return null;
   }
 
-  // Guardrail ético post-LLM (anti-prescripción y cero URLs inventadas)
+  // Guardrail ético post-LLM (anti-prescripción, cero URLs y cero montos S/ inventados)
+  const allowedAmounts = [
+    0,
+    1260,
+    base.resumenPerfil.presupuestoMensual,
+    ...base.rutas.flatMap((r) => [
+      r.datosOficialesCsv.pension_mensual_min_soles_ref,
+      r.datosOficialesCsv.pension_mensual_max_soles_ref,
+    ]),
+  ];
   const textsToCheck = [
     narrative.introduccionEmpatica,
     narrative.resumenPadres,
     ...narrative.rutasNarrativa.flatMap((n) => [n.porQueEncaja, n.pasoWoop]),
   ];
-  if (!textsToCheck.every((t) => isNarrativeEthicallySafe(t))) {
+  if (!textsToCheck.every((t) => isNarrativeEthicallySafe(t, allowedAmounts))) {
     return null;
   }
 

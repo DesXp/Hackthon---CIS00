@@ -5,14 +5,19 @@ import {
   buildPeruCrisisCard,
   checkRateLimit,
   detectEmotionalCrisis,
+  isNarrativeEthicallySafe,
   sanitizePii,
+  wrapUntrustedUserText,
 } from "@/lib/security";
 import { loadCareerEnrichment, loadOfficialCareerMap } from "@/lib/data-loader";
 import { getCareerCostInfo, getCareerSalaryRange } from "@/lib/career-ui-meta";
-import type { CareerId } from "@/lib/schemas";
+import type { CareerCsvRow, CareerId } from "@/lib/schemas";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TURNS_PER_SESSION = 12;
+const SERVER_TURN_WINDOW_MS = 30 * 60_000;
+
+const serverTurnTracker = new Map<string, { count: number; resetAt: number }>();
 
 const ChatRequestSchema = z.object({
   message: z.string().min(2).max(260),
@@ -34,12 +39,116 @@ function getClientIp(req: NextRequest): string {
   return req.headers.get("x-real-ip") ?? "local";
 }
 
+function consumeServerChatTurn(key: string): number {
+  const now = Date.now();
+  const entry = serverTurnTracker.get(key);
+  if (!entry || now > entry.resetAt) {
+    serverTurnTracker.set(key, { count: 1, resetAt: now + SERVER_TURN_WINDOW_MS });
+    return 1;
+  }
+  entry.count += 1;
+  return entry.count;
+}
+
+async function tryLlmGroundedChatReply(params: {
+  sanitizedQuestion: string;
+  routes: CareerCsvRow[];
+  ciudad: string;
+  presupuestoMensual: number;
+  allowedAmounts: number[];
+}): Promise<{ reply: string; provider: "gemini" | "groq" } | null> {
+  const geminiKey = process.env.GEMINI_API_KEY?.trim();
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (!geminiKey && !groqKey) return null;
+
+  const contextLines = params.routes
+    .map(
+      (r) =>
+        `- ${r.id} ${r.nombre} (${r.tipo}, ${r.duracion_anios} años, pensión ref. S/ ${r.pension_mensual_min_soles_ref}–${r.pension_mensual_max_soles_ref}/mes, salidas: ${r.salidas_laborales.slice(0, 3).join(", ")})`
+    )
+    .join("\n");
+
+  const systemPrompt =
+    "Eres Rumbo, un orientador vocacional en Perú para escolares (15-17 años). " +
+    "Responde en máximo 3 frases claras en español, sin inventar carreras ni montos S/ fuera de la lista dada, sin URLs y sin lenguaje prescriptivo ni porcentajes de afinidad inventados.";
+
+  const userPrompt =
+    `Contexto del estudiante: ciudad ${params.ciudad}, presupuesto S/ ${params.presupuestoMensual}/mes.\n` +
+    `Rutas del catálogo oficial:\n${contextLines}\n\n` +
+    `Pregunta del estudiante: ${wrapUntrustedUserText(params.sanitizedQuestion)}`;
+
+  if (geminiKey) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: { temperature: 0.3, maxOutputTokens: 220 },
+          }),
+          signal: AbortSignal.timeout(6000),
+        }
+      );
+      if (res.ok) {
+        const data = (await res.json()) as {
+          candidates?: { content?: { parts?: { text?: string }[] } }[];
+        };
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (text && isNarrativeEthicallySafe(text, params.allowedAmounts)) {
+          return { reply: text, provider: "gemini" };
+        }
+      }
+    } catch {
+      // Fallback al siguiente proveedor o al motor determinista
+    }
+  }
+
+  if (groqKey) {
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${groqKey}`,
+        },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          temperature: 0.3,
+          max_tokens: 220,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          choices?: { message?: { content?: string } }[];
+        };
+        const text = data.choices?.[0]?.message?.content?.trim();
+        if (text && isNarrativeEthicallySafe(text, params.allowedAmounts)) {
+          return { reply: text, provider: "groq" };
+        }
+      }
+    } catch {
+      // Fallback al motor determinista
+    }
+  }
+
+  return null;
+}
+
 export async function POST(req: NextRequest) {
   if (!isTrustedOrigin(req)) {
     return jsonApiResponse({ error: "Origen no permitido." }, 403);
   }
 
-  const rate = checkRateLimit(`chat:${getClientIp(req)}`);
+  const clientIp = getClientIp(req);
+  const rate = checkRateLimit(`chat:${clientIp}`);
   if (!rate.allowed) {
     return jsonApiResponse(
       { error: "Has enviado varios mensajes seguidos. Espera un minuto." },
@@ -74,8 +183,10 @@ export async function POST(req: NextRequest) {
   }
 
   const { message, careerIds, ciudad, presupuestoMensual, turnCount } = parsed.data;
+  const serverTurn = consumeServerChatTurn(`${clientIp}:${careerIds.join(",")}`);
+  const effectiveTurn = Math.max(turnCount, serverTurn);
 
-  if (turnCount > MAX_TURNS_PER_SESSION) {
+  if (effectiveTurn > MAX_TURNS_PER_SESSION) {
     return jsonApiResponse(
       {
         estado: "ok",
@@ -86,7 +197,7 @@ export async function POST(req: NextRequest) {
         trace: {
           steps: [
             {
-              label: "Control de sesión",
+              label: "Control de sesión en servidor",
               detail: "Tope de 12 turnos aplicado (protección anti-abuso).",
               status: "shield",
             },
@@ -133,12 +244,22 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 3. Consulta anclada estrictamente al CSV oficial + capa de enriquecimiento
+  // 3. Consulta anclada al CSV oficial + capa de enriquecimiento + LLM opcional validado
   const careerMap = loadOfficialCareerMap();
   const enrichment = loadCareerEnrichment();
   const routes = careerIds
     .map((id) => careerMap.get(id as CareerId))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+  const allowedAmounts = [
+    0,
+    1260,
+    presupuestoMensual,
+    ...routes.flatMap((r) => [
+      r.pension_mensual_min_soles_ref,
+      r.pension_mensual_max_soles_ref,
+    ]),
+  ];
 
   const q = pii.sanitizedText.toLowerCase();
   const sources = new Set<string>(["Catálogo oficial Manantial (40 carreras CSV)"]);
@@ -157,35 +278,54 @@ export async function POST(req: NextRequest) {
     },
   ];
 
+  // Intentar respuesta con LLM real acotado al CSV si hay API key configurada
+  const llmReply = await tryLlmGroundedChatReply({
+    sanitizedQuestion: pii.sanitizedText,
+    routes,
+    ciudad,
+    presupuestoMensual,
+    allowedAmounts,
+  });
+
+  if (llmReply) {
+    steps.push({
+      label: `Redacción IA (${llmReply.provider})`,
+      detail: "Validada sin montos inventados, URLs ni frases prescriptivas",
+      status: "done",
+    });
+    return jsonApiResponse(
+      {
+        estado: "ok",
+        reply: llmReply.reply,
+        piiRedactado: pii.piiDetected,
+        motor: llmReply.provider,
+        trace: {
+          steps,
+          sources: Array.from(sources),
+        },
+      },
+      200
+    );
+  }
+
+  // Respaldo 100% determinista anclado al CSV
   let reply = "";
 
   if (
-    q.includes("rápido") ||
-    q.includes("rapido") ||
-    q.includes("corta") ||
-    q.includes("tiempo") ||
-    q.includes("años") ||
-    q.includes("trabajar")
+    /\b(rapido|rápido|corta|tiempo|anos|años|trabajar)\b/i.test(q)
   ) {
     const shortest = [...routes].sort((a, b) => a.duracion_anios - b.duracion_anios)[0];
     const salary = getCareerSalaryRange(shortest.id);
-    sources.add("MTPE · Mi Carrera (sueldos ref.)");
+    sources.add("Estimación referencial del equipo (validar en MTPE Mi Carrera)");
     steps.push({
-      label: "Comparación de duración y empleabilidad",
+      label: "Comparación de duración",
       detail: `Menor duración: ${shortest.nombre} (${shortest.duracion_anios} años)`,
       status: "done",
     });
-    reply = `La ruta que te permite trabajar más pronto es ${shortest.nombre} (${shortest.duracion_anios} años, ${shortest.tipo.toLowerCase()}). Su sueldo inicial referencial es ${salary.label} (MTPE) y luego puedes convalidar créditos si decides seguir a la universidad (Ley 30512).`;
+    reply = `La ruta que te permite trabajar más pronto es ${shortest.nombre} (${shortest.duracion_anios} años, ${shortest.tipo.toLowerCase()}). Su ingreso inicial referencial estimado es ${salary.label} y luego puedes convalidar créditos si deseas continuar (Ley 30512).`;
   } else if (
-    q.includes("pública") ||
-    q.includes("publica") ||
-    q.includes("gratis") ||
-    q.includes("s/ 0") ||
-    q.includes("barat") ||
-    q.includes("costo") ||
-    q.includes("dinero") ||
-    q.includes("pagar") ||
-    q.includes("beca")
+    /\b(publica|pública|gratis|barat\w*|costo\w*|dinero|pagar|beca)\b/i.test(q) ||
+    q.includes("s/ 0")
   ) {
     const publicRoutes = routes.filter((r) => r.pension_mensual_min_soles_ref === 0);
     steps.push({
@@ -195,7 +335,7 @@ export async function POST(req: NextRequest) {
     });
     if (publicRoutes.length > 0) {
       const names = publicRoutes.map((r) => r.nombre).join(", ");
-      reply = `Tienes opción pública gratuita (S/ 0 de pensión referencial) en: ${names}. Desde ${ciudad}, considera también costos de preparación de admisión, movilidad y materiales; si requieres mudanza, Beca 18 cubre manutención referencial (~S/ 1,260/mes).`;
+      reply = `Tienes opción pública gratuita (S/ 0 de pensión referencial) en: ${names}. Desde ${ciudad}, considera también preparación de admisión, movilidad y materiales; si requieres mudanza, Beca 18 cubre manutención referencial (~S/ 1,260/mes).`;
     } else {
       const cheapest = [...routes].sort(
         (a, b) => a.pension_mensual_min_soles_ref - b.pension_mensual_min_soles_ref
@@ -204,16 +344,10 @@ export async function POST(req: NextRequest) {
         cheapest.pension_mensual_min_soles_ref,
         cheapest.pension_mensual_max_soles_ref
       );
-      reply = `De tus 3 opciones, la más accesible es ${cheapest.nombre} (${cost.tableText}). Puedes revisar becas PRONABEC o simular el costo mensual real en la pestaña Modo Familia.`;
+      reply = `De tus 3 opciones, la más accesible es ${cheapest.nombre} (${cost.tableText}). Puedes revisar becas PRONABEC o simular el costo mensual real en Modo Familia.`;
     }
   } else if (
-    q.includes("papá") ||
-    q.includes("papa") ||
-    q.includes("mamá") ||
-    q.includes("mama") ||
-    q.includes("familia") ||
-    q.includes("padres") ||
-    q.includes("explicar")
+    /\b(papa|papá|mama|mamá|familia|padres|explicar\w*)\b/i.test(q)
   ) {
     const pA = routes[0]?.nombre ?? "tu Plan A";
     const pB = routes[1]?.nombre ?? pA;
@@ -223,13 +357,9 @@ export async function POST(req: NextRequest) {
       detail: "Generado sin enfrentar al estudiante con sus padres",
       status: "done",
     });
-    reply = `Puedes abrir la conversación así: "No quiero elegir a ciegas; comparé datos reales de duración y pensiones en soles entre ${pA} y ${pB}. ¿Miramos juntos la guía de 1 página en Modo Familia?" En esa pestaña tienes el mensaje listo para copiar a WhatsApp.`;
+    reply = `Puedes abrir la conversación así: "No quiero elegir a ciegas; comparé datos reales de duración y pensiones en soles entre ${pA} y ${pB}. ¿Miramos juntos la guía de 1 página en Modo Familia?" En esa pestaña tienes el mensaje listo para WhatsApp.`;
   } else if (
-    q.includes("ia") ||
-    q.includes("inteligencia") ||
-    q.includes("futuro") ||
-    q.includes("robot") ||
-    q.includes("automat")
+    /\b(ia|inteligencia artificial|chatgpt|gpt|futuro|robot\w*|automat\w*)\b/i.test(q)
   ) {
     sources.add("O*NET / WEF Future of Jobs 2026 (Radar IA)");
     steps.push({

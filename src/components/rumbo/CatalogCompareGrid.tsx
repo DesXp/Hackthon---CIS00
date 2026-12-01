@@ -135,7 +135,7 @@ export function CatalogCompareGrid({
                   <span>Tendencia y demanda sectorial (2024–2028)</span>
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Proyección referencial base 100 = 2024 (MTPE EDO · WEF Future of Jobs).
+                  Índice ilustrativo base 100 = 2024 según tendencias sectoriales (MTPE EDO · WEF).
                 </p>
               </div>
             </div>
@@ -182,7 +182,7 @@ export function CatalogCompareGrid({
                   <span>Sueldo inicial vs. Pensión ref. (S/ por mes)</span>
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  MTPE Mi Carrera (ingreso inicial) vs. catálogo referencial CSV.
+                  Estimación referencial del equipo (validar en MTPE Mi Carrera) vs. CSV.
                 </p>
               </div>
               <div className="flex items-center gap-3 text-xs font-semibold">
