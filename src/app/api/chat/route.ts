@@ -34,7 +34,7 @@ const SERVER_TURN_WINDOW_MS = 30 * 60_000;
 const serverTurnTracker = new Map<string, { count: number; resetAt: number }>();
 
 const ChatRequestSchema = z.object({
-  message: z.string().min(2).max(260),
+  message: z.string().min(1).max(260),
   viewMode: z.enum(["landing", "catalog", "focus", "results"]).optional().default("results"),
   guidanceContext: z.string().max(400).optional().default(""),
   studentMemorySummary: z.string().max(480).optional().default(""),

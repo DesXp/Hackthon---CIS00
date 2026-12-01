@@ -114,10 +114,16 @@ export function RumboAgentRail({
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [latestLiveAgentId, setLatestLiveAgentId] = useState<string | null>(null);
   const [chatReady, setChatReady] = useState(false);
   const guidanceSnapshot = useGuidanceContext();
-  const { memory: studentMemory, ingestChatText, removeChip, clearMemory } =
-    useStudentMemory();
+  const {
+    memory: studentMemory,
+    patchMemory,
+    ingestChatText,
+    removeChip,
+    clearMemory,
+  } = useStudentMemory();
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const lastAnimatedModeRef = useRef<string>("");
@@ -271,13 +277,13 @@ export function RumboAgentRail({
 
     const updatedMemory = ingestChatText(clean);
     const confirmedCiudad =
-      result?.resumenPerfil.ciudad ??
       updatedMemory.ciudad ??
-      guidanceSnapshot?.ciudad;
+      guidanceSnapshot?.ciudad ??
+      result?.resumenPerfil.ciudad;
     const confirmedPresupuesto =
-      result?.resumenPerfil.presupuestoMensual ??
       updatedMemory.presupuestoMensual ??
-      guidanceSnapshot?.presupuestoMensual;
+      guidanceSnapshot?.presupuestoMensual ??
+      result?.resumenPerfil.presupuestoMensual;
     const confirmedEjes =
       result?.resumenPerfil.ejesEtiquetas.slice(0, 4) ??
       Array.from(
@@ -287,6 +293,7 @@ export function RumboAgentRail({
         ])
       ).slice(0, 4);
 
+    const startedAt = Date.now();
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -320,10 +327,17 @@ export function RumboAgentRail({
           ? data.reply
           : data.error ?? "No pude procesar tu consulta. Intenta nuevamente.";
 
+      const elapsed = Date.now() - startedAt;
+      if (!reduceMotion && elapsed < 380) {
+        await new Promise((resolve) => window.setTimeout(resolve, 380 - elapsed));
+      }
+
+      const agentId = `a-${Date.now() + 1}`;
+      setLatestLiveAgentId(agentId);
       setMessages((prev) => [
         ...prev,
         {
-          id: `a-${Date.now() + 1}`,
+          id: agentId,
           role: "agent",
           text: replyText,
           motor: data.motor,
@@ -331,22 +345,18 @@ export function RumboAgentRail({
         },
       ]);
     } catch {
+      const errId = `err-${Date.now()}`;
+      setLatestLiveAgentId(errId);
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
+          id: errId,
           role: "agent",
           text: "Hubo un problema momentáneo de conexión. Puedes revisar tus rutas o el catálogo oficial en el panel principal.",
         },
       ]);
     } finally {
       setLoading(false);
-      setTimeout(() => {
-        scrollRef.current?.scrollTo({
-          top: scrollRef.current.scrollHeight,
-          behavior: "smooth",
-        });
-      }, 60);
     }
   }
 
@@ -466,6 +476,7 @@ export function RumboAgentRail({
               isTypingGreeting={isTypingGreeting}
               messages={messages}
               loading={loading}
+              latestLiveAgentId={latestLiveAgentId}
             />
 
             {/* Bloque inferior con identidad Teal diferenciada del lienzo principal */}
@@ -494,6 +505,7 @@ export function RumboAgentRail({
                     .map((m) => m.text)}
                   memory={studentMemory}
                   disabled={loading}
+                  onUpdateContext={(patch) => patchMemory(patch)}
                   onGenerateRoutes={(payload) => {
                     onGenerateRoutes(payload);
                     if (typeof window !== "undefined" && window.innerWidth < 1024) {

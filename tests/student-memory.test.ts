@@ -123,4 +123,13 @@ describe("student-memory (cero suposiciones + memoria compartida Zero-PII)", () 
     });
     expect(routes[0]?.id).toBe("C27");
   });
+
+  it("detecta presupuesto 0 aunque el estudiante escriba solo '0', 'presupuesto 0' o '0 soles', sin confundir edad", () => {
+    expect(extractStudentSignalsFromText("0").presupuestoMensual).toBe(0);
+    expect(extractStudentSignalsFromText("0").preferenciaModalidad).toBe("publica");
+    expect(extractStudentSignalsFromText("mi presupuesto es 0").presupuestoMensual).toBe(0);
+    expect(extractStudentSignalsFromText("tengo 0 soles").presupuestoMensual).toBe(0);
+    expect(extractStudentSignalsFromText("no tengo plata").presupuestoMensual).toBe(0);
+    expect(extractStudentSignalsFromText("tengo 16 años y estoy en 5to").presupuestoMensual).toBeUndefined();
+  });
 });

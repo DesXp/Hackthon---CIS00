@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Compass, MapPin, Wallet } from "lucide-react";
+import {
+  ArrowRight,
+  Compass,
+  MapPin,
+  SlidersHorizontal,
+  Wallet,
+} from "lucide-react";
 import type { OrientarInput } from "@/lib/schemas";
 import { sanitizePii } from "@/lib/security";
 import {
   detectExplicitBudget,
   detectExplicitCity,
   interestIdToLabel,
+  PERU_CITIES_KNOWN,
   skillIdToLabel,
   type StudentMemory,
 } from "@/lib/student-memory";
@@ -17,8 +24,16 @@ interface ChatQuickRouteCardProps {
   userMessages: string[];
   memory?: StudentMemory;
   disabled?: boolean;
+  onUpdateContext?: (patch: { ciudad?: string; presupuestoMensual?: number }) => void;
   onGenerateRoutes: (payload: OrientarInput) => void;
 }
+
+const QUICK_BUDGET_PRESETS = [
+  { value: 0, label: "S/ 0 Pública" },
+  { value: 400, label: "S/ 400" },
+  { value: 800, label: "S/ 800" },
+  { value: 1500, label: "S/ 1,500+" },
+] as const;
 
 function detectPreference(text: string, memory?: StudentMemory): string {
   const norm = text.toLowerCase();
@@ -105,9 +120,11 @@ export function ChatQuickRouteCard({
   userMessages,
   memory,
   disabled = false,
+  onUpdateContext,
   onGenerateRoutes,
 }: ChatQuickRouteCardProps) {
   const reduceMotion = useReducedMotion();
+  const [editingContext, setEditingContext] = useState(false);
 
   const summary = useMemo(() => {
     const joined = sanitizePii(userMessages.slice(-4).join(". ")).sanitizedText.trim();
@@ -181,9 +198,22 @@ export function ChatQuickRouteCard({
           <Compass className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-extrabold text-[#0B1B3A]">
-            Puedo cruzar lo que me contaste con las 40 carreras
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-extrabold text-[#0B1B3A]">
+              Puedo cruzar lo que me contaste con las 40 carreras
+            </p>
+            {onUpdateContext && (
+              <button
+                type="button"
+                aria-expanded={editingContext}
+                onClick={() => setEditingContext((prev) => !prev)}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#16A34A]/35 bg-white px-2 py-0.5 text-xs font-bold text-[#15803D] transition-colors hover:bg-[#DCFCE7]"
+              >
+                <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+                <span>{editingContext ? "Listo" : "Ajustar"}</span>
+              </button>
+            )}
+          </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#15803D]">
             {summary.confirmedCiudad && (
               <span className="inline-flex items-center gap-1">
@@ -201,12 +231,70 @@ export function ChatQuickRouteCard({
             )}
             {!summary.confirmedCiudad && summary.confirmedBudget === undefined && (
               <span className="text-[#475569]">
-                Si quieres, dime también tu ciudad o presupuesto antes de generar.
+                Puedes ajustar tu ciudad o presupuesto antes de generar.
               </span>
             )}
           </div>
         </div>
       </div>
+
+      {editingContext && onUpdateContext && (
+        <div className="mt-2.5 space-y-2 rounded-xl border border-[#16A34A]/25 bg-white p-2.5">
+          <div>
+            <p className="text-xs font-bold text-[#0B1B3A]">
+              Presupuesto mensual aproximado
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {QUICK_BUDGET_PRESETS.map((preset) => {
+                const active = summary.confirmedBudget === preset.value;
+                return (
+                  <button
+                    key={preset.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      onUpdateContext({ presupuestoMensual: preset.value })
+                    }
+                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-bold tabular-nums transition-colors ${
+                      active
+                        ? "border-[#16A34A] bg-[#16A34A] text-white"
+                        : "border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]"
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="chat-quick-city-select"
+              className="block text-xs font-bold text-[#0B1B3A]"
+            >
+              Ciudad / región
+            </label>
+            <select
+              id="chat-quick-city-select"
+              value={summary.confirmedCiudad ?? ""}
+              onChange={(e) => {
+                if (e.target.value) {
+                  onUpdateContext({ ciudad: e.target.value });
+                }
+              }}
+              className="mt-1 w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:border-[#0B1B3A] focus:outline-none"
+            >
+              <option value="">Elegir ciudad…</option>
+              {PERU_CITIES_KNOWN.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
 
       <button
         type="button"

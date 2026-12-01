@@ -186,20 +186,27 @@ export function detectExplicitCity(text: string): string | undefined {
 }
 
 export function detectExplicitBudget(text: string): number | undefined {
-  const norm = stripAccents(text);
+  const norm = stripAccents(text).trim();
   if (
-    /\b(gratis|gratuita|sin pagar|sin dinero|cero soles|no podemos pagar|no tengo dinero|solo publica)\b/i.test(
+    /^0(\s*soles?)?$/i.test(norm) ||
+    /^cero(\s*soles?)?$/i.test(norm) ||
+    /\b(gratis|gratuita|sin pagar|sin dinero|sin plata|no tengo plata|cero soles|0 soles|no podemos pagar|no tengo dinero|no puedo pagar|solo publica)\b/i.test(
       norm
     ) ||
-    /\bs\/\s*0\b/i.test(norm)
+    /\bs\/\s*0\b/i.test(norm) ||
+    /\b(?:presupuesto|pagar|maximo|hasta|tengo|disponible|solo|es)\D{0,16}\b0\b(?!\s*(?:anos|grado|ciclo|semestre))/i.test(
+      norm
+    )
   ) {
     return 0;
   }
 
   const match =
-    norm.match(/\bs\/\s*(\d{2,5})\b/i) ??
-    norm.match(/\b(\d{2,5})\s*soles\b/i) ??
-    norm.match(/\b(?:presupuesto|pagar|maximo|hasta)\D{0,16}(\d{2,5})\b/i);
+    norm.match(/\bs\/\s*(\d{1,5})\b/i) ??
+    norm.match(/\b(\d{1,5})\s*soles\b/i) ??
+    norm.match(
+      /\b(?:presupuesto|pagar|maximo|hasta)\D{0,16}(\d{1,5})\b(?!\s*(?:anos|grado|ciclo|semestre))/i
+    );
 
   if (match) {
     const parsed = Number(match[1]);
@@ -232,7 +239,8 @@ export function extractStudentSignalsFromText(
   rawText: string
 ): Partial<StudentMemory> {
   const clean = sanitizePii(rawText.trim()).sanitizedText;
-  if (clean.length < 3) return {};
+  if (!clean) return {};
+  if (clean.length < 3 && clean !== "0") return {};
 
   const patch: Partial<StudentMemory> = {};
 
@@ -240,7 +248,12 @@ export function extractStudentSignalsFromText(
   if (ciudad) patch.ciudad = ciudad;
 
   const presupuesto = detectExplicitBudget(clean);
-  if (presupuesto !== undefined) patch.presupuestoMensual = presupuesto;
+  if (presupuesto !== undefined) {
+    patch.presupuestoMensual = presupuesto;
+    if (presupuesto === 0) {
+      patch.preferenciaModalidad = "publica";
+    }
+  }
 
   const modalidad = detectExplicitModality(clean);
   if (modalidad) patch.preferenciaModalidad = modalidad;
