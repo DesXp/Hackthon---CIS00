@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { DotLottieReact, setWasmUrl } from "@lottiefiles/dotlottie-react";
 
 // Cargar el motor WASM de forma 100% local (respeta CSP connect-src 'self' y funciona sin CDN externo)
@@ -19,9 +19,17 @@ export function LottieVisual({
   className = "h-24 w-24",
   loop = true,
 }: LottieVisualProps) {
+  // Evita AbortError si un componente de carga se desmonta en <180ms (ej. respuesta instantánea)
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 180);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className={className} aria-hidden="true">
-      <DotLottieReact src={src} loop={loop} autoplay />
+      {ready && <DotLottieReact src={src} loop={loop} autoplay />}
     </div>
   );
 }

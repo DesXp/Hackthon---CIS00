@@ -61,13 +61,13 @@ export function SiteNavbar({
               Rumbo
             </span>
           </button>
-          <span className="rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D]">
+          <span className="hidden rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D] sm:inline-block">
             Perú
           </span>
         </div>
 
-        {/* Enlaces centrales consistentes en toda la web */}
-        <div className="hidden items-center gap-1.5 md:flex">
+        {/* Enlaces centrales consistentes en escritorio (>= 1024px) */}
+        <div className="hidden items-center gap-1.5 lg:flex">
           <button
             type="button"
             onClick={() => onNavigate("focus")}
@@ -124,22 +124,24 @@ export function SiteNavbar({
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <SessionManagementPanel
-            hasResult={hasResult}
-            totalCareers={totalCareers}
-            onOpenCatalog={() => onNavigate("catalog")}
-            onExportJson={onExportJson}
-            onTriggerImport={onTriggerImport}
-            onClearSession={onClearSession}
-          />
+          <div className="hidden lg:flex">
+            <SessionManagementPanel
+              hasResult={hasResult}
+              totalCareers={totalCareers}
+              onOpenCatalog={() => onNavigate("catalog")}
+              onExportJson={onExportJson}
+              onTriggerImport={onTriggerImport}
+              onClearSession={onClearSession}
+            />
+          </div>
 
-          {/* Menú móvil Sheet de shadcn/ui (< 768px) */}
+          {/* Menú móvil/tablet Sheet de shadcn/ui (< 1024px) */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <button
                 type="button"
                 aria-label="Abrir menú de navegación"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] md:hidden"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
