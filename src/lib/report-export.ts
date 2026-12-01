@@ -107,7 +107,7 @@ export function downloadHtmlReport(result: OrientarResponse): void {
     ${routeRows}
     <footer>
       <p>${escapeHtml(result.avisoEtico)}</p>
-      <p>*Sueldos referenciales iniciales MTPE Mi Carrera. Pensiones referenciales del catálogo oficial Manantial (40 carreras). Apoyo emocional gratuito Perú: Línea 113 op. 5 (MINSA).</p>
+      <p>*Sueldos referenciales iniciales MTPE Mi Carrera. Pensiones referenciales del catálogo oficial Manantial (40 carreras). Verifica siempre licenciamiento vigente en MINEDU y SUNEDU.</p>
     </footer>
   </div>
 </body>

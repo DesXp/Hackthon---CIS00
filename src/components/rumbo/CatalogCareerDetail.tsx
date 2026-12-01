@@ -18,18 +18,25 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Download,
   Globe2,
   GraduationCap,
   MessageCircle,
   Plus,
+  Send,
   ShieldCheck,
   TrendingUp,
   UserCheck,
   Wallet,
 } from "lucide-react";
+import { toast } from "sonner";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 import { getAreaVisualTheme } from "@/lib/career-area-theme";
 import { getCareerMarketContext } from "@/lib/career-market-meta";
+import {
+  buildCareerWhatsappUrl,
+  downloadCareerSheetPdf,
+} from "@/lib/career-sheet-export";
 import {
   cleanUiCopy,
   getCareerCostInfo,
@@ -94,6 +101,9 @@ export function CatalogCareerDetail({
   const [radarTab, setRadarTab] = useState<"realidad" | "competencias">(
     "realidad"
   );
+  const [waOpen, setWaOpen] = useState(false);
+  const [waPhone, setWaPhone] = useState("");
+  const [exportingPdf, setExportingPdf] = useState(false);
   const c = item.career;
   const theme = getAreaVisualTheme(c.area);
   const market = getCareerMarketContext(c);
@@ -114,7 +124,42 @@ export function CatalogCareerDetail({
 
   function handleAskRumbo() {
     onClose?.();
-    dispatchAskCareer({ careerName: c.nombre });
+    dispatchAskCareer({
+      careerId: c.id,
+      careerName: c.nombre,
+      careerArea: c.area,
+    });
+  }
+
+  async function handleDownloadPdf() {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const filename = await downloadCareerSheetPdf(item);
+      toast.success(`PDF descargado: ${filename}`);
+    } catch {
+      toast.error("No se pudo generar el PDF en este momento.");
+    } finally {
+      setExportingPdf(false);
+    }
+  }
+
+  function handleSendWhatsapp(e?: React.FormEvent) {
+    e?.preventDefault();
+    const digits = waPhone.replace(/\D/g, "");
+    if (
+      digits.length > 0 &&
+      digits.length !== 9 &&
+      !(digits.length === 11 && digits.startsWith("51"))
+    ) {
+      toast.info(
+        "Ingresa un celular peruano de 9 dígitos (ej. 987654321) o déjalo vacío para elegir el chat en WhatsApp."
+      );
+      return;
+    }
+    const url = buildCareerWhatsappUrl(item, waPhone);
+    window.open(url, "_blank", "noopener,noreferrer");
+    toast.success("Abriendo WhatsApp con la ficha lista para enviar.");
   }
 
   return (
@@ -142,8 +187,30 @@ export function CatalogCareerDetail({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={handleDownloadPdf}
+              disabled={exportingPdf}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-white/30 bg-white/12 px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-white/25 disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{exportingPdf ? "Generando..." : "Descargar PDF"}</span>
+            </button>
+            <button
+              type="button"
+              aria-expanded={waOpen}
+              onClick={() => setWaOpen((v) => !v)}
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                waOpen
+                  ? "border-[#86EFAC] bg-[#16A34A] text-white"
+                  : "border-[#86EFAC]/45 bg-[#15803D] text-white hover:bg-[#16A34A]"
+              }`}
+            >
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </button>
+            <button
+              type="button"
               onClick={handleAskRumbo}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#5EEAD4]/50 bg-[#0F766E] px-3.5 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59]"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#5EEAD4]/50 bg-[#0F766E] px-3 py-1.5 text-xs font-extrabold text-white transition-colors hover:bg-[#115E59]"
             >
               <MessageCircle className="h-4 w-4 text-[#99F6E4]" aria-hidden="true" />
               <span>Preguntar a Rumbo IA</span>
@@ -152,7 +219,7 @@ export function CatalogCareerDetail({
               type="button"
               aria-pressed={isComparing}
               onClick={() => onToggleCompare(c.id)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-extrabold transition-colors ${
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-colors ${
                 isComparing
                   ? "border-[#16A34A] bg-[#16A34A] text-white"
                   : "border-white/30 bg-white/12 text-white hover:bg-white/25"
@@ -172,6 +239,49 @@ export function CatalogCareerDetail({
             </button>
           </div>
         </div>
+
+        {/* Panel desplegable 100% en navegador para enviar la ficha por WhatsApp */}
+        {waOpen && (
+          <form
+            onSubmit={handleSendWhatsapp}
+            className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="wa-career-phone" className="text-xs font-bold text-white">
+                Enviar ficha por WhatsApp:
+              </label>
+              <input
+                id="wa-career-phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength={12}
+                value={waPhone}
+                onChange={(e) => setWaPhone(e.target.value)}
+                placeholder="Celular Perú opcional (9XXXXXXXX)"
+                className="min-h-9 w-56 rounded-lg border border-white/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] placeholder:text-[#475569] focus:border-[#86EFAC] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1 text-xs font-extrabold text-white transition-colors hover:bg-[#15803D]"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Abrir WhatsApp</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={exportingPdf}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-white/30 bg-white/15 px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-white/25"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Descargar PDF para adjuntar</span>
+              </button>
+            </div>
+            <p className="text-xs text-white/80">
+              Privacidad: abre tu WhatsApp directo sin guardar ni enviar tu número a servidores.
+            </p>
+          </form>
+        )}
 
         {/* 4 KPIs compactos en una sola franja */}
         <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">

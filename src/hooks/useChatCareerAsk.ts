@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 
 export interface AskCareerDetail {
+  careerId?: string;
   careerName: string;
+  careerArea?: string;
   prompt?: string;
 }
 
@@ -14,7 +16,9 @@ export function dispatchAskCareer(detail: AskCareerDetail): void {
   window.dispatchEvent(new CustomEvent<AskCareerDetail>(EVENT_NAME, { detail }));
 }
 
-export function useChatCareerAsk(onAsk: (prompt: string) => void): void {
+export function useChatCareerAsk(
+  onAsk: (prompt: string, detail: AskCareerDetail) => void
+): void {
   const handlerRef = useRef(onAsk);
   handlerRef.current = onAsk;
 
@@ -25,8 +29,8 @@ export function useChatCareerAsk(onAsk: (prompt: string) => void): void {
       if (!careerName) return;
       const prompt =
         custom.detail?.prompt?.trim() ||
-        `Cuéntame en lenguaje simple lo bueno, los retos reales y qué alternativas parecidas en Perú existen a ${careerName}.`;
-      handlerRef.current(prompt);
+        `Cuéntame en lenguaje simple lo bueno, la proyección al 2030, los retos reales y alternativas parecidas en Perú a ${careerName}.`;
+      handlerRef.current(prompt, custom.detail);
     };
     window.addEventListener(EVENT_NAME, listener);
     return () => window.removeEventListener(EVENT_NAME, listener);
