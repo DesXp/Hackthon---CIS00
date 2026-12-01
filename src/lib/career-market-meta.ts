@@ -58,6 +58,15 @@ export interface CareerMarketContext {
   fuenteDemanda: string;
   senialesDemanda: DemandSignal[];
   alertaHonesta: string;
+  nivelIndependencia: {
+    nivel: "Alta" | "Media-Alta" | "Media";
+    resumen: string;
+  };
+  proyeccionExterior: {
+    nivel: "Alta (remoto/global)" | "Media-Alta (certificación)" | "Media (convalidación)";
+    resumen: string;
+  };
+  competenciasClave: string[];
   proyectosTipicos: string[];
   oportunidadesEstudiando: string;
   trabajoDependiente: string;
@@ -91,6 +100,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "El código repetitivo se automatiza rápido: la empleabilidad exige inglés técnico, arquitectura, seguridad y portafolio real.",
+    nivelIndependencia: {
+      nivel: "Alta",
+      resumen: "Muy viable como freelance, consultor remoto o creando productos digitales propios.",
+    },
+    proyeccionExterior: {
+      nivel: "Alta (remoto/global)",
+      resumen: "Alta demanda remota desde Perú para empresas de EE. UU., Europa y LatAm con inglés B2+.",
+    },
+    competenciasClave: [
+      "Pensamiento lógico y resolución de problemas",
+      "Aprendizaje continuo de herramientas y código",
+      "Inglés técnico y trabajo en equipo ágil",
+      "Criterio de seguridad y arquitectura",
+    ],
     proyectosTipicos: [
       "App web o móvil funcional para resolver un problema local",
       "Automatización de datos, APIs o tableros de control",
@@ -128,6 +151,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "Combina cálculo riguroso con trabajo en campo y normativa de seguridad; verifica licenciamiento SUNEDU y laboratorios activos.",
+    nivelIndependencia: {
+      nivel: "Media-Alta",
+      resumen: "Tras ganar experiencia en obra o planta, permite consultoría técnica, peritajes o contratista.",
+    },
+    proyeccionExterior: {
+      nivel: "Media-Alta (certificación)",
+      resumen: "Oportunidades en minería, energía e infraestructura internacional con certificaciones BIM/PMP e inglés.",
+    },
+    competenciasClave: [
+      "Matemática aplicada y física práctica",
+      "Diseño técnico, planos y control de calidad",
+      "Seguridad industrial y trabajo en campo",
+      "Gestión de proyectos y presupuestos",
+    ],
     proyectosTipicos: [
       "Diseño de planos/modelos BIM y simulación de procesos productivos",
       "Optimización de costos, energía o seguridad en planta u obra",
@@ -165,6 +202,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "Alta exigencia vocacional, turnos rotativos y colegiatura/habilitación; Enfermería Técnica (3 años) exige instituto licenciado por MINEDU.",
+    nivelIndependencia: {
+      nivel: "Media-Alta",
+      resumen: "Permite atención domiciliaria, terapias, consultorio propio o teleorientación según especialidad.",
+    },
+    proyeccionExterior: {
+      nivel: "Media-Alta (certificación)",
+      resumen: "Fuerte déficit global de enfermería y salud en Europa/Norteamérica; requiere homologar título e idioma.",
+    },
+    competenciasClave: [
+      "Empatía clínica y escucha activa",
+      "Precisión en protocolos y bioseguridad",
+      "Resistencia emocional bajo presión",
+      "Trabajo coordinado en equipos de salud",
+    ],
     proyectosTipicos: [
       "Campañas preventivas de salud comunitaria y triaje en campo",
       "Protocolos de atención clínica, laboratorio o bienestar mental",
@@ -202,6 +253,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "Al ser de las áreas con más egresados, diferenciarte requiere analítica (Excel/BI), inglés o especialización técnica licenciada.",
+    nivelIndependencia: {
+      nivel: "Alta",
+      resumen: "Facilita lanzar emprendimiento propio, asesoría contable/tributaria o agencia comercial.",
+    },
+    proyeccionExterior: {
+      nivel: "Media-Alta (certificación)",
+      resumen: "Comercio exterior, finanzas y marketing digital abren roles remotos o regionales con dominio de inglés y datos.",
+    },
+    competenciasClave: [
+      "Análisis numérico, costos y orden financiero",
+      "Negociación y comunicación persuasiva",
+      "Manejo de Excel, CRM y analítica de datos",
+      "Visión comercial y toma de decisiones",
+    ],
     proyectosTipicos: [
       "Plan financiero, flujo de caja y costeo real para una pyme",
       "Estrategia de ventas digitales, exportación o logística aduanera",
@@ -239,6 +304,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "Área con alta saturación en puestos genéricos: revisa oferta pública S/ 0 y combínala con competencias digitales o idiomas.",
+    nivelIndependencia: {
+      nivel: "Media-Alta",
+      resumen: "Estudio jurídico propio, consultoría de comunicación, producción de contenidos o docencia particular.",
+    },
+    proyeccionExterior: {
+      nivel: "Media (convalidación)",
+      resumen: "Derecho es altamente local (leyes peruanas); Comunicación y Educación permiten proyectos digitales o posgrados fuera.",
+    },
+    competenciasClave: [
+      "Redacción clara, argumentación y síntesis",
+      "Investigación y verificación de fuentes",
+      "Mediación, liderazgo comunitario y pedagogía",
+      "Comunicación estratégica y herramientas digitales",
+    ],
     proyectosTipicos: [
       "Producción de campañas audiovisuales, reportajes o material educativo",
       "Defensa de casos, mediación comunitaria o análisis regulatorio",
@@ -276,6 +355,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "No basta saber usar herramientas: el portafolio de proyectos reales y el enfoque en negocio/usuario marcan la diferencia.",
+    nivelIndependencia: {
+      nivel: "Alta",
+      resumen: "Muy fuerte para trabajar por proyectos, abrir estudio creativo o vender servicios digitales.",
+    },
+    proyeccionExterior: {
+      nivel: "Alta (remoto/global)",
+      resumen: "UX/UI, diseño digital, branding y modelado 3D permiten cobrar a clientes del extranjero con buen portafolio.",
+    },
+    competenciasClave: [
+      "Criterio estético y dirección creativa",
+      "Empatía con el usuario y accesibilidad",
+      "Dominio de herramientas visuales (Figma/CAD/3D)",
+      "Presentación de portafolio y trato con clientes",
+    ],
     proyectosTipicos: [
       "Portafolio UX/UI, identidad visual de marca o remodelación de espacios",
       "Prototipos interactivos en Figma, modelado 3D y dirección de arte",
@@ -313,6 +406,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "La remuneración formal depende del licenciamiento y equipamiento del instituto (solo 51 de 343 IESTP públicos están licenciados por MINEDU).",
+    nivelIndependencia: {
+      nivel: "Alta",
+      resumen: "Permite abrir taller técnico especializado, servicio de mantenimiento o contratista eléctrico/automotriz.",
+    },
+    proyeccionExterior: {
+      nivel: "Media-Alta (certificación)",
+      resumen: "Alta demanda de técnicos en electricidad, automatización y mecánica en Chile, Canadá, Australia y Europa con certificación.",
+    },
+    competenciasClave: [
+      "Diagnóstico técnico y lectura de planos/circuitos",
+      "Destreza manual con equipos y sensores",
+      "Protocolos estrictos de seguridad industrial",
+      "Mantenimiento preventivo y resolución en campo",
+    ],
     proyectosTipicos: [
       "Mantenimiento preventivo de tableros eléctricos, motores o maquinaria",
       "Automatización básica con PLC, sensores industriales y diagnóstico de fallas",
@@ -350,6 +457,20 @@ const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
     ],
     alertaHonesta:
       "Horarios exigentes en fines de semana y alta informalidad inicial: dominar inglés y gestión de costos eleva mucho tus ingresos.",
+    nivelIndependencia: {
+      nivel: "Alta",
+      resumen: "Muy orientada a emprendimiento gastronómico, catering, agencia boutique o turismo local.",
+    },
+    proyeccionExterior: {
+      nivel: "Alta (remoto/global)",
+      resumen: "La gastronomía peruana y la hotelería internacional abren pasantías y empleo en cruceros, hoteles y restaurantes fuera.",
+    },
+    competenciasClave: [
+      "Hospitalidad, trato cálido y servicio al cliente",
+      "Manejo de idiomas (inglés indispensable)",
+      "Control de costos, inventarios y tiempos",
+      "Trabajo rápido y ordenado en equipo",
+    ],
     proyectosTipicos: [
       "Diseño de rutas turísticas sostenibles o gestión operativa de eventos",
       "Estandarización de cartas, costos de cocina y experiencia de cliente",

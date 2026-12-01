@@ -3,9 +3,7 @@
 import React, { useMemo, useState } from "react";
 import {
   Check,
-  Eye,
   LayoutGrid,
-  Plus,
   RotateCcw,
   Scale,
   Search,
@@ -13,13 +11,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { CareerCsvRow } from "@/lib/schemas";
-import {
-  getCareerCostInfo,
-  getCareerSalaryRange,
-} from "@/lib/career-ui-meta";
+import { getAreaVisualTheme } from "@/lib/career-area-theme";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
+import { CatalogCareerCard } from "@/components/rumbo/CatalogCareerCard";
 import { CatalogCareerDetail } from "@/components/rumbo/CatalogCareerDetail";
 import { CatalogCompareGrid } from "@/components/rumbo/CatalogCompareGrid";
 import { SETPOINT_INTERESTS } from "@/lib/sjt-content";
@@ -377,37 +372,55 @@ export function CareerExplorerPanel({
                   type="button"
                   aria-pressed={areaFilter === "todas"}
                   onClick={() => setAreaFilter("todas")}
-                  className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-all ${
+                  className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border-2 px-3.5 py-1.5 text-sm font-extrabold transition-all active:translate-y-[1px] ${
                     areaFilter === "todas"
-                      ? "border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]"
-                      : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A]/50 hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                      ? "border-[#061024] border-b-[3px] bg-[#0B1B3A] text-white shadow-sm"
+                      : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
                   }`}
                 >
                   {areaFilter === "todas" && (
-                    <Check className="h-4 w-4 shrink-0 text-[#F25C1F]" aria-hidden="true" />
+                    <Check className="h-4 w-4 shrink-0 text-[#86EFAC]" aria-hidden="true" />
                   )}
                   <span>Todas las áreas</span>
-                  <span className="text-xs tabular-nums text-[#475569]">({items.length})</span>
+                  <span
+                    className={`text-xs tabular-nums ${
+                      areaFilter === "todas" ? "text-white/85" : "text-[#475569]"
+                    }`}
+                  >
+                    ({items.length})
+                  </span>
                 </button>
                 {areaCounts.map(([area, count]) => {
                   const active = areaFilter === area;
+                  const areaTheme = getAreaVisualTheme(area);
                   return (
                     <button
                       key={area}
                       type="button"
                       aria-pressed={active}
                       onClick={() => setAreaFilter(area)}
-                      className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-sm font-bold transition-all ${
+                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 px-3.5 py-1.5 text-sm font-extrabold transition-all active:translate-y-[1px] ${
                         active
-                          ? "border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A] shadow-[inset_0_-2.5px_0_0_#F25C1F]"
-                          : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A]/50 hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                          ? areaTheme.filterActive
+                          : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#0B1B3A] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
                       }`}
                     >
-                      {active && (
-                        <Check className="h-4 w-4 shrink-0 text-[#F25C1F]" aria-hidden="true" />
+                      {active ? (
+                        <Check className="h-4 w-4 shrink-0 text-white" aria-hidden="true" />
+                      ) : (
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${areaTheme.dotColor}`}
+                          aria-hidden="true"
+                        />
                       )}
                       <span>{area}</span>
-                      <span className="text-xs tabular-nums text-[#475569]">({count})</span>
+                      <span
+                        className={`text-xs tabular-nums ${
+                          active ? "text-white/85" : "text-[#475569]"
+                        }`}
+                      >
+                        ({count})
+                      </span>
                     </button>
                   );
                 })}
@@ -430,108 +443,22 @@ export function CareerExplorerPanel({
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filtered.map((item) => {
                 const c = item.career;
-                const isTech = c.tipo === "Programa técnico";
-                const isComparing = compareIds.includes(c.id);
-                const cost = getCareerCostInfo(
-                  c.pension_mensual_min_soles_ref,
-                  c.pension_mensual_max_soles_ref
-                );
-                const salary = getCareerSalaryRange(c.id);
-
                 return (
-                  <article
+                  <CatalogCareerCard
                     key={c.id}
-                    className={`flex flex-col justify-between rounded-[20px] border bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${
-                      isComparing
-                        ? "border-[#16A34A] ring-2 ring-[#16A34A]/20"
-                        : "border-[#E2E8F0]"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <CareerAreaIcon area={c.area} className="h-10 w-10 shrink-0" />
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
-                              isTech
-                                ? "bg-[#F0FDF4] text-[#15803D]"
-                                : "bg-[#EEF2F8] text-[#0B1B3A]"
-                            }`}
-                          >
-                            {isTech ? "Técnica" : "Univ."} · {c.duracion_anios}a
-                          </span>
-                        </div>
-                        <span className="text-xs font-bold text-[#475569]">
-                          {c.area}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-3 text-lg font-extrabold leading-snug text-[#0B1B3A]">
-                        {c.nombre}
-                      </h3>
-
-                      <div className="mt-3 space-y-1.5 rounded-xl bg-[#F8FAFC] p-3 text-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#475569]">Costo:</span>
-                          <span
-                            className={`text-xs font-extrabold tabular-nums ${
-                              cost.hasPublic ? "text-[#15803D]" : "text-[#0F172A]"
-                            }`}
-                          >
-                            {cost.chipText}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#475569]">
-                            Ingreso ref.:
-                          </span>
-                          <span className="text-xs font-extrabold tabular-nums text-[#0B1B3A]">
-                            {salary.label}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-2 border-t border-[#E2E8F0] pt-3.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          recordExploredCareer({
-                            id: c.id,
-                            nombre: c.nombre,
-                            area: c.area,
-                          });
-                          setDetailItem(item);
-                        }}
-                        className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0B1B3A] transition-colors hover:bg-[#EEF2F8]"
-                      >
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                        <span>Ver ficha</span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={isComparing}
-                        onClick={() => toggleCompare(c.id)}
-                        className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-sm font-bold transition-colors ${
-                          isComparing
-                            ? "bg-[#16A34A] text-white"
-                            : "bg-[#0B1B3A] text-white hover:bg-[#162C59]"
-                        }`}
-                      >
-                        {isComparing ? (
-                          <>
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>Listo</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-4 w-4" aria-hidden="true" />
-                            <span>Comparar</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </article>
+                    item={item}
+                    isComparing={compareIds.includes(c.id)}
+                    isSelected={detailItem?.career.id === c.id}
+                    onOpenDetail={() => {
+                      recordExploredCareer({
+                        id: c.id,
+                        nombre: c.nombre,
+                        area: c.area,
+                      });
+                      setDetailItem(item);
+                    }}
+                    onToggleCompare={() => toggleCompare(c.id)}
+                  />
                 );
               })}
             </div>
@@ -592,7 +519,7 @@ export function CareerExplorerPanel({
           if (!open) setDetailItem(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto p-0">
+        <DialogContent className="max-h-[92vh] w-[96vw] max-w-6xl overflow-y-auto p-0 sm:max-w-5xl lg:max-w-6xl">
           <DialogTitle className="sr-only">
             {detailItem?.career.nombre ?? "Detalle de carrera"}
           </DialogTitle>
