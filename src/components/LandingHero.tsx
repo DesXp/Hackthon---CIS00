@@ -281,30 +281,31 @@ export function LandingHero({
               className="flex flex-col items-center px-4 pt-6 text-center md:pt-0"
             >
               <AnimatedCounter
-                value={3}
+                value={5}
+                prefix="4–"
                 suffix=" min"
                 durationMs={1400}
                 delayMs={520}
                 className="text-4xl font-extrabold tabular-nums text-[#F25C1F] sm:text-5xl"
               />
               <p className="mt-1.5 max-w-[230px] text-sm font-bold text-[#475569]">
-                Para armar tus 3 rutas sin crear cuenta ni dar tu correo
+                Para descubrir intereses, fortalezas y 3 rutas sin dar tu correo
               </p>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* BANDA 2: CARRUSEL INTERACTIVO DE CARRERAS REALES */}
-      <LandingCareerCarousel
-        items={catalogItems}
-        onOpenExplorer={onOpenExplorer}
-      />
-
-      {/* BANDA 2B: ESTUDIO SOCIAL PERÚ 2030 Y GANCHOS ÉTICOS */}
+      {/* BANDA 2: ESTUDIO SOCIAL PERÚ 2030 Y GANCHOS ÉTICOS (ARRIBA DEL CARRUSEL) */}
       <LandingFutureHooksBand
         audience={audience}
         onStartExploration={onStartExploration}
+      />
+
+      {/* BANDA 2B: CARRUSEL INTERACTIVO DE CARRERAS REALES */}
+      <LandingCareerCarousel
+        items={catalogItems}
+        onOpenExplorer={onOpenExplorer}
       />
 
       {/* BANDA 3: CÓMO FUNCIONA EN 3 PASOS + BANNER DOCUMENTAL PERÚ */}

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Hand } from "lucide-react";
+import { ArrowLeft, ArrowRight, Hand, TrendingUp } from "lucide-react";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
+import { getCareerMarketContext } from "@/lib/career-market-meta";
 import {
   cleanUiCopy,
   getCareerCostInfo,
@@ -161,6 +162,7 @@ export function LandingCareerCarousel({
               career.pension_mensual_max_soles_ref
             );
             const salary = getCareerSalaryRange(career.id);
+            const market = getCareerMarketContext(career);
             const isTech = career.tipo === "Programa técnico";
 
             return (
@@ -191,6 +193,10 @@ export function LandingCareerCarousel({
                   <p className="mt-1.5 text-sm font-medium text-[#475569]">
                     {cost.chipText}
                   </p>
+                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-extrabold text-[#15803D]">
+                    <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{market.senialCorta2030}</span>
+                  </div>
 
                   <div className="my-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                     <span className="block text-xs font-bold uppercase tracking-wider text-[#475569]">
