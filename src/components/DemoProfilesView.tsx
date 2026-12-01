@@ -89,7 +89,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
 
   return (
     <div className={`min-h-screen bg-[#F8FAFC] transition-[padding] duration-300 ${agentOpen ? "lg:pr-[376px]" : ""}`}>
-      <Toaster position="bottom-right" richColors />
+      <Toaster position="bottom-left" richColors closeButton />
 
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
@@ -138,7 +138,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
               <span>10 perfiles ficticios oficiales (CSV de apoyo · P01–P10)</span>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {demoProfiles.map((p, idx) => {
                 const active = selectedId === p.id;
                 return (
@@ -148,9 +148,9 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
                     size="sm"
                     disabled={isLoading}
                     onClick={() => handleRunExample(p.id)}
-                    className="h-auto flex-col items-start gap-0.5 py-3 text-left"
+                    className="h-auto w-full flex-col items-start gap-1 whitespace-normal py-3 text-left"
                   >
-                    <span className="text-sm font-extrabold">
+                    <span className="break-words text-sm font-extrabold leading-snug">
                       Ejemplo {idx + 1} ({p.id}) · {p.ciudad}
                     </span>
                     <span

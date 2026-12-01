@@ -142,7 +142,7 @@ export function CostVsSalaryChart({ rutas }: { rutas: RutaRecomendada[] }) {
               Pensión referencial vs. Sueldo inicial (S/ por mes)
             </h3>
             <p className="text-xs text-[#475569]">
-              Comparativa visual en soles (CSV de referencia vs. promedio inicial MTPE Mi Carrera).
+              Comparativa visual en soles (catálogo oficial vs. promedio inicial MTPE Mi Carrera).
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs font-bold">

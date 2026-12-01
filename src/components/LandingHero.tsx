@@ -94,7 +94,7 @@ export function LandingHero({
       <section
         id="inicio"
         aria-label="Presentación principal de Rumbo Vocacional"
-        className="relative scroll-mt-20 overflow-hidden bg-gradient-to-br from-[#060E20] via-[#0B1B3A] to-[#142952] text-white"
+        className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#060E20] via-[#0B1B3A] to-[#142952] text-white"
       >
         <div
           aria-hidden="true"

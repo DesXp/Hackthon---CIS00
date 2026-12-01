@@ -82,6 +82,36 @@ function getScenarioForArea(area: string, careerName: string): MiniCaseScenario 
     };
   }
 
+  if (/(derech|trabajo social|educac)/i.test(norm)) {
+    return {
+      badge: "Prueba de criterio · Derecho y Sociedad",
+      situation:
+        "Un caso escolar o vecinal llega con un resumen automático de normas generado por IA, pero cita un artículo desactualizado y omite escuchar a una de las partes.",
+      options: [
+        {
+          id: "verify",
+          label: "Verificar la norma vigente en fuentes oficiales y escuchar a ambas partes antes de opinar",
+          feedback:
+            "Excelente criterio: la tecnología resume rápido, pero argumentar con fuentes vigentes y empatía humana es el corazón de esta carrera.",
+          bestJudgment: true,
+        },
+        {
+          id: "trust",
+          label: "Presentar el resumen automático tal cual para ahorrar tiempo",
+          feedback:
+            "Ojo clave en este rubro: depender sin verificar de un borrador automático puede llevar a errores graves en normas o derechos de personas.",
+        },
+        {
+          id: "clear",
+          label: "Traducir los pasos legales a palabras simples para que la familia entienda sus opciones",
+          feedback:
+            "Gran fortaleza humana: acercar información compleja con claridad y respeto ayuda a resolver conflictos de verdad.",
+          bestJudgment: true,
+        },
+      ],
+    };
+  }
+
   if (/(dise|arte|comunic|audiovis|arquitect|animac|publicid|m[uú]sic)/i.test(norm)) {
     return {
       badge: "Prueba de criterio · Creatividad y Diseño",
@@ -273,7 +303,7 @@ export function InteractiveMicroChallenge({
           <button
             type="button"
             onClick={() => setOpenQuiz((v) => !v)}
-            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3.5 py-1.5 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px]"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3.5 py-2 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px]"
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{openQuiz ? "Ocultar prueba" : "Probar caso (30 s)"}</span>

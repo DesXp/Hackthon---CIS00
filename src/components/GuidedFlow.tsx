@@ -265,7 +265,7 @@ export function GuidedFlow({
             type="button"
             onClick={onExitFocus}
             aria-label="Salir y volver al inicio"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#475569] transition-colors hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
+            className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#475569] transition-colors hover:bg-[#EEF2F8] hover:text-[#0B1B3A]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -525,7 +525,7 @@ export function GuidedFlow({
             type="button"
             disabled={step === 1 || isLoading}
             onClick={() => jumpToStep(Math.max(1, step - 1))}
-            className="btn-tactile-surface inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+            className="btn-tactile-surface inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Anterior
@@ -537,7 +537,7 @@ export function GuidedFlow({
               type="button"
               disabled={!canAdvance}
               onClick={handleNext}
-              className="btn-tactile-coral inline-flex items-center gap-1.5 rounded-xl px-6 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-tactile-coral inline-flex min-h-11 items-center gap-1.5 rounded-xl px-6 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
             >
               Continuar
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -547,7 +547,7 @@ export function GuidedFlow({
               key="btn-submit-guidance"
               type="submit"
               disabled={isLoading}
-              className="btn-tactile-coral inline-flex items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-50"
+              className="btn-tactile-coral inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-sm font-bold disabled:opacity-50"
             >
               <Compass className="h-4 w-4" aria-hidden="true" />
               Ver mis 3 caminos reversibles

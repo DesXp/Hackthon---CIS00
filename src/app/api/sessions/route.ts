@@ -19,7 +19,7 @@ const SaveSessionSchema = z.object({
 });
 
 const DeleteSessionSchema = z.object({
-  code: z.string().min(8).max(24),
+  code: z.string().min(8).max(48),
 });
 
 function getClientIp(req: NextRequest): string {

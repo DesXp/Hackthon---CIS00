@@ -214,7 +214,7 @@ export function ChatQuickRouteCard({
         type="button"
         disabled={disabled}
         onClick={() => onGenerateRoutes(summary.payload)}
-        className="mt-2.5 flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3 py-1.5 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px] disabled:opacity-50"
+        className="mt-2.5 flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3 py-2 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px] disabled:opacity-50"
       >
         <span>Armar mis 3 rutas con lo conversado</span>
         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -73,14 +73,15 @@ npm run build
 
 | ID | Requerimiento | Componentes Responsables | Verificación Automatizada / QA | Estado |
 | :-: | :--- | :--- | :--- | :---: |
-| **RF-01** | Landing Cloudflare + sin `P01–P10` | `LandingHero.tsx`, `OrientadorApp.tsx` | QA visual `360px` / `1280px` + `ui:guard` | ✅ Fase 2 |
-| **RF-02** | Flujo enfocado 6 pasos | `GuidedFlow.tsx`, `SjtScenarioStep.tsx`, `GuidedStepContext.tsx` | QA interactivo + refactor tokens Fase 3 | ⏳ Fase 3 |
-| **RF-03** | Pantalla de carga amigable | `LoadingChecklist.tsx` | Rediseño sin jerga en Fase 3 | ⏳ Fase 3 |
-| **RF-04** | 3 Rutas arriba + `Ver ruta` + costo real | `ResultsView.tsx`, `RouteCard.tsx`, `RouteDetailDialog.tsx`, `career-ui-meta.ts` | QA visual `/demo` + `vitest` + `ui:guard` | ✅ Fase 2 |
-| **RF-05** | Tabla comparativa + Stepper + Modo Familia | `ResultsView.tsx`, `ProgressStepper.tsx`, `FamilySimulator.tsx` | QA móvil tarjetas / desktop tabla + simulador | ✅ Fase 2 |
-| **RF-06** | Catálogo sin `C01` + hoja móvil + 4 acordeones | `CareerExplorerPanel.tsx` | Rediseño completo en Fase 3 | ⏳ Fase 3 |
-| **RF-07** | Header minimalista + continuidad local | `OrientadorApp.tsx` | QA menú desplegable + `Borrar sesión` | ✅ Fase 2 |
-| **RF-08** | Ruta `/demo` separada | `src/app/demo/page.tsx`, `DemoProfilesView.tsx` | QA `/demo` + auto-scroll móvil | ✅ Fase 2 |
+| **RF-01** | Landing Cloudflare + sin `P01–P10` | `LandingHero.tsx`, `HeroVisualShowcase.tsx`, `LandingSectionNav.tsx` | QA visual `360px` / `1280px` + `ui:guard` + Playwright | ✅ Verificado |
+| **RF-02** | Flujo enfocado 6 pasos + brújula viva | `GuidedFlow.tsx`, `SjtScenarioStep.tsx`, `GuidedStepContext.tsx`, `AgentTurnBubble.tsx` | QA interactivo + `layout-audit.spec.ts` + `ui:guard` | ✅ Verificado |
+| **RF-03** | Pantalla de carga amigable | `LoadingChecklist.tsx`, `LottieVisual.tsx` | Rediseño sin jerga + `ui:guard` | ✅ Verificado |
+| **RF-04** | 3 Rutas arriba + requisitos/salidas + `Ver ruta` + micro-reto 30 s | `ResultsView.tsx`, `RouteCard.tsx`, `RouteDetailDialog.tsx`, `InteractiveMicroChallenge.tsx`, `career-ui-meta.ts` | QA visual `/demo` + `vitest` + `e2e.spec.ts` + `ui:guard` | ✅ Verificado |
+| **RF-05** | Tabla comparativa + Stepper + Modo Familia | `ResultsView.tsx`, `ResultsComparePanel.tsx`, `ProgressStepper.tsx`, `MilestoneCelebration.tsx`, `FamilySimulator.tsx` | QA móvil tarjetas / desktop tabla + `layout-audit.spec.ts` | ✅ Verificado |
+| **RF-06** | Catálogo sin `C01` + detalle/comparador + táctil `>= 44px` | `CareerExplorerPanel.tsx`, `CatalogCareerDetail.tsx`, `CatalogCompareGrid.tsx` | QA catálogo/comparador + `e2e.spec.ts` + `layout-audit.spec.ts` | ✅ Verificado |
+| **RF-07** | Header minimalista + continuidad local y borrado completo | `OrientadorApp.tsx`, `SiteNavbar.tsx`, `useRumboSession.ts` | QA menú desplegable + `Borrar sesión` (`rumbo_*`) | ✅ Verificado |
+| **RF-08** | Ruta `/demo` separada con ficha de perfil | `src/app/demo/page.tsx`, `DemoProfilesView.tsx`, `DemoProfileSummaryCard.tsx` | QA `/demo` (`P01–P10` + sintéticos) + `layout-audit.spec.ts` | ✅ Verificado |
+| **RF-09** | Chat IA grounded + puente a 3 rutas | `RumboAgentRail.tsx`, `ChatQuickRouteCard.tsx`, `ChatStarterPrompts.tsx`, `src/app/api/chat/route.ts` | QA chat + política OpenRouter/Gemini + `layout-audit.spec.ts` | ✅ Verificado |
 
 ---
 

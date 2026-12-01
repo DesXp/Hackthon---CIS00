@@ -228,7 +228,7 @@ export function SiteNavbar({
               <button
                 type="button"
                 aria-label="Abrir menú de navegación"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] lg:hidden"
+                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>

@@ -75,7 +75,7 @@
   * **Given** el usuario navega cualquier pantalla
   * **When** observa el header
   * **Then** solo aparecen el logo `Rumbo`, el CTA `Nueva exploración` / `Empezar`, `Exportar` (si existe avance) y un menú desplegable con `Explorar catálogo`, `Importar avance` y `Borrar sesión`.
-  * **And** pulsar `Borrar sesión` elimina `localStorage` y `sessionStorage` en 1 clic y regresa a `/`.
+  * **And** pulsar `Borrar sesión` elimina todas las claves locales `rumbo_*` de `localStorage` y `sessionStorage` en 1 clic, regresa al inicio e informa que cualquier código de recuperación anónimo generado expira automáticamente en 7 días.
 
 ### RF-08 · Ruta Dedicada de Evaluación (`/demo`)
 * **Descripción:** Mantener los 10 perfiles ficticios oficiales accesibles para jurado/QA sin contaminar la experiencia estudiantil.
@@ -109,12 +109,12 @@
 
 ---
 
-## 4. Registro de Evolución (Pendientes de Fases 3 y 4)
+## 4. Registro de Evolución (Fases 1 a 4 Completadas y Verificadas)
 
 * [x] **Fase 1:** Definición del sistema de diseño y wireframes aprobados.
 * [x] **Fase 2:** Tokens CSS/Tailwind, base `shadcn/ui`, Landing Cloudflare, Resultados rediseñados, `/demo` y corrección de `Next.js 0 Issues` + costo diferenciado.
-* [ ] **Fase 3:** Rediseño completo del Catálogo (hoja móvil + 4 acordeones + sin códigos `C01`), Pantalla de carga amigable (sin jerga) y refinamiento final del Header + flujo de 6 pasos con energía Duolingo.
-* [ ] **Fase 4:** Pulido de personalidad visual (romper monotonía con ilustraciones/acento visual), estados vacíos/error, animaciones finales y auditoría completa en `360px`, `768px` y `1280px`.
+* [x] **Fase 3:** Catálogo rediseñado (`CareerExplorerPanel` + modal/hoja de detalle con 4 acordeones + comparador lado a lado), Pantalla de carga amigable (`LoadingChecklist`) y flujo de 6 pasos con energía Duolingo (`TurnDots`, `LiveCompassMini`, `SjtScenarioStep`).
+* [x] **Fase 4:** Pulido final de accesibilidad (`>= 44px` táctil), micro-retos interactivos (`InteractiveMicroChallenge`), puente Chat → 3 rutas (`ChatQuickRouteCard`), ficha del perfil evaluado en `/demo` (`DemoProfileSummaryCard`) y verificación automatizada (`npm run ui:guard` + `npm run test:e2e` en `360px`, `768px` y `1280px` con `0` desborde y `0` solapamiento).
 # Seguimiento contextual de la guía
 
 - El panel Rumbo puede acompañar el cuestionario con el paso actual y las elecciones ya marcadas. El resumen es acotado, se sanitiza en servidor y se trata como dato no confiable; no reemplaza el payload estructurado usado por el motor de orientación.

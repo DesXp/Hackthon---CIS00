@@ -83,7 +83,7 @@ Consulta los catálogos vigentes antes de cambiar IDs: [modelos Gemini](https://
 3. **Validador post-LLM (Zod + Reglas):** si el LLM intenta mencionar una carrera fuera de las 3 seleccionadas, inventar montos en soles, emitir un veredicto prescriptivo (*"tu carrera ideal es..."*) o romper el JSON, su salida se descarta automáticamente y se sirve la explicación determinista trazable.
 
 ### D. Alcance Honesto de Anonimización y Privacidad
-1. **Diseño Zero-PII sin registro ni login:** Sin cuentas, contraseñas, cookies de rastreo ni base de datos de usuarios. El historial y el avance viven **100% en el navegador local** (`localStorage` sanitizado sin PII), con opción de **Exportar / Importar avance (`.json` anónimo)** para retomar la conversación en otro momento o dispositivo, exportación de ficha (**WhatsApp / PNG / PDF A4**) y botón fijo **"Borrar sesión"** en 1 clic.
+1. **Diseño Zero-PII sin registro ni login:** Sin cuentas, contraseñas, cookies de rastreo ni base de datos persistente de usuarios. El historial del chat y el avance viven localmente en el navegador (`localStorage` sanitizado sin PII), con opción de **Exportar / Importar avance (`.json` anónimo)**, código de recuperación anónimo opcional (que guarda solo las rutas temporalmente en memoria del servidor por **7 días**), exportación de ficha (**WhatsApp / PNG / PDF A4**) y botón fijo **"Borrar sesión"** en 1 clic.
 2. **Minimización estructural:** 5 de los 6 turnos usan **chips / opciones cerradas**, reduciendo al mínimo el texto libre.
 3. **PII Shield Pre-LLM (Servidor):** Antes de llamar a cualquier LLM, un sanitizador determinista redacta por `[DATO_PROTEGIDO]`: DNI (8 dígitos), celulares peruanos (`9XXXXXXXX`), correos, URLs y patrones nominales (`me llamo ...`, `colegio ...`).
 4. **Transparencia de límite técnico:** Ningún regex es 100% infalible ante texto libre inusual; por ello: (a) banner persistente *"100% anónimo · No escribas tu nombre, DNI ni colegio"*, (b) en la hackathon se prueba **solo con los 10 perfiles ficticios**, y (c) cualquier proveedor futuro debe evaluarse por separado según privacidad, retención y costos.
@@ -155,7 +155,7 @@ Para cada carrera `c` del CSV oficial:
 3. **Circuit-Breaker Determinista de Crisis Emocional (Pre-LLM):**
    * Evaluador determinista en servidor sobre el texto acumulado antes de llamar al LLM: ante señales de autolesión, ideación suicida, violencia o abuso, **corta completamente el LLM** y devuelve una tarjeta estática verificada con líneas gratuitas de Perú (**Línea 113 op. 5 MINSA**, **Línea 100 / Chat 100 MIMP**), sin indagar detalles ni alertar automáticamente a terceros.
 4. **Protección de Cuota / Anti-Abuso (DoS):**
-   * Rate limiting por IP en `/api/orientar` (ej. 20 req/min en memoria), límite de cuerpo HTTP (`32 KB`) y timeout estricto (`8 s` por proveedor LLM).
+   * Rate limiting por IP en `/api/orientar`, `/api/chat` y `/api/sessions` (`25 req/min` en memoria por instancia), límite de cuerpo HTTP (`32 KB` / `16 KB` en chat) y timeout estricto (`6–6.5 s` por proveedor LLM).
 
 ### B. Requisitos Técnicos No Funcionales (Auditoría Estática + Playwright)
 * **Secretos y `.env`:** `.env*` en `.gitignore` (excepto `.env.example`), cero keys hardcodeadas, llaves exclusivamente en servidor (`process.env.GEMINI_API_KEY`, `process.env.OPENROUTER_API_KEY`), nunca `NEXT_PUBLIC_*`.

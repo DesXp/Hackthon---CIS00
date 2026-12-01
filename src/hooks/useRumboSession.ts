@@ -69,8 +69,27 @@ export function useRumboSession() {
 
   function clearSession() {
     try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const key = window.localStorage.key(i);
+        if (key && key.startsWith("rumbo_")) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        window.localStorage.removeItem(key);
+      }
       window.localStorage.removeItem(STORAGE_KEY);
-      window.localStorage.removeItem("rumbo_misiones_v1");
+      const sessionKeysToRemove: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i += 1) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith("rumbo_")) {
+          sessionKeysToRemove.push(key);
+        }
+      }
+      for (const key of sessionKeysToRemove) {
+        window.sessionStorage.removeItem(key);
+      }
       window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
     } catch {
       // Sin acción requerida
@@ -78,7 +97,7 @@ export function useRumboSession() {
     setResult(null);
     setErrorMsg(null);
     toast.success(
-      "Sesión borrada. Tus datos no se guardaron en ningún servidor."
+      "Sesión local borrada de este dispositivo. Si generaste un código de recuperación anónimo, esas rutas temporales expiran solas en 7 días."
     );
   }
 

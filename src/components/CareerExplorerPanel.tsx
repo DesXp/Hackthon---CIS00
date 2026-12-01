@@ -166,7 +166,7 @@ export function CareerExplorerPanel({
             role="tab"
             aria-selected={tab === "explorar"}
             onClick={() => setTab("explorar")}
-            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
               tab === "explorar"
                 ? "bg-[#0B1B3A] text-white"
                 : "text-[#475569] hover:text-[#0B1B3A]"
@@ -180,7 +180,7 @@ export function CareerExplorerPanel({
             role="tab"
             aria-selected={tab === "comparar"}
             onClick={() => setTab("comparar")}
-            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all ${
               tab === "comparar"
                 ? "bg-[#F25C1F] text-white"
                 : "text-[#475569] hover:text-[#0B1B3A]"
@@ -239,7 +239,7 @@ export function CareerExplorerPanel({
                     type="button"
                     aria-pressed={typeFilter === f.id}
                     onClick={() => setTypeFilter(f.id)}
-                    className={`min-h-10 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                    className={`min-h-11 cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors ${
                       typeFilter === f.id
                         ? "bg-[#0B1B3A] text-white"
                         : "border border-[#CBD5E1] bg-[#F8FAFC] text-[#475569] hover:bg-[#EEF2F8]"
@@ -257,7 +257,7 @@ export function CareerExplorerPanel({
                 type="button"
                 aria-pressed={areaFilter === "todas"}
                 onClick={() => setAreaFilter("todas")}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
                   areaFilter === "todas"
                     ? "border-[#16A34A] bg-[#F0FDF4] text-[#15803D]"
                     : "border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]"
@@ -274,7 +274,7 @@ export function CareerExplorerPanel({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setAreaFilter(area)}
-                    className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
+                    className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-bold transition-all ${
                       active
                         ? "border-[#0B1B3A] bg-[#0B1B3A] text-white"
                         : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0B1B3A]/40"
@@ -376,7 +376,7 @@ export function CareerExplorerPanel({
                       <button
                         type="button"
                         onClick={() => setDetailItem(item)}
-                        className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0B1B3A] transition-colors hover:bg-[#EEF2F8]"
+                        className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3 py-1.5 text-sm font-bold text-[#0B1B3A] transition-colors hover:bg-[#EEF2F8]"
                       >
                         <Eye className="h-4 w-4" aria-hidden="true" />
                         <span>Ver ficha</span>
@@ -385,7 +385,7 @@ export function CareerExplorerPanel({
                         type="button"
                         aria-pressed={isComparing}
                         onClick={() => toggleCompare(c.id)}
-                        className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                        className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-sm font-bold transition-colors ${
                           isComparing
                             ? "bg-[#16A34A] text-white"
                             : "bg-[#0B1B3A] text-white hover:bg-[#162C59]"
