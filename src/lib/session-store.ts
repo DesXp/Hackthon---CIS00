@@ -2,6 +2,7 @@ import crypto from "crypto";
 import type { OrientarResponse } from "./schemas";
 
 const CROCKFORD_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+const RECOVERY_PAYLOAD_CHARS = 26; // 128 bits de entropía codificados en Crockford Base32
 const MAX_LOCAL_SESSIONS = 500;
 const DEFAULT_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 días
 
@@ -12,10 +13,11 @@ export interface StoredAnonymousSession {
   result: OrientarResponse;
 }
 
-// Almacén en memoria con TTL para desarrollo local / demo sin credenciales AWS.
-// En producción AWS Amplify se conecta a DynamoDB (`RumboSessionsTable`).
+// Almacén temporal en memoria del proceso para demo/piloto sin credenciales AWS.
+// La persistencia multi-instancia corresponde a DynamoDB en el despliegue AWS (`infra/aws/rumbo-aws-stack.yaml`).
 const globalStore = globalThis as unknown as {
   __rumboSessionMap?: Map<string, StoredAnonymousSession>;
+  __rumboEphemeralPepper?: string;
 };
 
 const sessionMap: Map<string, StoredAnonymousSession> =
@@ -23,7 +25,14 @@ const sessionMap: Map<string, StoredAnonymousSession> =
 globalStore.__rumboSessionMap = sessionMap;
 
 function getPepper(): string {
-  return process.env.SERVER_PEPPER || "rumbo-vocacional-local-pepper-v1";
+  const configured = process.env.SERVER_PEPPER?.trim();
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (!globalStore.__rumboEphemeralPepper) {
+    globalStore.__rumboEphemeralPepper = crypto.randomBytes(32).toString("hex");
+  }
+  return globalStore.__rumboEphemeralPepper;
 }
 
 export function normalizeRecoveryCode(raw: string): string {
@@ -35,12 +44,24 @@ export function normalizeRecoveryCode(raw: string): string {
 }
 
 export function generateRecoveryCode(): string {
-  const bytes = crypto.randomBytes(8);
+  // 16 bytes (128 bits) -> 26 caracteres Crockford Base32
+  const bytes = crypto.randomBytes(16);
+  let bits = 0;
+  let value = 0;
   let chars = "";
-  for (let i = 0; i < 8; i++) {
-    chars += CROCKFORD_ALPHABET[bytes[i] % CROCKFORD_ALPHABET.length];
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      chars += CROCKFORD_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
   }
-  return `RUMBO-${chars.slice(0, 4)}-${chars.slice(4, 8)}`;
+  if (bits > 0) {
+    chars += CROCKFORD_ALPHABET[(value << (5 - bits)) & 31];
+  }
+  const payload = chars.slice(0, RECOVERY_PAYLOAD_CHARS);
+  return `RUMBO-${payload.slice(0, 6)}-${payload.slice(6, 11)}-${payload.slice(11, 16)}-${payload.slice(16, 21)}-${payload.slice(21, 26)}`;
 }
 
 export function hashRecoveryCode(code: string): string {
@@ -96,7 +117,7 @@ export async function recoverAnonymousSession(
   code: string
 ): Promise<StoredAnonymousSession | null> {
   const normalized = normalizeRecoveryCode(code);
-  if (normalized.length !== 8) return null;
+  if (normalized.length !== RECOVERY_PAYLOAD_CHARS) return null;
 
   const codeHash = hashRecoveryCode(code);
   const record = sessionMap.get(codeHash);
@@ -113,7 +134,7 @@ export async function recoverAnonymousSession(
 
 export async function deleteAnonymousSession(code: string): Promise<boolean> {
   const normalized = normalizeRecoveryCode(code);
-  if (normalized.length !== 8) return false;
+  if (normalized.length !== RECOVERY_PAYLOAD_CHARS) return false;
   const codeHash = hashRecoveryCode(code);
   return sessionMap.delete(codeHash);
 }

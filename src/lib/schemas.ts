@@ -283,7 +283,7 @@ export interface AlternativaComplementaria {
 
 export interface OrientarResponse {
   estado: "ok" | "modo_calma" | "crisis_derivacion";
-  proveedorUsado: "gemini" | "groq" | "openrouter" | "determinista" | "circuit_breaker";
+  proveedorUsado: "gemini" | "openrouter" | "determinista" | "circuit_breaker";
   piiRedactado: boolean;
   avisoPii: string | null;
   avisoEtico: string;

@@ -66,10 +66,10 @@ export function RecoveryCodeCard({ result }: RecoveryCodeCardProps) {
             </span>
             <div>
               <h3 className="text-base font-extrabold text-[#0B1B3A]">
-                Guardar avance sin crear cuenta (Código anónimo)
+                Código anónimo de demostración (sin cuenta)
               </h3>
               <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
-                Genera un código temporal de 7 días para retomarlo en otro celular o mostrar tus rutas a tus padres. Cero correos, nombres ni DNI.
+                Genera un código de 128 bits para reabrir solo tus 3 rutas estructuradas (no guarda el historial del chat). En esta demo vive en memoria temporal del servidor; la persistencia multi-instancia se habilita en la fase AWS DynamoDB.
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export function RecoveryCodeCard({ result }: RecoveryCodeCardProps) {
 
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#15803D]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Almacenado con hash HMAC-SHA256 y borrado automático a los 7 días (Ley 29733 Zero-PII).</span>
+          <span>Hash HMAC-SHA256 de 128 bits sin datos personales (modo piloto en memoria; exporta tu reporte HTML/JSON para respaldo permanente).</span>
         </p>
       </CardContent>
     </Card>

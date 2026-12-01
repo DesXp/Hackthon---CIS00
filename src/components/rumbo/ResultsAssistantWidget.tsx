@@ -20,7 +20,7 @@ interface ChatMessage {
   id: string;
   role: "agent" | "user";
   text: string;
-  motor?: "gemini" | "groq" | "determinista_csv" | "circuit_breaker";
+  motor?: "gemini" | "groq" | "openrouter" | "determinista_csv" | "circuit_breaker";
   trace?: {
     steps: TraceStep[];
     sources: string[];
@@ -93,6 +93,11 @@ export function ResultsAssistantWidget({
           ciudad: result.resumenPerfil.ciudad,
           presupuestoMensual: result.resumenPerfil.presupuestoMensual,
           turnCount: nextTurn,
+          ejesEtiquetas: result.resumenPerfil.ejesEtiquetas.slice(0, 4),
+          routeReasons: result.rutas.map((r) => ({
+            id: r.carreraId,
+            reasons: r.trazabilidad.slice(0, 3),
+          })),
           history: recentHistory,
         }),
       });
@@ -276,18 +281,24 @@ export function ResultsAssistantWidget({
                     {m.role === "agent" && m.motor && (
                       <span
                         className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                          m.motor === "gemini" || m.motor === "groq"
+                          m.motor === "gemini" ||
+                          m.motor === "groq" ||
+                          m.motor === "openrouter"
                             ? "bg-[#EEF2F8] text-[#0B1B3A]"
                             : m.motor === "circuit_breaker"
                               ? "bg-[#FFF4EE] text-[#B83B0B]"
                               : "bg-[#F1F5F9] text-[#475569]"
                         }`}
                       >
-                        {m.motor === "gemini" || m.motor === "groq"
-                          ? "Respuesta con IA"
-                          : m.motor === "circuit_breaker"
-                            ? "Apoyo humano"
-                            : "Respuesta del catálogo"}
+                        {m.motor === "gemini"
+                          ? "Respuesta con IA · Gemini"
+                          : m.motor === "groq"
+                            ? "Respuesta con IA · Groq"
+                            : m.motor === "openrouter"
+                              ? "Respuesta con IA · OpenRouter"
+                              : m.motor === "circuit_breaker"
+                                ? "Apoyo humano"
+                                : "Respaldo · Catálogo CSV"}
                       </span>
                     )}
                     <p>{m.text}</p>

@@ -30,8 +30,8 @@ export function RecoverSessionDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = code.trim().toUpperCase();
-    if (cleaned.length < 8) {
-      setError("Ingresa el código completo (ej. RUMBO-XXXX-XXXX).");
+    if (cleaned.length < 20) {
+      setError("Ingresa el código completo generado por Rumbo (26 caracteres).");
       return;
     }
 
@@ -71,7 +71,7 @@ export function RecoverSessionDialog({
               Recuperar con código anónimo
             </DialogTitle>
             <DialogDescription className="mt-1 text-xs text-[#475569]">
-              Pega el código temporal generado en Rumbo (ej. RUMBO-K7M4-P9Q2) para abrir tus 3 caminos sin crear cuenta.
+              Pega el código anónimo de 128 bits generado en esta sesión demo para reabrir tus 3 caminos (no guarda mensajes del chat).
             </DialogDescription>
           </div>
         </div>
@@ -86,9 +86,9 @@ export function RecoverSessionDialog({
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              placeholder="RUMBO-XXXX-XXXX"
-              maxLength={20}
-              className="min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 font-mono text-base font-bold tracking-widest text-[#0B1B3A] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#94A3B8] focus:border-[#0B1B3A] focus:bg-white focus:outline-none"
+              placeholder="RUMBO-XXXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+              maxLength={42}
+              className="min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 font-mono text-sm font-bold tracking-wider text-[#0B1B3A] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#94A3B8] focus:border-[#0B1B3A] focus:bg-white focus:outline-none"
             />
             {error && (
               <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B83B0B]">

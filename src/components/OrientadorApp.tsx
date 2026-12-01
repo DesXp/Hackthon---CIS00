@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Toaster } from "sonner";
 import { useRumboSession } from "@/hooks/useRumboSession";
 import type { AudienceMode } from "./LandingHero";
@@ -8,6 +8,7 @@ import type { CatalogExplorerItem } from "./CareerExplorerPanel";
 import { SiteNavbar, type ViewMode } from "./rumbo/SiteNavbar";
 import { SiteFooter } from "./rumbo/SiteFooter";
 import { RecoverSessionDialog } from "./rumbo/RecoverSessionDialog";
+import { RumboAgentRail } from "./rumbo/RumboAgentRail";
 import { GuidanceCoordinator } from "./GuidanceCoordinator";
 
 interface OrientadorAppProps {
@@ -19,6 +20,25 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("landing");
   const [audience, setAudience] = useState<AudienceMode>("estudiante");
   const [recoverOpen, setRecoverOpen] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const userToggledAgentRef = useRef(false);
+
+  // Aparición progresiva (~1.35s) en escritorio para dar relevancia y curiosidad sin bloquear móviles
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.innerWidth < 1024) return;
+    const timer = window.setTimeout(() => {
+      if (!userToggledAgentRef.current) {
+        setAgentOpen(true);
+      }
+    }, 1350);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function handleAgentOpenChange(next: boolean) {
+    userToggledAgentRef.current = true;
+    setAgentOpen(next);
+  }
 
   const {
     result,
@@ -66,8 +86,12 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
-      <Toaster position="bottom-right" richColors closeButton />
+    <div
+      className={`flex min-h-screen flex-col bg-[#F8FAFC] transition-[padding] duration-300 ${
+        agentOpen ? "lg:pr-[376px]" : ""
+      }`}
+    >
+      <Toaster position="bottom-left" richColors closeButton />
       <input
         ref={fileInputRef}
         type="file"
@@ -123,6 +147,15 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         onNavigate={setViewMode}
         onJumpToFamily={handleJumpToFamily}
         onClearSession={handleClearSession}
+      />
+
+      <RumboAgentRail
+        viewMode={viewMode}
+        result={result}
+        isOpen={agentOpen}
+        onOpenChange={handleAgentOpenChange}
+        onNavigate={setViewMode}
+        onJumpToFamily={handleJumpToFamily}
       />
     </div>
   );

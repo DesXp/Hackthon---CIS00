@@ -12,8 +12,8 @@ export interface CareerMarketContext {
 
 const AREA_MARKET_MAP: Record<string, CareerMarketContext> = {
   Tecnología: {
-    demandaNivel: "Alta y en expansión (+25% perfiles digitales)",
-    fuenteDemanda: "MTPE EDO · WEF Future of Jobs 2025–2026",
+    demandaNivel: "Referencia sectorial: alta demanda en perfiles digitales (validar por carrera en MTPE)",
+    fuenteDemanda: "Referencia sectorial MTPE Mi Carrera · WEF Future of Jobs",
     tendencia2024a2028: [
       { anio: "2024", indice: 100 },
       { anio: "2025", indice: 112 },

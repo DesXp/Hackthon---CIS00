@@ -33,7 +33,7 @@ interface RouteCardProps {
 }
 
 export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
-  const [showWhy, setShowWhy] = useState(false);
+  const [showWhy, setShowWhy] = useState(index === 0);
   const reduceMotion = useReducedMotion();
   const c = ruta.datosOficialesCsv;
   const theme = getPlanTheme(ruta.rol);
@@ -137,7 +137,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           >
             <span className="inline-flex items-center gap-1.5">
               <HelpCircle className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
-              <span>¿Por qué encaja conmigo?</span>
+              <span>Cómo llegué a esto</span>
             </span>
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform duration-150 ${
@@ -161,10 +161,10 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
                 ))}
               </ul>
               <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#475569]">
-                <span>Intereses RIASEC: <strong>{p.riasec}/40</strong></span>
-                <span>Cursos MINEDU: <strong>{p.notas}/25</strong></span>
+                <span>Intereses: <strong>{p.riasec}/40</strong></span>
+                <span>Cursos: <strong>{p.notas}/25</strong></span>
                 <span>Propósito: <strong>{p.intereses}/20</strong></span>
-                <span>Viabilidad S/: <strong>{p.viabilidad}/15</strong></span>
+                <span>Presupuesto S/: <strong>{p.viabilidad}/15</strong></span>
               </div>
             </div>
           )}

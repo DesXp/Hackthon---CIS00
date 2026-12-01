@@ -31,7 +31,6 @@ import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
-import { ResultsAssistantWidget } from "@/components/rumbo/ResultsAssistantWidget";
 import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
 import { CareerActionResources } from "@/components/rumbo/CareerActionResources";
 import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
@@ -310,16 +309,25 @@ export function ResultsView({
         </div>
 
         {result.resumenPerfil.ejesEtiquetas.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
-            <span className="text-xs font-bold text-[#94A3B8]">Tu brújula destaca:</span>
-            {result.resumenPerfil.ejesEtiquetas.slice(0, 3).map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white"
-              >
-                {tag}
-              </span>
-            ))}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#94A3B8]">Tu brújula destaca:</span>
+              {result.resumenPerfil.ejesEtiquetas.slice(0, 3).map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-[#E2E8F0]">
+              {result.proveedorUsado === "gemini"
+                ? "Motor CSV + IA · Gemini"
+                : result.proveedorUsado === "openrouter"
+                  ? "Motor CSV + IA · OpenRouter"
+                  : "Motor determinista · Catálogo CSV"}
+            </span>
           </div>
         )}
       </div>
@@ -557,12 +565,6 @@ export function ResultsView({
           </div>
         </div>
       </div>
-
-      {/* Asistente flotante estilo Tito con respuestas ancladas al CSV */}
-      <ResultsAssistantWidget
-        result={result}
-        onJumpToFamily={handleJumpToFamily}
-      />
 
       {/* Dialog enfocado de "Ver ruta" */}
       <RouteDetailDialog

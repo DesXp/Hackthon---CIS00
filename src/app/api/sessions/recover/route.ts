@@ -5,7 +5,7 @@ import { checkRateLimit } from "@/lib/security";
 import { recoverAnonymousSession } from "@/lib/session-store";
 
 const RecoverSchema = z.object({
-  code: z.string().min(8).max(24),
+  code: z.string().min(20).max(44),
 });
 
 function getClientIp(req: NextRequest): string {
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   const parsed = RecoverSchema.safeParse(body);
   if (!parsed.success) {
     return jsonApiResponse(
-      { error: "Ingresa un código válido (ej. RUMBO-XXXX-XXXX)." },
+      { error: "Ingresa el código completo generado por Rumbo (26 caracteres)." },
       400
     );
   }
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   const record = await recoverAnonymousSession(parsed.data.code);
   if (!record) {
     return jsonApiResponse(
-      { error: "Código no encontrado o vencido. Revisa los 8 caracteres." },
+      { error: "Código no encontrado o vencido en esta sesión demo." },
       404
     );
   }

@@ -5,10 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  PolarAngleAxis,
-  PolarGrid,
-  Radar,
-  RadarChart,
   XAxis,
   YAxis,
 } from "recharts";
@@ -22,21 +18,14 @@ import {
 } from "@/components/ui/chart";
 import { Card, CardContent } from "@/components/ui/card";
 
-const AXIS_LABELS: { key: RiasecKey; label: string }[] = [
-  { key: "R", label: "Práctico" },
-  { key: "I", label: "Analítico" },
-  { key: "A", label: "Creativo" },
-  { key: "S", label: "Social" },
-  { key: "E", label: "Gestión" },
-  { key: "C", label: "Orden" },
+const AXIS_INFO: { key: RiasecKey; label: string; plain: string }[] = [
+  { key: "R", label: "Práctico", plain: "Hacer, reparar, operar o construir cosas concretas" },
+  { key: "I", label: "Analítico", plain: "Investigar, analizar datos y resolver problemas" },
+  { key: "A", label: "Creativo", plain: "Diseñar, comunicar o crear piezas originales" },
+  { key: "S", label: "Social", plain: "Acompañar, enseñar o cuidar a otras personas" },
+  { key: "E", label: "Gestión", plain: "Organizar equipos, liderar proyectos o emprender" },
+  { key: "C", label: "Orden", plain: "Llevar control, procesos claros y precisión" },
 ];
-
-const radarConfig: ChartConfig = {
-  afinidad: {
-    label: "Afinidad detectada",
-    color: "#16A34A",
-  },
-};
 
 export function RiasecRadarChart({
   ejesDominantes,
@@ -45,26 +34,52 @@ export function RiasecRadarChart({
   ejesDominantes: RiasecKey[];
   brechaExposicion: RiasecKey[];
 }) {
-  const data = AXIS_LABELS.map(({ key, label }) => {
-    const rank = ejesDominantes.indexOf(key);
-    let score = 38;
-    if (rank === 0) score = 95;
-    else if (rank === 1) score = 82;
-    else if (rank === 2) score = 68;
-    else if (brechaExposicion.includes(key)) score = 54;
-    return { eje: label, afinidad: score };
+  const ordered = AXIS_INFO.map((axis) => {
+    const rank = ejesDominantes.indexOf(axis.key);
+    const isGap = brechaExposicion.includes(axis.key);
+    let tier: "principal" | "complementario" | "explorar" | "base" = "base";
+    let tag = "Base";
+    let barWidth = "w-1/4";
+    let barColor = "bg-[#CBD5E1]";
+    let tagClass = "bg-[#F1F5F9] text-[#475569]";
+
+    if (rank === 0) {
+      tier = "principal";
+      tag = "Señal principal";
+      barWidth = "w-full";
+      barColor = "bg-[#16A34A]";
+      tagClass = "bg-[#F0FDF4] text-[#15803D]";
+    } else if (rank === 1 || rank === 2) {
+      tier = "complementario";
+      tag = "Señal complementaria";
+      barWidth = rank === 1 ? "w-4/5" : "w-3/5";
+      barColor = "bg-[#0B1B3A]";
+      tagClass = "bg-[#EEF2F8] text-[#0B1B3A]";
+    } else if (isGap) {
+      tier = "explorar";
+      tag = "Por explorar";
+      barWidth = "w-2/5";
+      barColor = "bg-[#D97706]";
+      tagClass = "bg-[#FFFBEB] text-[#92400E]";
+    }
+
+    return { ...axis, rank, tier, tag, barWidth, barColor, tagClass };
+  }).sort((a, b) => {
+    const order = { principal: 0, complementario: 1, explorar: 2, base: 3 };
+    if (order[a.tier] !== order[b.tier]) return order[a.tier] - order[b.tier];
+    return (a.rank === -1 ? 99 : a.rank) - (b.rank === -1 ? 99 : b.rank);
   });
 
   return (
     <Card className="border-[#E2E8F0] bg-white">
       <CardContent className="p-5 sm:p-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-extrabold text-[#0B1B3A]">
-              Tu Brújula Vocacional (6 ejes RIASEC)
+              Señales detectadas en tus respuestas
             </h3>
             <p className="text-xs text-[#475569]">
-              Resumen visual de por qué surgieron tus 3 caminos reversibles.
+              Orden cualitativo de tus intereses (sin porcentajes inventados) usado para sugerir tus 3 rutas.
             </p>
           </div>
           <span className="rounded-full bg-[#F0FDF4] px-2.5 py-1 text-xs font-bold text-[#15803D]">
@@ -72,26 +87,26 @@ export function RiasecRadarChart({
           </span>
         </div>
 
-        <ChartContainer config={radarConfig} className="h-[230px]">
-          <RadarChart data={data} outerRadius="72%">
-            <PolarGrid stroke="#E2E8F0" />
-            <PolarAngleAxis
-              dataKey="eje"
-              tick={{ fill: "#0B1B3A", fontSize: 12, fontWeight: 700 }}
-            />
-            <ChartTooltip
-              content={<ChartTooltipContent valueSuffix="%" />}
-            />
-            <Radar
-              name="Afinidad"
-              dataKey="afinidad"
-              stroke="#16A34A"
-              strokeWidth={2.5}
-              fill="#16A34A"
-              fillOpacity={0.22}
-            />
-          </RadarChart>
-        </ChartContainer>
+        <ul className="space-y-3" aria-label="Señales cualitativas de intereses">
+          {ordered.map((item) => (
+            <li key={item.key} className="space-y-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span className="font-bold text-[#0B1B3A]">{item.label}</span>
+                  <span className="ml-2 text-[#475569]">{item.plain}</span>
+                </div>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${item.tagClass}`}
+                >
+                  {item.tag}
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                <div className={`h-full rounded-full ${item.barColor} ${item.barWidth}`} />
+              </div>
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   );

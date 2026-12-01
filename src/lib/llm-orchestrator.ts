@@ -162,40 +162,40 @@ async function callOpenAiCompatibleProvider(
   return parsed.success ? parsed.data : null;
 }
 
-async function callGroqProvider(systemPrompt: string, userPrompt: string): Promise<LlmNarrative | null> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!isValidConfiguredKey(apiKey)) return null;
-  const model = (process.env.GROQ_MODEL || "llama-3.3-70b-versatile").trim();
-  return callOpenAiCompatibleProvider(
-    "https://api.groq.com/openai/v1/chat/completions",
-    apiKey,
-    model,
-    systemPrompt,
-    userPrompt
-  );
-}
-
 async function callOpenRouterProvider(
   systemPrompt: string,
   userPrompt: string
 ): Promise<LlmNarrative | null> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!isValidConfiguredKey(apiKey)) return null;
-  const model = (process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free").trim();
-  return callOpenAiCompatibleProvider(
-    "https://openrouter.ai/api/v1/chat/completions",
-    apiKey,
-    model,
-    systemPrompt,
-    userPrompt,
-    { "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026" }
-  );
+  const primaryModel = (process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free").trim();
+  const modelsToTry =
+    primaryModel === "google/gemini-2.5-flash-lite"
+      ? [primaryModel]
+      : [primaryModel, "google/gemini-2.5-flash-lite"];
+
+  for (const model of modelsToTry) {
+    try {
+      const out = await callOpenAiCompatibleProvider(
+        "https://openrouter.ai/api/v1/chat/completions",
+        apiKey.trim(),
+        model,
+        systemPrompt,
+        userPrompt,
+        { "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026" }
+      );
+      if (out) return out;
+    } catch {
+      // Intentar siguiente modelo en OpenRouter
+    }
+  }
+  return null;
 }
 
 function mergeValidatedLlmNarrative(
   base: OrientarResponse,
   narrative: LlmNarrative,
-  provider: "gemini" | "groq" | "openrouter"
+  provider: "gemini" | "openrouter"
 ): OrientarResponse | null {
   // Allowlist estricta: el LLM debe devolver exactamente los mismos 3 carreraId seleccionados
   const expectedIds = new Set(base.rutas.map((r) => r.carreraId));
@@ -247,8 +247,8 @@ function mergeValidatedLlmNarrative(
 }
 
 /**
- * Orquestador Neuro-Simbólico con Cascada SLA de 4 niveles + Caché:
- * 1. Gemini 3.5 Flash-Lite -> 2. Groq Cloud -> 3. OpenRouter (opcional) -> 4. Determinista Local.
+ * Orquestador Neuro-Simbólico con Cascada SLA de 3 niveles + Caché:
+ * 1. Google Gemini -> 2. OpenRouter (respaldo con límite controlado) -> 3. Determinista Local CSV.
  */
 export async function orchestrateGuidance(input: OrientarInput): Promise<OrientarResponse> {
   const cacheKey = buildCacheKey(input);
@@ -268,11 +268,10 @@ export async function orchestrateGuidance(input: OrientarInput): Promise<Orienta
   const userPrompt = buildUserPrompt(baseResponse, studentContextForLlm);
 
   const cascade: {
-    name: "gemini" | "groq" | "openrouter";
+    name: "gemini" | "openrouter";
     fn: () => Promise<LlmNarrative | null>;
   }[] = [
     { name: "gemini", fn: () => callGeminiProvider(systemPrompt, userPrompt) },
-    { name: "groq", fn: () => callGroqProvider(systemPrompt, userPrompt) },
     { name: "openrouter", fn: () => callOpenRouterProvider(systemPrompt, userPrompt) },
   ];
 

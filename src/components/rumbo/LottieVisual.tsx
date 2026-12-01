@@ -23,8 +23,19 @@ export function LottieVisual({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Respetar prefers-reduced-motion y evitar AbortError en montajes efímeros (<180ms)
+    // Respetar prefers-reduced-motion y evitar WASM en celulares de gama baja o modo ahorro de datos
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const nav = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: { saveData?: boolean };
+    };
+    const isLowEndDevice =
+      (typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency <= 2) ||
+      (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2) ||
+      Boolean(nav.connection?.saveData);
+    if (isLowEndDevice) {
       return;
     }
     const timer = window.setTimeout(() => setReady(true), 180);

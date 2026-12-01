@@ -5,8 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
   XAxis,
   YAxis,
 } from "recharts";
@@ -47,7 +45,7 @@ const AI_SHORT_LABEL: Record<CatalogExplorerItem["nivelTransformacion"], string>
   "baja-media": "Alta ventaja presencial",
 };
 
-const SERIES_COLORS = ["#0B1B3A", "#16A34A", "#F25C1F"] as const;
+const HORIZON_YEARS = 8;
 
 interface CatalogCompareGridProps {
   items: CatalogExplorerItem[];
@@ -70,7 +68,7 @@ export function CatalogCompareGrid({
           Aún no elegiste carreras para comparar
         </h3>
         <p className="mt-1 text-sm text-[#475569]">
-          Toca <strong>+ Comparar</strong> en hasta 3 carreras del catálogo para ver su tendencia de demanda, proyectos y oportunidades lado a lado.
+          Toca <strong>+ Comparar</strong> en hasta 3 carreras del catálogo para ver su duración oficial, costos referenciales, proyectos y salidas lado a lado.
         </p>
         <div className="mt-5">
           <Button variant="primary" onClick={onBackToExplore}>
@@ -81,24 +79,22 @@ export function CatalogCompareGrid({
     );
   }
 
-  // Serie de tendencia 2024–2028 combinada para las carreras seleccionadas
-  const years = ["2024", "2025", "2026", "2027", "2028"];
-  const trendChartData = years.map((anio, idx) => {
-    const row: Record<string, string | number> = { anio };
-    items.forEach((item, i) => {
-      const m = getCareerMarketContext(item.career);
-      row[`c${i}`] = m.tendencia2024a2028[idx]?.indice ?? 100;
-    });
-    return row;
-  });
-
-  const trendConfig: ChartConfig = {};
-  items.forEach((item, i) => {
-    trendConfig[`c${i}`] = {
-      label: item.career.nombre,
-      color: SERIES_COLORS[i % SERIES_COLORS.length],
+  // Duración oficial del CSV (estudio vs. años generando ingresos en horizonte de 8 años)
+  const durationChartData = items.map((item) => {
+    const c = item.career;
+    const estudio = Math.min(c.duracion_anios, HORIZON_YEARS);
+    const ingresos = Math.max(0, HORIZON_YEARS - estudio);
+    return {
+      carrera: c.nombre.length > 18 ? `${c.nombre.slice(0, 16)}…` : c.nombre,
+      estudio,
+      ingresos,
     };
   });
+
+  const durationConfig: ChartConfig = {
+    estudio: { label: "Años de estudio (CSV)", color: "#0B1B3A" },
+    ingresos: { label: "Años generando ingresos (horizonte 8a)", color: "#16A34A" },
+  };
 
   const moneyChartData = items.map((item) => {
     const c = item.career;
@@ -131,44 +127,51 @@ export function CatalogCompareGrid({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="flex items-center gap-2 text-base font-bold text-[#0B1B3A]">
-                  <TrendingUp className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
-                  <span>Tendencia y demanda sectorial (2024–2028)</span>
+                  <Clock className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                  <span>Duración oficial: estudio vs. ingresos (8 años)</span>
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Índice ilustrativo base 100 = 2024 según tendencias sectoriales (MTPE EDO · WEF).
+                  Calculado directamente con los años oficiales del catálogo CSV (sin proyecciones inventadas).
                 </p>
+              </div>
+              <div className="flex items-center gap-3 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-[#0B1B3A]" />
+                  Estudio
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-xs bg-[#16A34A]" />
+                  Ingresos
+                </span>
               </div>
             </div>
 
-            <div className="mb-3 flex flex-wrap gap-3 text-xs font-semibold">
-              {items.map((item, i) => (
-                <span key={item.career.id} className="inline-flex items-center gap-1.5 text-[#0F172A]">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: SERIES_COLORS[i % SERIES_COLORS.length] }}
-                  />
-                  {item.career.nombre}
-                </span>
-              ))}
-            </div>
-
-            <ChartContainer config={trendConfig} className="h-[200px]">
-              <LineChart data={trendChartData} margin={{ left: 0, right: 12, top: 6 }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="anio" tick={{ fontSize: 11 }} />
-                <YAxis domain={[95, 155]} tick={{ fontSize: 11 }} width={36} />
-                <ChartTooltip content={<ChartTooltipContent valueSuffix=" pts" />} />
-                {items.map((item, i) => (
-                  <Line
-                    key={item.career.id}
-                    type="monotone"
-                    dataKey={`c${i}`}
-                    stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
-                    strokeWidth={2.5}
-                    dot={{ r: 3.5 }}
-                  />
-                ))}
-              </LineChart>
+            <ChartContainer config={durationConfig} className="h-[224px]">
+              <BarChart data={durationChartData} margin={{ left: 0, right: 12, top: 6 }}>
+                <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                <XAxis dataKey="carrera" tick={{ fontSize: 11, fontWeight: 600 }} />
+                <YAxis
+                  domain={[0, HORIZON_YEARS]}
+                  tickFormatter={(v) => `${v}a`}
+                  tick={{ fontSize: 11 }}
+                  width={36}
+                />
+                <ChartTooltip content={<ChartTooltipContent valueSuffix=" años" />} />
+                <Bar
+                  dataKey="estudio"
+                  stackId="dur"
+                  fill="#0B1B3A"
+                  radius={[0, 0, 6, 6]}
+                  barSize={26}
+                />
+                <Bar
+                  dataKey="ingresos"
+                  stackId="dur"
+                  fill="#16A34A"
+                  radius={[6, 6, 0, 0]}
+                  barSize={26}
+                />
+              </BarChart>
             </ChartContainer>
           </CardContent>
         </Card>
