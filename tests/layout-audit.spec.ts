@@ -75,11 +75,15 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     await page.getByRole("button", { name: "Abrir Agente IA Rumbo" }).click();
     await expect(page.getByRole("complementary", { name: "Agente Orientador IA Rumbo" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Ideas para iniciar una consulta" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /¿Qué opciones públicas/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /No sé qué estudiar/i })).toBeVisible();
     await expect(page.getByRole("button", { name: "Dictar por voz" })).toBeVisible();
-    await page.getByText("Privacidad y uso del chat").click();
-    await expect(page.getByText(/No escribas tu nombre, DNI, colegio/i)).toBeVisible();
     await expect(page.getByLabel("Pregúntale a Rumbo")).toBeEnabled();
+    await page.getByRole("button", { name: "Privacidad y uso del chat" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByText(/No escribas tu nombre, DNI, colegio/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /TUNI\.PE/i })).toBeVisible();
+    await page.getByRole("button", { name: "Entendido" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
   });
 
   test("Navegación del landing: guías, evidencia y FAQ accesibles en escritorio y móvil", async ({ page }) => {

@@ -22,6 +22,7 @@ import {
   getSuggestedQuestions,
 } from "@/components/rumbo/ChatStarterPrompts";
 import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
+import { ChatPrivacyDialog } from "@/components/rumbo/ChatPrivacyDialog";
 
 interface ChatMessage {
   id: string;
@@ -98,6 +99,7 @@ export function RumboAgentRail({
   const [loading, setLoading] = useState(false);
   const [turnCount, setTurnCount] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatReady, setChatReady] = useState(false);
@@ -462,19 +464,21 @@ export function RumboAgentRail({
               )}
             </div>
 
-            {/* Bloque inferior estilo referencia: Preguntas sugeridas + CTA contextual + Input */}
+            {/* Bloque inferior estilo referencia: Situaciones sugeridas + CTA contextual + Input + pie leve de privacidad */}
             <div className="space-y-3 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-4">
-              <details className="group text-xs leading-relaxed text-[#475569]">
-                <summary className="w-fit cursor-pointer rounded-md py-1 font-semibold text-[#334155] underline decoration-[#94A3B8] underline-offset-2 hover:text-[#1D4ED8]">Privacidad y uso del chat</summary>
-                <p className="mt-1.5">No escribas tu nombre, DNI, colegio ni datos de otras personas. Si hay un proveedor de IA habilitado, tu pregunta puede enviarse para generar la respuesta; antes intentamos quitar algunos datos personales evidentes. El historial se guarda en este dispositivo y puedes borrarlo desde el chat. El código de recuperación conserva tus rutas, no la conversación.</p>
-              </details>
               {showSuggestions && (
                 <ChatStarterPrompts
                   questions={suggestedQuestions}
                   onDismiss={() => setShowSuggestions(false)}
                   onSelect={(question) => {
                     void sendQuestion(question);
-                    if (question.toLowerCase().includes("papás")) onJumpToFamily();
+                    if (
+                      viewMode === "results" &&
+                      (question.toLowerCase().includes("papás") ||
+                        question.toLowerCase().includes("familia"))
+                    ) {
+                      onJumpToFamily();
+                    }
                   }}
                 />
               )}
@@ -528,7 +532,7 @@ export function RumboAgentRail({
                       : "Pregúntale a Rumbo..."
                   }
                   maxLength={240}
-                  className="min-h-9 flex-1 bg-transparent text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none disabled:opacity-60"
+                  className="min-h-9 flex-1 bg-transparent text-sm text-[#0F172A] placeholder:text-[#475569] focus:outline-none disabled:opacity-60"
                 />
                 <button
                   type="button"
@@ -553,12 +557,26 @@ export function RumboAgentRail({
               </form>
 
               <p className="text-center text-xs leading-snug text-[#475569]">
-                Sin cuenta · evita compartir datos personales · respuestas basadas en Rumbo.
+                Sin cuenta ni datos personales ·{" "}
+                <button
+                  type="button"
+                  onClick={() => setPrivacyOpen(true)}
+                  className="cursor-pointer font-semibold text-[#0B1B3A] underline decoration-[#CBD5E1] underline-offset-2 transition-colors hover:text-[#1D4ED8] hover:decoration-[#1D4ED8]"
+                >
+                  Privacidad y uso del chat
+                </button>
               </p>
             </div>
           </motion.aside>
         )}
       </AnimatePresence>
+
+      <ChatPrivacyDialog
+        open={privacyOpen}
+        onOpenChange={setPrivacyOpen}
+        hasMessages={messages.length > 0}
+        onClearHistory={() => window.dispatchEvent(new Event("rumbo:clear-chat"))}
+      />
 
       {/* Estado cerrado: pill flotante limpia abajo a la derecha (estilo referencia) */}
       <AnimatePresence>
