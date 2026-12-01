@@ -10,6 +10,7 @@ Este directorio contiene la documentación técnica, psicológica, de gobernanza
 | :--- | :--- | :--- |
 | **[`DESIGN.md`](../DESIGN.md)** | Identidad de producto, sistema de color semántico, tipografía, geometría táctil, UX writing y mapa de pantallas. *(Espejo en [`UI-DESIGN.md`](./UI-DESIGN.md)).* | **SSOT de Diseño y UI/UX** |
 | **[`SPEC.md`](./SPEC.md)** | Arquitectura neuro-simbólica, cascada LLM de 4 niveles, scoring determinista, PII Shield, contratos JSON y seguridad OWASP. | **SSOT Técnico y Backend** |
+| **[`SEGURIDAD.md`](./SEGURIDAD.md)** | Controles comprobados en código, límites conocidos, estado de pruebas y respuesta operativa a claves/cuotas. Debe contrastarse con el runtime; no lo lee automáticamente el chatbot. | **Guía operativa de seguridad** |
 | **[`UI-REQUIREMENTS.md`](./UI-REQUIREMENTS.md)** | Requerimientos funcionales BDD/TDD, flujos de usuario, paridad técnica y matriz de casos de uso. | **SSOT Requerimientos UI** |
 | **[`UI-CORE.md`](./UI-CORE.md)** | Arquitectura frontend Next.js 15, frontera server/client, componentes core y trazabilidad de estado. | **SSOT Arquitectura Frontend** |
 | **[`UI-GOVERNANCE.md`](./UI-GOVERNANCE.md)** | Reglas del Guardián Anti-Slop v3 (auditadas automáticamente por `npm run ui:guard`). | **SSOT Calidad Visual y Anti-Slop** |
