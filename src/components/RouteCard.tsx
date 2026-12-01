@@ -1,8 +1,16 @@
 "use client";
 
-import React from "react";
-import { motion } from "motion/react";
-import { ArrowRight, Briefcase, Clock, Wallet } from "lucide-react";
+import React, { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  ArrowRight,
+  Briefcase,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  HelpCircle,
+  Wallet,
+} from "lucide-react";
 import type { RutaRecomendada } from "@/lib/schemas";
 import {
   cleanUiCopy,
@@ -25,6 +33,8 @@ interface RouteCardProps {
 }
 
 export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
+  const [showWhy, setShowWhy] = useState(false);
+  const reduceMotion = useReducedMotion();
   const c = ruta.datosOficialesCsv;
   const theme = getPlanTheme(ruta.rol);
   const cost = getCareerCostInfo(
@@ -33,13 +43,14 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
   );
   const salary = getCareerSalaryRange(ruta.carreraId);
   const isTech = c.tipo === "Programa técnico";
+  const p = ruta.puntajeAuditable;
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.2, delay: index * 0.05 }}
+      whileHover={reduceMotion ? undefined : { y: -3 }}
+      transition={{ duration: 0.22, delay: reduceMotion ? 0 : index * 0.1 }}
       className="flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
     >
       <div className="min-w-0 space-y-4">
@@ -74,7 +85,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           </h3>
         </div>
 
-        {/* 3 datos clave en lista limpia (sin sobrecarga de pills) */}
+        {/* 3 datos clave en lista limpia */}
         <dl className="space-y-2 rounded-xl bg-[#F8FAFC] p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
@@ -115,6 +126,49 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
         <p className="line-clamp-3 text-sm leading-relaxed text-[#475569]">
           {cleanUiCopy(ruta.porQueEncaja)}
         </p>
+
+        {/* Botón "¿Por qué esta carrera?" con trazabilidad literal + desglose auditable */}
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
+          <button
+            type="button"
+            onClick={() => setShowWhy((v) => !v)}
+            aria-expanded={showWhy}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-[#0B1B3A] hover:bg-[#EEF2F8]/60"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <HelpCircle className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
+              <span>¿Por qué encaja conmigo?</span>
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                showWhy ? "rotate-180" : ""
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {showWhy && (
+            <div className="space-y-2 border-t border-[#E2E8F0] px-3 py-2.5 text-xs">
+              <ul className="space-y-1 text-[#334155]">
+                {ruta.trazabilidad.slice(0, 3).map((reason) => (
+                  <li key={reason} className="flex items-start gap-1.5">
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A34A]"
+                      aria-hidden="true"
+                    />
+                    <span>{reason}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#475569]">
+                <span>Intereses RIASEC: <strong>{p.riasec}/40</strong></span>
+                <span>Cursos MINEDU: <strong>{p.notas}/25</strong></span>
+                <span>Propósito: <strong>{p.intereses}/20</strong></span>
+                <span>Viabilidad S/: <strong>{p.viabilidad}/15</strong></span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* CTA limpio */}

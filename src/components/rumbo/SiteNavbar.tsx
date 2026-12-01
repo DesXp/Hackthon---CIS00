@@ -19,6 +19,7 @@ interface SiteNavbarProps {
   hasResult: boolean;
   onNavigate: (mode: ViewMode) => void;
   onJumpToFamily: () => void;
+  onOpenRecoverCode: () => void;
   onExportJson: () => void;
   onTriggerImport: () => void;
   onClearSession: () => void;
@@ -30,6 +31,7 @@ export function SiteNavbar({
   hasResult,
   onNavigate,
   onJumpToFamily,
+  onOpenRecoverCode,
   onExportJson,
   onTriggerImport,
   onClearSession,
@@ -129,6 +131,7 @@ export function SiteNavbar({
               hasResult={hasResult}
               totalCareers={totalCareers}
               onOpenCatalog={() => onNavigate("catalog")}
+              onOpenRecoverCode={onOpenRecoverCode}
               onExportJson={onExportJson}
               onTriggerImport={onTriggerImport}
               onClearSession={onClearSession}

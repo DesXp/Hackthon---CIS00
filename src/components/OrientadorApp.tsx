@@ -7,6 +7,7 @@ import type { AudienceMode } from "./LandingHero";
 import type { CatalogExplorerItem } from "./CareerExplorerPanel";
 import { SiteNavbar, type ViewMode } from "./rumbo/SiteNavbar";
 import { SiteFooter } from "./rumbo/SiteFooter";
+import { RecoverSessionDialog } from "./rumbo/RecoverSessionDialog";
 import { GuidanceCoordinator } from "./GuidanceCoordinator";
 
 interface OrientadorAppProps {
@@ -17,6 +18,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("landing");
   const [audience, setAudience] = useState<AudienceMode>("estudiante");
+  const [recoverOpen, setRecoverOpen] = useState(false);
 
   const {
     result,
@@ -27,6 +29,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
     clearSession,
     exportSessionJson,
     importSessionJson,
+    restoreSessionResult,
   } = useRumboSession();
 
   const totalOfficialCareers = catalogItems.length;
@@ -80,9 +83,19 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         hasResult={Boolean(result)}
         onNavigate={setViewMode}
         onJumpToFamily={handleJumpToFamily}
+        onOpenRecoverCode={() => setRecoverOpen(true)}
         onExportJson={exportSessionJson}
         onTriggerImport={() => fileInputRef.current?.click()}
         onClearSession={handleClearSession}
+      />
+
+      <RecoverSessionDialog
+        open={recoverOpen}
+        onOpenChange={setRecoverOpen}
+        onRecovered={(recovered) => {
+          restoreSessionResult(recovered);
+          setViewMode("results");
+        }}
       />
 
       <GuidanceCoordinator

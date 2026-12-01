@@ -71,8 +71,8 @@ npm run dev
 
 Abre `http://localhost:3000` en tu navegador. Puedes interactuar con el flujo vocacional completo o acceder a `/demo` para auditar los **10 perfiles oficiales de prueba (`P01`–`P10`)** en 1 clic.
 
-### Variables de Entorno (Opcional)
-El sistema opera de forma **100% determinista y autónoma** sin requerir servicios externos obligatorios. Si se desea habilitar la capa de enriquecimiento semántico y explicabilidad dinámica vía LLM:
+### Variables de Entorno (Agente IA con Respaldo Determinista)
+**Por qué la solución necesita un Agente de IA (Arquitectura Neuro-Simbólica):** un motor matemático puro garantiza 0% de alucinación sobre las 40 carreras del CSV, pero no puede conversar ni traducir intereses libres de un joven de 16 años (*"me gusta crear videos o resolver problemas de mi barrio"*) a explicaciones empáticas para su familia. El **Agente IA** (`/api/orientar` y `/api/chat` con Gemini / Groq) redacta el *"por qué"* en lenguaje simple, arma guiones de conversación para WhatsApp y responde repreguntas en vivo dentro de un JSON cerrado validado contra el CSV. Si no hay llaves configuradas o hay caída de red, el motor determinista actúa como **respaldo SLA 100% operativo** (indicando explícitamente en la UI si respondió la IA o el catálogo):
 
 ```bash
 cp .env.example .env.local

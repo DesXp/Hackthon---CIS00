@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Compass, Download, MoreHorizontal, Trash2, Upload } from "lucide-react";
+import { Compass, Download, KeyRound, MoreHorizontal, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface SessionManagementPanelProps {
   hasResult: boolean;
   totalCareers: number;
   onOpenCatalog: () => void;
+  onOpenRecoverCode: () => void;
   onExportJson: () => void;
   onTriggerImport: () => void;
   onClearSession: () => void;
@@ -17,6 +18,7 @@ export function SessionManagementPanel({
   hasResult,
   totalCareers,
   onOpenCatalog,
+  onOpenRecoverCode,
   onExportJson,
   onTriggerImport,
   onClearSession,
@@ -40,6 +42,19 @@ export function SessionManagementPanel({
           role="menu"
           className="absolute top-12 right-0 z-40 w-56 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl"
         >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenuOpen(false);
+              onOpenRecoverCode();
+            }}
+            className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+          >
+            <KeyRound className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+            <span>Recuperar con código</span>
+          </button>
+
           <button
             type="button"
             role="menuitem"

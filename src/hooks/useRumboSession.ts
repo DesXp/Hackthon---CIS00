@@ -119,6 +119,15 @@ export function useRumboSession() {
     reader.readAsText(file);
   }
 
+  function restoreSessionResult(recovered: OrientarResponse) {
+    setResult(recovered);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(recovered));
+    } catch {
+      // Sin acción requerida
+    }
+  }
+
   return {
     result,
     isLoading,
@@ -128,5 +137,6 @@ export function useRumboSession() {
     clearSession,
     exportSessionJson,
     importSessionJson,
+    restoreSessionResult,
   };
 }

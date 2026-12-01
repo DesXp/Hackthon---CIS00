@@ -23,6 +23,10 @@ export function LottieVisual({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // Respetar prefers-reduced-motion y evitar AbortError en montajes efímeros (<180ms)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
     const timer = window.setTimeout(() => setReady(true), 180);
     return () => window.clearTimeout(timer);
   }, []);
