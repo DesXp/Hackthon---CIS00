@@ -2,37 +2,20 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUp,
-  MessageCircle,
-  Mic,
-  MicOff,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUp, MessageCircle, Mic, MicOff, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import { sanitizePii } from "@/lib/security";
-import {
-  buildStudentMemorySummary,
-  interestIdToLabel,
-} from "@/lib/student-memory";
+import { buildStudentMemorySummary, interestIdToLabel } from "@/lib/student-memory";
 import { useGuidanceContext } from "@/hooks/useGuidanceContext";
 import { useStudentMemory } from "@/hooks/useStudentMemory";
-import {
-  ChatStarterPrompts,
-  getProactiveGreeting,
-  getSuggestedQuestions,
-} from "@/components/rumbo/ChatStarterPrompts";
+import { useChatCareerAsk } from "@/hooks/useChatCareerAsk";
+import { ChatStarterPrompts, getProactiveGreeting, getSuggestedQuestions } from "@/components/rumbo/ChatStarterPrompts";
 import { ChatMemoryStrip } from "@/components/rumbo/ChatMemoryStrip";
 import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
 import { ChatPrivacyDialog } from "@/components/rumbo/ChatPrivacyDialog";
-import {
-  ChatMessageList,
-  type ChatMessage,
-} from "@/components/rumbo/ChatMessageList";
+import { ChatMessageList, type ChatMessage } from "@/components/rumbo/ChatMessageList";
 
 interface RumboAgentRailProps {
   viewMode: ViewMode;
@@ -359,6 +342,11 @@ export function RumboAgentRail({
       setLoading(false);
     }
   }
+
+  useChatCareerAsk((prompt) => {
+    onOpenChange(true);
+    void sendQuestion(prompt);
+  });
 
   const primaryCta =
     viewMode === "results" && result

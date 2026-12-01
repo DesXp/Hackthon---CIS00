@@ -42,44 +42,46 @@ export function CatalogCareerCard({
 
   return (
     <article
-      className={`group flex flex-col justify-between overflow-hidden rounded-[20px] border-2 bg-white shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg ${
+      className={`group flex flex-col justify-between overflow-hidden rounded-[18px] border-2 bg-white shadow-[0_6px_22px_-10px_rgba(11,27,58,0.12)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg ${
         isSelected
           ? theme.selectedBorder
           : isComparing
             ? "border-[#16A34A] ring-2 ring-[#16A34A]/20"
-            : `border-[#E2E8F0] ${theme.cardHoverBorder}`
+            : `border-[#CBD5E1] ${theme.cardHoverBorder}`
       }`}
     >
-      {/* Franja cromática distintiva por área */}
-      <div className={`h-1.5 w-full ${theme.accentBar}`} aria-hidden="true" />
-
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div>
-          <div className="flex items-start justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.iconBox}`}
-              >
-                <CareerAreaIcon area={c.area} className="h-5 w-5" />
-              </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold ${theme.badgeSoft}`}
-              >
-                {c.area}
-              </span>
-            </div>
+      {/* Cabecera tintada limpia por área (respeta el radio del borde sin cortes) */}
+      <div
+        className={`flex items-center justify-between gap-2.5 px-4 py-3 ${theme.headerTint}`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.iconBox}`}
+          >
+            <CareerAreaIcon area={c.area} className="h-4 w-4" />
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-[#0B1B3A]">
             <span
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
-                isTech
-                  ? "bg-[#F0FDF4] text-[#15803D]"
-                  : "bg-[#EEF2F8] text-[#0B1B3A]"
-              }`}
-            >
-              {isTech ? "Técnica" : "Univ."} · {c.duracion_anios}a
-            </span>
-          </div>
+              className={`h-2 w-2 shrink-0 rounded-full ${theme.dotColor}`}
+              aria-hidden="true"
+            />
+            <span className="truncate">{c.area}</span>
+          </span>
+        </div>
+        <span
+          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-extrabold ${
+            isTech
+              ? "border-[#86EFAC] bg-[#F0FDF4] text-[#15803D]"
+              : "border-[#CBD5E1] bg-white text-[#0B1B3A]"
+          }`}
+        >
+          {isTech ? "Técnica" : "Univ."} · {c.duracion_anios}a
+        </span>
+      </div>
 
-          <h3 className="mt-3 text-lg font-extrabold leading-snug text-[#0B1B3A]">
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+        <div>
+          <h3 className="text-lg font-extrabold leading-snug text-[#0B1B3A]">
             {c.nombre}
           </h3>
 
@@ -139,7 +141,7 @@ export function CatalogCareerCard({
           <button
             type="button"
             onClick={onOpenDetail}
-            className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1B3A]/20 border-b-[3px] bg-white px-3 py-1.5 text-sm font-extrabold text-[#0B1B3A] transition-all hover:border-[#0B1B3A] hover:bg-[#EEF2F8] active:translate-y-[1px]"
+            className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#0B1B3A]/25 border-b-[3px] bg-white px-3 py-1.5 text-sm font-extrabold text-[#0B1B3A] transition-all hover:border-[#0B1B3A] hover:bg-[#EEF2F8] active:translate-y-[1px]"
           >
             <Eye className="h-4 w-4" aria-hidden="true" />
             <span>Ver ficha</span>

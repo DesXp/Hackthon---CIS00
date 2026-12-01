@@ -508,7 +508,7 @@ export function LandingEvidenceFaq({
           if (!open) setDetailItem(null);
         }}
       >
-        <DialogContent className="max-h-[92vh] w-[96vw] max-w-6xl overflow-y-auto p-0 sm:max-w-5xl sm:p-0 lg:max-w-6xl">
+        <DialogContent className="max-h-[94vh] w-[96vw] max-w-[1360px] overflow-y-auto p-0 sm:max-w-[96vw] sm:p-0 xl:max-w-[1360px]">
           <DialogTitle className="sr-only">
             {detailItem?.career.nombre ?? "Detalle de carrera"}
           </DialogTitle>
@@ -517,6 +517,7 @@ export function LandingEvidenceFaq({
               item={detailItem}
               isComparing={compareIds.includes(detailItem.career.id)}
               onToggleCompare={toggleCompare}
+              onClose={() => setDetailItem(null)}
               onStartGuided={() => {
                 setDetailItem(null);
                 onStartExploration?.();
