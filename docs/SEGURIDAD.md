@@ -1,6 +1,7 @@
 # Seguridad y operación — Rumbo Vocacional IA
 
-**Revisión del código:** 1 de diciembre de 2026  
+**Revisión del código:** 1 de diciembre de 2026
+
 **Alcance:** prototipo web desplegable con Next.js, endpoints `/api/*`, proveedores Gemini/OpenRouter y fallback determinista. Este documento describe controles encontrados y brechas conocidas; no es una certificación de seguridad ni una garantía de cumplimiento legal.
 
 ## Para qué sirve este documento
