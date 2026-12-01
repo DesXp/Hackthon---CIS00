@@ -155,7 +155,7 @@ export function LandingHero({
               })}
             </div>
 
-            <div className="min-h-[210px] sm:min-h-[255px]">
+            <div className="min-h-[340px] sm:min-h-[285px] lg:min-h-[300px]">
               <motion.div
                 key={audience}
                 initial={reduceMotion ? false : { opacity: 0.45, y: 4 }}

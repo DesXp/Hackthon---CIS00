@@ -62,13 +62,14 @@ export function HeroVisualShowcase({
           </div>
         </div>
 
-        {/* Tarjeta flotante persistente (sin desmontaje ni saltos de altura) */}
+        {/* Tarjeta flotante persistente (altura fija igual en Estudiante y Familia para evitar saltos) */}
         <div className="relative -mt-20 mx-3 rounded-[20px] border border-white/20 bg-[#0A1835]/95 p-4 shadow-2xl backdrop-blur-xl sm:mx-4 sm:p-5">
           <motion.div
             key={audience}
             initial={reduceMotion ? false : { opacity: 0.35 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
+            className="flex min-h-[232px] flex-col justify-between"
           >
             {isStudent ? (
               <>
@@ -87,7 +88,7 @@ export function HeroVisualShowcase({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-white">
                         Plan A · Ingeniería de Sistemas
@@ -100,7 +101,7 @@ export function HeroVisualShowcase({
                       Pública S/ 0
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-white">
                         Plan B · Desarrollo de Software
@@ -111,7 +112,7 @@ export function HeroVisualShowcase({
                       Ingreso rápido
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 transition-colors hover:bg-white/10">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold text-white">
                         Plan C · Diseño y Desarrollo Web
@@ -143,7 +144,7 @@ export function HeroVisualShowcase({
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <CheckCircle2
                         className="h-4 w-4 shrink-0 text-[#4ADE80]"
@@ -157,7 +158,7 @@ export function HeroVisualShowcase({
                       {publicCareersCount} de {totalCareers}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <Home
                         className="h-4 w-4 shrink-0 text-[#FDBA74]"
@@ -171,7 +172,7 @@ export function HeroVisualShowcase({
                       ~S/ 1,260/mes
                     </span>
                   </div>
-                  <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                  <div className="flex min-h-[54px] items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <ShieldCheck
                         className="h-4 w-4 shrink-0 text-[#60A5FA]"
