@@ -4,19 +4,15 @@ import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
-  Building2,
-  Calculator,
   CheckCircle2,
   Clock,
   Compass,
   GraduationCap,
-  HeartHandshake,
   MessageSquareHeart,
   Search,
   Share2,
   ShieldCheck,
   Users,
-  Utensils,
   Waypoints,
   Zap,
 } from "lucide-react";
@@ -26,6 +22,7 @@ import { LandingCareerCarousel } from "@/components/rumbo/LandingCareerCarousel"
 import { HeroVisualShowcase } from "@/components/rumbo/HeroVisualShowcase";
 import { LandingSectionNav } from "@/components/rumbo/LandingSectionNav";
 import { LandingFutureHooksBand } from "@/components/rumbo/LandingFutureHooksBand";
+import { LandingFamilySection } from "@/components/rumbo/LandingFamilySection";
 import { LandingEvidenceFaq } from "@/components/rumbo/LandingEvidenceFaq";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 
@@ -296,39 +293,47 @@ export function LandingHero({
         </div>
       </section>
 
-      {/* BANDA 2: ESTUDIO SOCIAL PERÚ 2030 Y GANCHOS ÉTICOS (ARRIBA DEL CARRUSEL) */}
-      <LandingFutureHooksBand
-        audience={audience}
-        onStartExploration={onStartExploration}
-      />
+      {/* ORDEN ESTRATÉGICO SEGÚN AUDIENCIA: lo más impactante siempre primero */}
+      {audience === "familia" ? (
+        <>
+          <LandingFamilySection
+            publicCareersCount={publicCareersCount}
+            totalCareers={totalCareers}
+            onStartExploration={onStartExploration}
+          />
+          <LandingFutureHooksBand
+            audience={audience}
+            onStartExploration={onStartExploration}
+          />
+        </>
+      ) : (
+        <LandingFutureHooksBand
+          audience={audience}
+          onStartExploration={onStartExploration}
+        />
+      )}
 
-      {/* BANDA 2B: CARRUSEL INTERACTIVO DE CARRERAS REALES */}
-      <LandingCareerCarousel
-        items={catalogItems}
-        onOpenExplorer={onOpenExplorer}
-      />
-
-      {/* BANDA 3: CÓMO FUNCIONA EN 3 PASOS + BANNER DOCUMENTAL PERÚ */}
+      {/* CÓMO FUNCIONA EN 3 PASOS (COMPACTO, SIN RELLENO) */}
       <section
         id="como-funciona"
         aria-label="Cómo funciona Rumbo en 3 pasos"
-        className="w-full scroll-mt-24 bg-gradient-to-b from-[#F1F5F9] via-white to-[#F1F5F9] py-20 sm:py-24"
+        className="w-full scroll-mt-24 bg-gradient-to-b from-[#F1F5F9] via-white to-[#F1F5F9] py-16 sm:py-20"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
-            <span className="mb-3 inline-block rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1 text-sm font-bold uppercase tracking-wider text-[#0B1B3A]">
-              Experiencia ágil
+          <div className="mx-auto mb-10 max-w-3xl text-center">
+            <span className="mb-3 inline-block rounded-full border border-[#CBD5E1] bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+              Recorrido en 4–5 minutos
             </span>
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0B1B3A] sm:text-3xl lg:text-4xl">
               Cómo funciona Rumbo en 3 pasos
             </h2>
-            <p className="mt-3 text-base text-[#475569] sm:text-lg">
+            <p className="mt-2.5 text-base text-[#475569] sm:text-lg">
               Sin tests aburridos de 100 preguntas. Directo a decisiones claras
               para tu futuro.
             </p>
           </div>
 
-          <div className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
             {HOW_IT_WORKS_STEPS.map((item, idx) => {
               const Icon = item.icon;
               const BadgeIcon = item.badgeIcon;
@@ -364,214 +369,22 @@ export function LandingHero({
               );
             })}
           </div>
-
-          {/* Banner colaborativo con foto documental real */}
-          <div className="flex flex-col items-center gap-8 rounded-[20px] border border-[#E2E8F0] bg-white p-6 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] lg:flex-row lg:p-8">
-            <div className="w-full overflow-hidden rounded-2xl lg:w-1/2">
-              <img
-                src="/images/stitch/hero-students-lab.png"
-                alt="Estudiantes de secundaria en Perú colaborando con cuadernos y tablet en aula moderna"
-                loading="lazy"
-                decoding="async"
-                className="h-64 w-full object-cover lg:h-72"
-              />
-            </div>
-            <div className="flex flex-col items-start lg:w-1/2">
-              <span className="mb-3 rounded-full border border-[#0B1B3A]/15 bg-[#EEF2F8] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0B1B3A]">
-                Diseñado para colegios del Perú
-              </span>
-              <h3 className="mb-3 text-2xl font-extrabold text-[#0B1B3A]">
-                Pensado para responder las dudas reales de 4.º y 5.º de secundaria
-              </h3>
-              <p className="mb-5 text-base leading-relaxed text-[#475569]">
-                Estudios regionales de OCDE y BID advierten que la mayoría de
-                escolares aspira a educación superior, pero muchos deciden con
-                poca información vocacional o enfrentan barreras económicas.
-                Rumbo acerca datos claros sobre carreras técnicas y universitarias
-                antes de decidir.
-              </p>
-              <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0FDF4] text-sm font-extrabold text-[#15803D]">
-                  S/ 0
-                </span>
-                <p className="text-sm font-semibold text-[#0F172A]">
-                  100% gratuito, sin publicidad de universidades y adaptado a
-                  familias peruanas.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* BANDA 4: MODO FAMILIA CON FOTO DOCUMENTAL Y SIMULADOR REFERENCIAL EN SOLES */}
-      <section
-        id="para-familias"
-        aria-label="Modo Familia con costos en soles"
-        className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#060F22] via-[#0B1B3A] to-[#152E5D] py-20 text-white sm:py-24"
-      >
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mb-12 max-w-3xl">
-            <span className="mb-4 inline-block rounded-full border border-[#16A34A]/40 bg-[#16A34A]/20 px-3.5 py-1 text-sm font-bold uppercase tracking-wider text-[#86EFAC]">
-              Modo Familia
-            </span>
-            <h2 className="mb-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-              Conversen en familia con datos reales en soles, no con suposiciones.
-            </h2>
-            <p className="text-lg leading-relaxed text-[#CBD5E1]">
-              Elegir qué estudiar suele generar tensión en casa. Rumbo incluye una
-              guía clara de 1 página con opciones públicas, carreras técnicas de 3
-              años y costos referenciales de mudanza regional.
-            </p>
-          </div>
+      {audience !== "familia" && (
+        <LandingFamilySection
+          publicCareersCount={publicCareersCount}
+          totalCareers={totalCareers}
+          onStartExploration={onStartExploration}
+        />
+      )}
 
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-            {/* Foto documental familia peruana */}
-            <div className="flex flex-col lg:col-span-6">
-              <div className="relative overflow-hidden rounded-[20px] border border-white/20 shadow-2xl">
-                <img
-                  src="/images/stitch/family-table.png"
-                  alt="Familia peruana conversando en la mesa de su casa sobre opciones de carrera con una laptop y cuaderno"
-                  loading="lazy"
-                  decoding="async"
-                  className="h-80 w-full object-cover sm:h-96"
-                />
-                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#071228]/90 via-[#071228]/20 to-transparent p-5">
-                  <div className="rounded-xl border border-white/15 bg-black/60 p-4 backdrop-blur-md">
-                    <p className="text-sm font-medium leading-relaxed text-[#F1F5F9]">
-                      En este catálogo oficial, {publicCareersCount} de las{" "}
-                      {totalCareers} carreras cuentan con opción pública gratuita
-                      (S/ 0), incluyendo rutas técnicas de 3 años de alta demanda
-                      en el país.
-                    </p>
-                    <p className="mt-1.5 text-xs font-bold text-[#86EFAC]">
-                      Datos oficiales: MINEDU · MTPE · SUNEDU
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 p-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
-                  <span className="text-sm font-medium text-[#E2E8F0]">
-                    Comparación pública vs. privada
-                  </span>
-                </div>
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 p-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
-                  <span className="text-sm font-medium text-[#E2E8F0]">
-                    Estimación de mudanza regional
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Simulador referencial de presupuesto familiar */}
-            <div className="lg:col-span-6">
-              <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-6 text-[#0F172A] shadow-2xl sm:p-8">
-                <div className="mb-5 flex items-center justify-between border-b border-[#E2E8F0] pb-4">
-                  <div>
-                    <span className="mb-1 inline-block rounded-full bg-[#EEF2F8] px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-[#0B1B3A]">
-                      Ejemplo del Simulador Familiar
-                    </span>
-                    <h3 className="text-lg font-extrabold text-[#0B1B3A]">
-                      Mudanza regional a Lima (Univ. Pública)
-                    </h3>
-                  </div>
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF4EE] text-[#F25C1F]">
-                    <Calculator className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                </div>
-
-                <div className="mb-5 space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F0FDF4] text-[#15803D]">
-                        <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#0F172A]">
-                          Pensión en institución pública
-                        </p>
-                        <p className="text-xs text-[#475569]">
-                          UNMSM / UNI / IESTP Público
-                        </p>
-                      </div>
-                    </div>
-                    <span className="rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-3 py-1 text-sm font-extrabold tabular-nums text-[#15803D]">
-                      S/ 0 / mes
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#475569]">
-                        <Utensils className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#0F172A]">
-                          Alimentación y materiales
-                        </p>
-                        <p className="text-xs text-[#475569]">
-                          Referencia mensual estudiante
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-base font-extrabold tabular-nums text-[#0B1B3A]">
-                      S/ 550 / mes
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#475569]">
-                        <Building2 className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#0F172A]">
-                          Alojamiento y transporte
-                        </p>
-                        <p className="text-xs text-[#475569]">
-                          Referencia Beca 18 / migración regional
-                        </p>
-                      </div>
-                    </div>
-                    <span className="text-base font-extrabold tabular-nums text-[#0B1B3A]">
-                      S/ 710 / mes
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mb-6 flex items-center justify-between rounded-xl border border-[#0B1B3A]/10 bg-[#EEF2F8] p-4">
-                  <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-[#475569]">
-                      Manutención referencial total
-                    </span>
-                    <span className="text-2xl font-extrabold tabular-nums text-[#0B1B3A]">
-                      S/ 1,260
-                    </span>
-                    <span className="text-sm text-[#475569]"> / mes</span>
-                  </div>
-                  <span className="rounded-full border border-[#16A34A]/30 bg-[#F0FDF4] px-3 py-1 text-sm font-extrabold text-[#15803D]">
-                    Beca 18 ref.
-                  </span>
-                </div>
-
-                <Button
-                  variant="primary"
-                  size="lg"
-                  onClick={onStartExploration}
-                  className="w-full"
-                >
-                  <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-                  <span>Probar mi simulación familiar</span>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* EXPLORACIÓN RÁPIDA: CARRUSEL DE CARRERAS REALES */}
+      <LandingCareerCarousel
+        items={catalogItems}
+        onOpenExplorer={onOpenExplorer}
+      />
 
       {/* BANDA 5: EVIDENCIA, TRANSPARENCIA Y PREGUNTAS FRECUENTES */}
       <LandingEvidenceFaq
