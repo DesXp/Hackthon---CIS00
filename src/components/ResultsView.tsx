@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   HeartHandshake,
   Scale,
+  TrendingUp,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
 import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareersView";
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
+import { ResultsFuturePanel } from "@/components/rumbo/ResultsFuturePanel";
 import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
 import { CareerActionResources } from "@/components/rumbo/CareerActionResources";
 import { ResultsHeaderBanner } from "@/components/rumbo/ResultsHeaderBanner";
@@ -39,7 +41,7 @@ interface ResultsViewProps {
   onRestart: () => void;
 }
 
-type ResultSection = "caminos" | "comparar" | "familia" | "plan";
+type ResultSection = "caminos" | "futuro" | "comparar" | "familia" | "plan";
 
 const MISSIONS_STORAGE_KEY = "rumbo_misiones_v1";
 
@@ -186,6 +188,12 @@ export function ResultsView({
       label: "Tus 3 caminos",
       icon: <Compass className="h-4 w-4" aria-hidden="true" />,
       badge: "3",
+    },
+    {
+      id: "futuro",
+      label: "Futuro 2030",
+      icon: <TrendingUp className="h-4 w-4" aria-hidden="true" />,
+      badge: "2030",
     },
     {
       id: "comparar",
@@ -340,7 +348,15 @@ export function ResultsView({
             </div>
           )}
 
-          {/* SECCIÓN 2: COMPARAR + BRÚJULA */}
+          {/* SECCIÓN 2: FUTURO 2030 (DEMANDA + IA + ESTUDIO SOCIAL) */}
+          {activeSection === "futuro" && (
+            <ResultsFuturePanel
+              rutas={result.rutas}
+              onOpenRoute={handleOpenRoute}
+            />
+          )}
+
+          {/* SECCIÓN 3: COMPARAR + BRÚJULA */}
           {activeSection === "comparar" && (
             <div className="space-y-6">
               <ResultsComparePanel rutas={result.rutas} />

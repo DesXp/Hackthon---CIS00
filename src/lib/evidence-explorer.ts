@@ -60,7 +60,7 @@ export interface EvidenceAreaSummary {
   maxPrivateTuition: number;
   salaryMin: number;
   salaryMax: number;
-  growthPct2028: number;
+  senialCorta2030: string;
   demandaNivel: string;
   fuenteDemanda: string;
   dominantAiLevel: CatalogExplorerItem["nivelTransformacion"];
@@ -474,8 +474,6 @@ export function buildAreaSummaries(
     const salaryMax = Math.max(...salaries.map((s) => s.max));
 
     const market = getCareerMarketContext(group[0].career);
-    const lastTrend = market.tendencia2024a2028[market.tendencia2024a2028.length - 1];
-    const growthPct2028 = lastTrend ? Math.max(0, lastTrend.indice - 100) : 20;
 
     const aiCounts = new Map<CatalogExplorerItem["nivelTransformacion"], number>();
     for (const g of group) {
@@ -496,7 +494,7 @@ export function buildAreaSummaries(
       maxPrivateTuition: Math.max(...maxTuitions),
       salaryMin,
       salaryMax,
-      growthPct2028,
+      senialCorta2030: market.senialCorta2030,
       demandaNivel: market.demandaNivel,
       fuenteDemanda: market.fuenteDemanda,
       dominantAiLevel,

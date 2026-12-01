@@ -108,7 +108,7 @@ export function EvidencePeruPanoramaTab({
             Compara las 8 áreas del catálogo oficial y navega directo a sus carreras
           </h3>
           <p className="mt-1 text-sm text-[#475569]">
-            Cada tarjeta resume cuántas opciones tiene el área, cuántas ofrecen modalidad pública (S/ 0), rango de ingreso referencial y proyección al 2028. Haz clic en un área para ver sus carreras.
+            Cada tarjeta resume cuántas opciones tiene el área, cuántas ofrecen modalidad pública (S/ 0), rango de ingreso referencial y señal de demanda rumbo al 2030. Haz clic en un área para ver sus carreras.
           </p>
         </div>
 
@@ -137,9 +137,9 @@ export function EvidencePeruPanoramaTab({
                       </div>
                     </div>
 
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-[#15803D]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-extrabold text-[#15803D]">
                       <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>+{summary.growthPct2028}% al 2028</span>
+                      <span>{summary.senialCorta2030}</span>
                     </span>
                   </div>
 

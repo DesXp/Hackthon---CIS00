@@ -25,6 +25,7 @@ import { AnimatedCounter } from "@/components/rumbo/AnimatedCounter";
 import { LandingCareerCarousel } from "@/components/rumbo/LandingCareerCarousel";
 import { HeroVisualShowcase } from "@/components/rumbo/HeroVisualShowcase";
 import { LandingSectionNav } from "@/components/rumbo/LandingSectionNav";
+import { LandingFutureHooksBand } from "@/components/rumbo/LandingFutureHooksBand";
 import { LandingEvidenceFaq } from "@/components/rumbo/LandingEvidenceFaq";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 
@@ -164,14 +165,14 @@ export function LandingHero({
               >
                 <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
                   {audience === "estudiante"
-                    ? "Descubre 3 caminos reales después del colegio, sin presión."
-                    : "Apoya la vocación de tus hijos con números claros en soles."}
+                    ? "Descubre 3 caminos reales para tu 2030, ninguno es definitivo."
+                    : "Antes de pagar una pensión, mira el retorno y el Perú de 2030 en soles."}
                 </h1>
 
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#E2E8F0]">
                   {audience === "estudiante"
-                    ? "Explora opciones universitarias, técnicas de 3 años y caminos alternativos con costos reales en soles y datos oficiales de MINEDU y SUNEDU."
-                    : `Compara carreras técnicas de 3 años y universitarias: ${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en universidades o institutos públicos.`}
+                    ? "Descubre tus intereses y fortalezas en 4–5 min, sin registro. Compara opciones universitarias y técnicas de 3 años con costos reales en soles y pruébalas gratis 7 días."
+                    : `${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en instituciones públicas y hay rutas técnicas valoradas si eliges un instituto licenciado.`}
                 </p>
               </motion.div>
             </div>
@@ -298,6 +299,12 @@ export function LandingHero({
       <LandingCareerCarousel
         items={catalogItems}
         onOpenExplorer={onOpenExplorer}
+      />
+
+      {/* BANDA 2B: ESTUDIO SOCIAL PERÚ 2030 Y GANCHOS ÉTICOS */}
+      <LandingFutureHooksBand
+        audience={audience}
+        onStartExploration={onStartExploration}
       />
 
       {/* BANDA 3: CÓMO FUNCIONA EN 3 PASOS + BANNER DOCUMENTAL PERÚ */}

@@ -51,7 +51,7 @@ export function MethodologyDialog({
               <h3>2. Motor neuro-simbólico auditable (0% alucinación)</h3>
             </div>
             <p className="mt-1.5">
-              La IA generativa <strong>nunca</strong> inventa carreras ni calcula puntajes. Un motor matemático determinista evalúa las 40 opciones del catálogo base mediante: <strong>Similitud Coseno RIASEC/SETPOINT (40 pts)</strong> + <strong>Cursos MINEDU AD/A/B/C (25 pts)</strong> + <strong>Intereses SETPOINT, fortalezas aplicadas y horizonte a 2 años (20 pts)</strong> + <strong>Viabilidad económica y valores (15 pts)</strong>, garantizando paridad técnica (3 años) y universitaria.
+              La IA generativa <strong>nunca</strong> inventa carreras ni calcula puntajes. Un motor matemático determinista traduce tus intereses <strong>SETPOINT</strong>, fortalezas <strong>SCCT</strong> y escenarios <strong>SJT</strong> a un perfil <strong>RIASEC</strong> y evalúa las 40 opciones del catálogo base mediante: <strong>Afinidad del perfil (40 pts)</strong> + <strong>Cursos MINEDU AD/A/B/C (25 pts)</strong> + <strong>Intereses SETPOINT, fortalezas y horizonte a 2 años (20 pts)</strong> + <strong>Viabilidad económica y valores (15 pts)</strong>, garantizando paridad técnica (3 años) y universitaria.
             </p>
           </section>
 
@@ -65,7 +65,7 @@ export function MethodologyDialog({
                 <strong>Catálogo base (Manantial · 40 opciones C01–C40):</strong> nombre, tipo, duración, requisitos, cursos, salidas laborales y <em>pensiones mensuales referenciales</em> (no tarifas oficiales).
               </li>
               <li>
-                <strong>Contexto complementario offline (capa separada):</strong> perfiles RIASEC referenciados en <strong>O*NET</strong>, transformación laboral e IA (<strong>WEF 2025 / OIT</strong>) y contexto educativo peruano (<strong>MINEDU / SUNEDU TUNI.PE / MTPE / PRONABEC / OCDE</strong>).
+                <strong>Señales de demanda Perú 2030 (capa separada, sin índices inventados):</strong> demanda formal peruana (<strong>MTPE Mi Carrera</strong>), transformación de empleos y habilidades al 2030 (<strong>WEF Future of Jobs 2025</strong>: +78M empleos netos y 39% habilidades en cambio), transición demográfica (<strong>INEI Boletín N.º 24</strong>: 60+ pasa de &gt;14% a ~24% al 2050) y contexto educativo (<strong>MINEDU / SUNEDU TUNI.PE / PRONABEC / OCDE</strong>).
               </li>
             </ul>
           </section>

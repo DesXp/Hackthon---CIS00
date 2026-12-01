@@ -68,10 +68,10 @@ export function RiasecRadarChart({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-extrabold text-[#0B1B3A]">
-              Señales detectadas en tus respuestas
+              Lo que más destacó en tus respuestas
             </h3>
             <p className="text-xs text-[#475569]">
-              Orden cualitativo de tus intereses (sin porcentajes inventados) usado para sugerir tus 3 rutas.
+              Traducimos tus intereses, fortalezas y escenarios a 6 señales cotidianas (sin porcentajes inventados) para elegir tus 3 rutas.
             </p>
           </div>
           <span className="rounded-full bg-[#F0FDF4] px-2.5 py-1 text-xs font-bold text-[#15803D]">
