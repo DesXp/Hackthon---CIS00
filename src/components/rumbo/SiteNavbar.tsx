@@ -45,7 +45,7 @@ export function SiteNavbar({
     <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <nav
         aria-label="Navegación principal"
-        className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
+        className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10"
       >
         {/* Marca */}
         <div className="flex items-center gap-2.5">
