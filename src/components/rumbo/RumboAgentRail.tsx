@@ -91,6 +91,16 @@ export function RumboAgentRail({
   onGenerateRoutes,
 }: RumboAgentRailProps) {
   const reduceMotion = useReducedMotion();
+  const [pillVisible, setPillVisible] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setPillVisible(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setPillVisible(true), 1600);
+    return () => window.clearTimeout(timer);
+  }, [reduceMotion]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [turnCount, setTurnCount] = useState(0);
@@ -547,13 +557,13 @@ export function RumboAgentRail({
 
       {/* Estado cerrado: pill flotante verde petróleo diferenciada del resto de botones */}
       <AnimatePresence>
-        {!isOpen && (
+        {!isOpen && pillVisible && (
           <motion.button
             type="button"
-            initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.94 }}
-            transition={{ duration: 0.2 }}
+            initial={reduceMotion ? false : { opacity: 0, x: 48, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 36, scale: 0.96 }}
+            transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}
             onClick={() => onOpenChange(true)}
             aria-label="Abrir Agente IA Rumbo"
             className="no-print fixed right-5 bottom-5 z-40 flex cursor-pointer items-center gap-2.5 rounded-full border border-[#0D4F4B] bg-[#0F766E] px-4 py-3 text-sm font-bold text-white shadow-xl ring-2 ring-white/80 transition-transform hover:scale-[1.03] hover:bg-[#115E59]"
