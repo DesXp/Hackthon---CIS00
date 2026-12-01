@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   Briefcase,
   CheckCircle2,
   Clock,
   Cpu,
+  MessageCircle,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   getCareerSalaryRange,
   getPlanTheme,
 } from "@/lib/career-ui-meta";
+import { dispatchAskCareer } from "@/hooks/useChatCareerAsk";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +31,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { StatChip } from "@/components/rumbo/StatChip";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
 import { ModularPathTimeline } from "@/components/rumbo/ModularPathTimeline";
@@ -37,6 +40,7 @@ import { InteractiveMicroChallenge } from "@/components/rumbo/InteractiveMicroCh
 interface RouteDetailDialogProps {
   ruta: RutaRecomendada | null;
   open: boolean;
+  initialFocus?: "overview" | "challenge";
   onOpenChange: (open: boolean) => void;
   onChallengeTried?: (carreraId: string) => void;
 }
@@ -44,9 +48,23 @@ interface RouteDetailDialogProps {
 export function RouteDetailDialog({
   ruta,
   open,
+  initialFocus = "overview",
   onOpenChange,
   onChallengeTried,
 }: RouteDetailDialogProps) {
+  const challengeSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open || initialFocus !== "challenge" || !ruta) return;
+    const timer = window.setTimeout(() => {
+      challengeSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [open, initialFocus, ruta]);
+
   if (!ruta) return null;
 
   const c = ruta.datosOficialesCsv;
@@ -196,15 +214,24 @@ export function RouteDetailDialog({
                 </ul>
               </div>
 
-              <InteractiveMicroChallenge
-                carreraId={ruta.carreraId}
-                careerName={c.nombre}
-                area={c.area}
-                titulo={ruta.radarIa.microReto7Dias.titulo}
-                duracionHoras={ruta.radarIa.microReto7Dias.duracionHoras}
-                pasos={ruta.radarIa.microReto7Dias.pasos}
-                onChallengeTried={onChallengeTried}
-              />
+              <div
+                ref={challengeSectionRef}
+                className={
+                  initialFocus === "challenge"
+                    ? "rounded-2xl ring-2 ring-[#F25C1F]/40 ring-offset-2"
+                    : undefined
+                }
+              >
+                <InteractiveMicroChallenge
+                  carreraId={ruta.carreraId}
+                  careerName={c.nombre}
+                  area={c.area}
+                  titulo={ruta.radarIa.microReto7Dias.titulo}
+                  duracionHoras={ruta.radarIa.microReto7Dias.duracionHoras}
+                  pasos={ruta.radarIa.microReto7Dias.pasos}
+                  onChallengeTried={onChallengeTried}
+                />
+              </div>
             </AccordionContent>
           </AccordionItem>
 
@@ -234,6 +261,30 @@ export function RouteDetailDialog({
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+
+        {/* Puente práctico directo al Agente IA con esta carrera */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0B1B3A]/15 bg-[#EEF2F8]/70 p-4">
+          <p className="text-sm font-bold text-[#0B1B3A]">
+            ¿Tienes dudas específicas sobre {c.nombre}?
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              onOpenChange(false);
+              dispatchAskCareer({
+                careerId: ruta.carreraId,
+                careerName: c.nombre,
+                careerArea: c.area,
+                prompt: `Sobre ${c.nombre}, explícame en simple cómo saber si me gustaría de verdad, qué costos ocultos debo prever y cómo conversarlo con mi familia.`,
+              });
+            }}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            <span>Preguntar a Rumbo</span>
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

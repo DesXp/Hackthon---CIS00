@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Clock,
   HelpCircle,
+  Play,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -31,10 +32,25 @@ export function formatPension(min: number, max: number): string {
 interface RouteCardProps {
   ruta: RutaRecomendada;
   index?: number;
+  whatIfBadge?: {
+    label: string;
+    tone?: "success" | "brand" | "warning";
+  };
+  isHighlighted?: boolean;
+  challengeCompleted?: boolean;
   onViewRoute: (ruta: RutaRecomendada) => void;
+  onTryChallenge?: (ruta: RutaRecomendada) => void;
 }
 
-export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
+export function RouteCard({
+  ruta,
+  index = 0,
+  whatIfBadge,
+  isHighlighted = false,
+  challengeCompleted = false,
+  onViewRoute,
+  onTryChallenge,
+}: RouteCardProps) {
   const [showWhy, setShowWhy] = useState(index === 0);
   const reduceMotion = useReducedMotion();
   const c = ruta.datosOficialesCsv;
@@ -60,7 +76,11 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
       animate={{ opacity: 1, y: 0 }}
       whileHover={reduceMotion ? undefined : { y: -3 }}
       transition={{ duration: 0.22, delay: reduceMotion ? 0 : index * 0.1 }}
-      className="flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
+      className={`flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 shadow-xs transition-all hover:shadow-md ${
+        isHighlighted
+          ? "border-[#16A34A] ring-2 ring-[#16A34A]/25"
+          : "border-[#E2E8F0]"
+      }`}
     >
       <div className="min-w-0 space-y-4">
         {/* Cabecera limpia: Plan + Área */}
@@ -81,6 +101,25 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
             {c.area}
           </span>
         </div>
+
+        {/* Etiqueta dinámica del simulador "¿Y si cambia tu realidad?" */}
+        {whatIfBadge && (
+          <motion.div
+            key={whatIfBadge.label}
+            initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16 }}
+            className={`rounded-xl px-3 py-1.5 text-xs font-extrabold ${
+              whatIfBadge.tone === "success"
+                ? "bg-[#F0FDF4] text-[#15803D]"
+                : whatIfBadge.tone === "warning"
+                  ? "bg-[#FFFBEB] text-[#92400E]"
+                  : "bg-[#EEF2F8] text-[#0B1B3A]"
+            }`}
+          >
+            {whatIfBadge.label}
+          </motion.div>
+        )}
 
         {/* Ícono + Nombre de la carrera */}
         <div className="flex items-start gap-3">
@@ -236,17 +275,41 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
         </div>
       </div>
 
-      {/* CTA limpio */}
-      <div className="mt-5 pt-2">
+      {/* Acciones táctiles: Ver ruta + Prueba práctica de 60 segundos */}
+      <div className="mt-5 flex flex-col gap-2 pt-2">
         <Button
           variant="primary"
           size="sm"
           className="w-full"
           onClick={() => onViewRoute(ruta)}
         >
-          <span>Ver ruta</span>
+          <span>Ver ruta completa</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
+
+        {onTryChallenge && (
+          <button
+            type="button"
+            onClick={() => onTryChallenge(ruta)}
+            className={`inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-extrabold transition-all active:translate-y-[1px] ${
+              challengeCompleted
+                ? "border-[#16A34A]/40 bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]"
+                : "border-[#CBD5E1] bg-[#F8FAFC] text-[#0B1B3A] hover:border-[#0B1B3A] hover:bg-[#EEF2F8]"
+            }`}
+          >
+            {challengeCompleted ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
+                <span>Caso real probado · Repetir</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5 text-[#F25C1F]" aria-hidden="true" />
+                <span>Probar caso real (60 s)</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
     </motion.article>
   );

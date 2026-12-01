@@ -38,7 +38,8 @@ Se envían desde `hackcis.lat/equipos/mi-equipo`. **Todos los enlaces deben ser 
 
 1. **Repositorio público** (GitHub/GitLab con licencia MIT y sin commits fuera de plazo).
 2. **Video demo** de máximo **1 minuto** (formato libre: demo narrada, tráiler o walkthrough).
-3. **Presentación en PDF** de máximo **7 láminas de contenido** (hasta 9 si incluye carátula y cierre).
+3. **Presentación en PDF** de **máximo 7 láminas totales** *(criterio literal de `hackcis.lat/bases`: "láminas en PDF, máximo 7")*.
+4. *(Opcional)* Enlace del proyecto desplegado (en `hackcis.lat/bases` se indica que no suma ni resta puntos, pero facilita la demo en vivo).
 
 ---
 

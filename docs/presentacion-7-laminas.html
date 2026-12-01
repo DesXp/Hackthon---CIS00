@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo · Orientador Vocacional con IA — HACK[CIS] UNI 2026 (7 Láminas)</title>
+  <style>
+    :root {
+      --brand-950: #071228;
+      --brand-900: #0B1B3A;
+      --brand-800: #162C59;
+      --brand-50: #EEF2F8;
+      --accent-600: #D94A12;
+      --accent-500: #F25C1F;
+      --accent-50: #FFF4EE;
+      --success-700: #15803D;
+      --success-500: #16A34A;
+      --success-50: #F0FDF4;
+      --amber-700: #92400E;
+      --amber-50: #FFFBEB;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --canvas: #F8FAFC;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0F172A;
+      color: var(--ink);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: var(--brand-950);
+      color: var(--white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+    }
+
+    .toolbar button {
+      background: var(--accent-500);
+      color: var(--white);
+      border: none;
+      border-bottom: 3px solid #B83B0B;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .toolbar button:hover { background: var(--accent-600); }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 16px 48px;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 56px 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide.dark {
+      background: linear-gradient(135deg, var(--brand-950) 0%, var(--brand-900) 62%, var(--brand-800) 100%);
+      color: var(--white);
+    }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--brand-50);
+      color: var(--brand-900);
+    }
+
+    .dark .kicker {
+      background: rgba(255, 255, 255, 0.12);
+      color: #86EFAC;
+    }
+
+    .slide-num {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .dark .slide-num { color: #CBD5E1; }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    h2 {
+      font-size: 34px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--brand-900);
+    }
+
+    .dark h2 { color: var(--white); }
+
+    .lead {
+      font-size: 18px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-top: 10px;
+      max-width: 960px;
+    }
+
+    .dark .lead { color: #CBD5E1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-12 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 26px; align-items: stretch; }
+
+    .card {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+    }
+
+    .card.white { background: var(--white); }
+    .card.brand { background: var(--brand-50); border-color: rgba(11, 27, 58, 0.14); }
+    .card.success { background: var(--success-50); border-color: rgba(22, 163, 74, 0.25); }
+    .card.accent { background: var(--accent-50); border-color: rgba(242, 92, 31, 0.28); }
+    .card.amber { background: var(--amber-50); border-color: rgba(217, 119, 6, 0.3); }
+
+    .dark .card {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+    }
+
+    .stat {
+      font-size: 38px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: var(--accent-500);
+    }
+
+    .stat.green { color: var(--success-500); }
+    .stat.navy { color: var(--brand-900); }
+    .dark .stat.green { color: #86EFAC; }
+    .dark .stat.orange { color: #FDBA74; }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--brand-900);
+    }
+
+    .dark .card h3 { color: var(--white); }
+
+    .card p, .card li {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .dark .card p, .dark .card li { color: #E2E8F0; }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 18px;
+    }
+
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-500);
+      font-weight: 900;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.navy { background: var(--brand-900); color: var(--white); }
+    .pill.green { background: var(--success-500); color: var(--white); }
+    .pill.orange { background: var(--accent-500); color: var(--white); }
+    .pill.soft { background: var(--brand-50); color: var(--brand-900); }
+    .pill.soft-green { background: var(--success-50); color: var(--success-700); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .flow-step {
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .flow-step .step-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--white);
+      background: var(--brand-900);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 8px;
+    }
+
+    table.compact {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    table.compact th, table.compact td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.compact th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--canvas);
+    }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dark .slide-foot {
+      border-top-color: rgba(255, 255, 255, 0.16);
+      color: #CBD5E1;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--brand-900);
+    }
+
+    .dark .brand-mark { color: var(--white); }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent-500);
+      display: inline-block;
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: var(--white); }
+      .toolbar { display: none !important; }
+      .deck { gap: 0; padding: 0; }
+      .slide {
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        width: 1280px;
+        height: 720px;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <strong>Rumbo Vocacional IA</strong> · Presentación oficial (exactamente <strong>7 láminas</strong> según <code>hackcis.lat/bases</code>)
+    </div>
+    <button type="button" onclick="window.print()">Exportar PDF (7 láminas · 16:9)</button>
+  </div>
+
+  <main class="deck">
+    <!-- LÁMINA 1: PORTADA + PROBLEMA -->
+    <section class="slide dark">
+      <div class="slide-top">
+        <span class="kicker">Track IA &amp; Educación · Manantial Tecnológico · HACK[CIS] UNI 2026</span>
+        <span class="slide-num">01 / 07</span>
+      </div>
+
+      <div class="grid-12" style="flex:1; align-items:center;">
+        <div>
+          <div class="pill-row" style="margin-top:0; margin-bottom:16px;">
+            <span class="pill orange">Gratis · En español · Sin registro</span>
+            <span class="pill green">Licencia MIT</span>
+          </div>
+          <h1>Rumbo · Orientador Vocacional con IA</h1>
+          <p class="lead" style="margin-top:14px;">
+            Un orientador neuro-simbólico que conversa con escolares de <strong>4.º y 5.º de secundaria en Perú (15–17 años)</strong> y sus familias para explorar <strong>3 caminos posibles</strong> con datos reales y lenguaje simple — orientando, nunca decidiendo por ellos.
+          </p>
+          <div class="card" style="margin-top:22px; padding:16px 20px;">
+            <p style="font-size:14px;">
+              <strong>El problema que resolvemos:</strong> Los tests tradicionales entregan etiquetas genéricas sin explicar <em>por qué</em> una carrera encaja ni considerar costos en soles ni la conversación familiar. El resultado: alto abandono o cambio de carrera en el primer año.
+            </p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card">
+            <div class="stat orange">55.1%</div>
+            <h3 style="margin-top:6px;">Abandona por barreras económicas</h3>
+            <p>Estudiar sin comparar opción pública (S/ 0), pensiones privadas ni mudanza regional dispara la deserción (BID 2025).</p>
+          </div>
+          <div class="card">
+            <div class="stat green">~65% vs. 33%</div>
+            <h3 style="margin-top:6px;">Brecha y estigma técnico en Perú</h3>
+            <p>La demanda laboral busca fuerte formación técnica (MTPE / PRONABEC), pero la mayoría desconoce rutas de 3 años con convalidación.</p>
+          </div>
+          <div class="card">
+            <div class="stat" style="color:#93C5FD;">69.3% / 84.0%</div>
+            <h3 style="margin-top:6px;">Informalidad nacional y juvenil</h3>
+            <p>Decidir sin ver salidas laborales reales ni demanda formal expone a jóvenes al subempleo (INEI II Trim. 2026).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Rumbo Perú · Orientación sin fines de lucro</span>
+        <span>Equipo humano + Agente IA (5.º miembro) · github.com/DesXp/Hackthon---CIS00</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 2: SOLUCIÓN AL RETO MANANTIAL -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">La solución · Reto Manantial Tecnológico</span>
+        <span class="slide-num">02 / 07</span>
+      </div>
+
+      <div>
+        <h2>De la duda abrumadora a 3 caminos reversibles en 4–5 minutos</h2>
+        <p class="lead">
+          Dos puertas de entrada —<strong>flujo guiado sin ansiedad</strong> o <strong>chat conversacional con voz</strong>— ancladas estrictamente a las <strong>40 carreras y programas técnicos oficiales</strong> sin inventar cifras.
+        </p>
+      </div>
+
+      <div class="flow">
+        <div class="flow-step">
+          <span class="step-tag">1 · Conversa sin sesgo</span>
+          <h3 style="font-size:16px; margin-bottom:6px; color:var(--brand-900);">Fortalezas e intereses</h3>
+          <p style="font-size:13.5px; color:var(--muted);">Escenarios SJT (elección forzada), 8 intereses SETPOINT, 8 fortalezas SCCT (no penaliza lo que no probó), notas MINEDU y presupuesto en S/.</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-tag">2 · Cruza 40 carreras</span>
+          <h3 style="font-size:16px; margin-bottom:6px; color:var(--brand-900);">0% alucinaciones</h3>
+          <p style="font-size:13.5px; color:var(--muted);">Motor determinista cruza las respuestas con <code>manantial-carreras.csv</code> (requisitos, duración, pensión referencial y salidas laborales).</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-tag">3 · Explica el porqué</span>
+          <h3 style="font-size:16px; margin-bottom:6px; color:var(--brand-900);">Lenguaje simple</h3>
+          <p style="font-size:13.5px; color:var(--muted);">Cada ruta muestra <em>"¿Por qué encaja contigo?"</em> con trazabilidad auditable para que el joven de 16 años y su familia entiendan cada opción.</p>
+        </div>
+        <div class="flow-step">
+          <span class="step-tag">4 · Acción real en casa</span>
+          <h3 style="font-size:16px; margin-bottom:6px; color:var(--brand-900);">Paridad técnica + Familia</h3>
+          <p style="font-size:13.5px; color:var(--muted);">Siempre incluye al menos 1 programa técnico (3 años) o ruta modular + Modo Familia exportable en 1 clic (WhatsApp / PDF A4 / HTML).</p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:18px;">
+        <div class="card brand">
+          <span class="pill navy">Plan A · Mayor afinidad</span>
+          <h3 style="margin-top:10px;">Coincidencia principal</h3>
+          <p>Alinea intereses dominantes, fortalezas aplicadas y cursos destacados con requisitos y salidas oficiales.</p>
+        </div>
+        <div class="card success">
+          <span class="pill green">Plan B · Puente técnico (3 años)</span>
+          <h3 style="margin-top:10px;">Inserción ágil y modular</h3>
+          <p>Rompe el estigma técnico: egresa en 3 años, genera ingresos y convalida hacia universidad (Ley 30512).</p>
+        </div>
+        <div class="card accent">
+          <span class="pill orange">Plan C · Exploratoria</span>
+          <h3 style="margin-top:10px;">Amplía el radar sin sesgo</h3>
+          <p>Abre una alternativa complementaria vinculada a valores personales o áreas aún no exploradas.</p>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Cumplimiento 100%: Español · Gratis · 0 datos de menores · Orienta, no decide</span>
+        <span>Catálogo oficial intacto: 40 carreras · 10 perfiles ficticios P01–P10</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 3: DIFERENCIAL ACTIVO (DINAMISMO + GAMIFICACIÓN + FAMILIA) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Diferencial de producto · Practicidad + Dinamismo con propósito</span>
+        <span class="slide-num">03 / 07</span>
+      </div>
+
+      <div>
+        <h2>No es otro chatbot plano: el joven prueba, simula y conversa en casa</h2>
+        <p class="lead">
+          Diseñamos herramientas interactivas donde aportan valor real para decidir con calma, manteniendo limpia y directa la información clave.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px; flex:1;">
+        <div class="card white" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill orange">Dinamismo práctico en resultados</span>
+            <h3 style="margin-top:10px;">1. Simulador en vivo: "¿Y si cambia tu realidad?"</h3>
+            <p>Con un clic el estudiante o su papá ajusta <strong>Presupuesto (S/ 0 pública · S/ 500 · S/ 1,200)</strong> o <strong>Meta (Trabajar en 3 años · Grado 5+ años)</strong>.</p>
+            <ul class="clean">
+              <li>Reordena y destaca en tiempo real qué rutas siguen siendo viables en soles.</li>
+              <li>Visibiliza cuándo conviene opción pública S/ 0, beca PRONABEC o ruta técnica modular.</li>
+            </ul>
+          </div>
+          <div class="card success" style="margin-top:14px; padding:14px 16px;">
+            <strong style="font-size:13.5px; color:var(--success-700);">2. Gamificación útil · Mapa de Exploración + Prueba 60 s</strong>
+            <p style="font-size:13px; margin-top:4px;">Cada tarjeta ofrece <strong>"Probar caso real (60 s)"</strong>: una decisión real de <em>Criterio humano vs. IA</em> que desbloquea hitos (0/3 → 3/3) antes de elegir carrera.</p>
+          </div>
+        </div>
+
+        <div class="card white" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill navy">Impacto en el hogar peruano</span>
+            <h3 style="margin-top:10px;">3. Modo Familia + Recursos Oficiales Accionables</h3>
+            <p>Ataca el conflicto familiar y el choque económico antes de la matrícula:</p>
+            <ul class="clean">
+              <li><strong>Simulador con mudanza regional (~S/ 1,260/mes ref. Beca 18)</strong> y línea de tiempo 3 años técnica → empleo → convalidación.</li>
+              <li><strong>Exportación en 1 clic:</strong> resumen estructurado para <strong>WhatsApp</strong>, ficha <strong>PDF A4</strong> y reporte <strong>HTML offline</strong>.</li>
+              <li><strong>Verificación oficial directa:</strong> enlaces a TUNI.PE (SUNEDU), Institutos licenciados (MINEDU), Mi Carrera (MTPE) y Beca 18.</li>
+            </ul>
+          </div>
+          <div class="card brand" style="margin-top:14px; padding:14px 16px;">
+            <strong style="font-size:13.5px; color:var(--brand-900);">4. Datos Perú vs. Contexto Global 2030 separados</strong>
+            <p style="font-size:13px; margin-top:4px;">Transparencia metodológica total: distinguimos cifras oficiales del Perú (INEI, MTPE, MINEDU) de las tendencias globales de habilidades (WEF 2025).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Creatividad aplicada al 50% de Impacto en el reto</span>
+        <span>Privacidad Zero-PII: memoria local anónima + botón "Borrar sesión"</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 4: USO DE AGENTES DE IA + 5.º MIEMBRO -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Arquitectura Neuro-Simbólica · Agente IA y 5.º Miembro</span>
+        <span class="slide-num">04 / 07</span>
+      </div>
+
+      <div>
+        <h2>Por qué nuestra solución necesita un Agente de IA — y cómo lo controlamos</h2>
+        <p class="lead">
+          Unimos la precisión auditable de un motor determinista con la empatía conversacional de un agente de IA seguro y acotado.
+        </p>
+      </div>
+
+      <div class="grid-3" style="margin-top:14px;">
+        <div class="card brand">
+          <h3>Qué hace el agente</h3>
+          <ul class="clean">
+            <li>Conversa por <strong>texto o voz</strong> con memoria local editable (<code>StudentMemory</code>).</li>
+            <li>Traduce intereses libres a rutas del catálogo y explica <em>"¿Por qué encaja?"</em> en lenguaje simple.</li>
+            <li>Genera guiones para conversar en casa y responde repreguntas en vivo (incluyendo desde <code>/demo</code>).</li>
+          </ul>
+        </div>
+        <div class="card white">
+          <h3>Con qué se construyó</h3>
+          <ul class="clean">
+            <li><strong>Next.js 15 + TypeScript + Zod</strong> (contratos estrictos de entrada/salida).</li>
+            <li>Cascada 100% gratuita: <strong>Gemini Flash Lite → OpenRouter Free → Fallback determinista local</strong>.</li>
+            <li><strong>PII Shield Pre-LLM</strong> + <strong>Circuit-Breaker de crisis</strong> (Línea 113 / 100) + allowlist <code>C01–C40</code>.</li>
+          </ul>
+        </div>
+        <div class="card accent">
+          <h3>Por qué se necesita IA</h3>
+          <ul class="clean">
+            <li>El motor determinista garantiza <strong>0% alucinaciones</strong> en montos, duración y requisitos.</li>
+            <li>Pero un motor rígido no puede escuchar dudas libres de un joven de 16 años ni mediar objeciones familiares.</li>
+            <li>El agente humaniza sin poder inventar carreras ni emitir veredictos prescriptivos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card dark" style="background:var(--brand-900); color:var(--white); margin-top:16px; padding:18px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+        <div>
+          <span class="pill green" style="margin-bottom:6px;">El 5.º miembro del equipo · Spec-Driven Development (SDD)</span>
+          <p style="color:#E2E8F0; font-size:14px; margin-top:6px;">
+            Construido junto a nuestro agente de IA bajo <strong>SDD</strong> (<code>docs/SPEC.md</code>, <code>DESIGN.md</code>, <code>UI-REQUIREMENTS.md</code>), automatizando auditorías anti-slop, pruebas de regresión sobre los 10 perfiles <code>P01–P10</code> y verificación visual multi-dispositivo.
+          </p>
+        </div>
+        <div style="text-align:right; flex-shrink:0;">
+          <div style="font-size:26px; font-weight:800; color:#86EFAC; font-variant-numeric:tabular-nums;">0%</div>
+          <div style="font-size:12px; color:#CBD5E1; font-weight:700;">Alucinación en datos CSV</div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Seguridad OWASP LLM aplicada: sin herramientas SQL, sin PII, sin prompt-injection</span>
+        <span>Resiliencia total: funciona incluso sin API keys con respaldo local</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 5: PROTOTIPO FUNCIONANDO Y EVIDENCIA QA -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Prototipo funcionando · Evidencia técnica verificada</span>
+        <span class="slide-num">05 / 07</span>
+      </div>
+
+      <div>
+        <h2>Listo para probar hoy en vivo con los 10 perfiles ficticios oficiales</h2>
+        <p class="lead">
+          Ruta dedicada <code>/demo</code> para auditar <code>P01–P10</code> (y 3 casos borde propios <code>S01–S03</code>) en 1 clic, más puente directo al Chat IA con el perfil cargado.
+        </p>
+      </div>
+
+      <div class="grid-4" style="margin-top:14px;">
+        <div class="card brand">
+          <div class="stat navy">40</div>
+          <h3 style="margin-top:6px;">Carreras oficiales</h3>
+          <p>CSV intacto: universitarias y programas técnicos (33 con opción pública S/ 0).</p>
+        </div>
+        <div class="card success">
+          <div class="stat green">31 / 31</div>
+          <h3 style="margin-top:6px;">Tests Vitest</h3>
+          <p>Cubre P01–P10, PII Shield, Crisis Breaker, anti-inyección y 0% sesgo de género.</p>
+        </div>
+        <div class="card accent">
+          <div class="stat">88</div>
+          <h3 style="margin-top:6px;">Archivos UI auditados</h3>
+          <p><code>npm run ui:guard</code>: 0 errores TypeScript, 0 XSS, 0 lenguaje prescriptivo.</p>
+        </div>
+        <div class="card white">
+          <div class="stat navy">3</div>
+          <h3 style="margin-top:6px;">Viewports validados</h3>
+          <p>0 errores de consola y 0 desborde horizontal en <code>360px</code>, <code>768px</code> y <code>1280px</code>.</p>
+        </div>
+      </div>
+
+      <div class="card white" style="margin-top:16px; flex:1;">
+        <h3>Flujo verificable en la demo en vivo (1 minuto)</h3>
+        <table class="compact">
+          <thead>
+            <tr>
+              <th>Módulo / Ruta</th>
+              <th>Qué demuestra al jurado</th>
+              <th>Estado verificado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Portada + Flujo 6 pasos (<code>/</code>)</strong></td>
+              <td>Switch Estudiante / Familia, SJT sin sesgo, fortalezas SCCT, intereses SETPOINT y chat lateral sincronizado con voz.</td>
+              <td><span class="pill soft-green">PASS · 0 errores</span></td>
+            </tr>
+            <tr>
+              <td><strong>Resultados interactivos</strong></td>
+              <td>3 rutas reversibles + Simulador <em>"¿Y si...?"</em> + Prueba de caso real 60 s + Modo Familia (WhatsApp / PDF A4 / HTML).</td>
+              <td><span class="pill soft-green">PASS · Responsive</span></td>
+            </tr>
+            <tr>
+              <td><strong>Evaluación oficial (<code>/demo</code>)</strong></td>
+              <td>10 perfiles <code>P01–P10</code> sin exigir variables extra + botón <em>"Conversar con Rumbo"</em> cargando memoria en vivo.</td>
+              <td><span class="pill soft-green">PASS · P01–P10</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Build de producción verificado (Next.js 15 · 12/12 rutas OK)</span>
+        <span>Privacidad: 0 cuentas, 0 cookies de rastreo, 0 datos reales de menores</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 6: VIABILIDAD, COSTOS Y PLAN DE MIGRACIÓN PARA SOSTENIBILIDAD -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Viabilidad técnica, costos y plan de sostenibilidad</span>
+        <span class="slide-num">06 / 07</span>
+      </div>
+
+      <div>
+        <h2>Operación actual a S/ 0 y hoja de ruta realista para escalar con Manantial</h2>
+        <p class="lead">
+          Transparencia honesta: hoy corre sobre stack gratuito sin costos fijos; para un piloto masivo en colegios proponemos un <strong>plan de migración futura para sostenibilidad</strong>.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px; flex:1;">
+        <div class="card success" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill green">Fase 1 · Hoy (Desplegado en Hackathon)</span>
+            <h3 style="margin-top:10px;">Prototipo operativo a S/ 0 infraestructura</h3>
+            <ul class="clean">
+              <li><strong>Hosting:</strong> Vercel Hobby (Next.js App Router, despliegue continuo desde GitHub MIT).</li>
+              <li><strong>IA gratuita con red de seguridad:</strong> Gemini Flash Lite + OpenRouter Free + caché y fallback determinista local si se agota cuota.</li>
+              <li><strong>Cero base de datos de menores:</strong> almacenamiento efímero local en el dispositivo (<code>localStorage</code> sanitizado + exportación JSON).</li>
+              <li><strong>Ideal para:</strong> hasta ~1,000 orientaciones/mes en demo y pruebas piloto controladas.</li>
+            </ul>
+          </div>
+          <div class="card white" style="margin-top:14px; padding:12px 16px;">
+            <strong style="font-size:13px; color:var(--brand-900);">Modelo de control de costo IA:</strong>
+            <p style="font-size:12.5px; margin-top:3px;">Solo 1–2 llamadas acotadas por sesión + caché + límite de 300 chars por texto libre reducen gasto en &gt;80%.</p>
+          </div>
+        </div>
+
+        <div class="card brand" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <span class="pill navy">Fase 2 · Plan de migración futura (aún no desplegado)</span>
+            <h3 style="margin-top:10px;">Sostenibilidad y escalamiento con Manantial</h3>
+            <ul class="clean">
+              <li><strong>Propuesta AWS documentada:</strong> plantilla CloudFormation en <code>infra/aws/</code> y costos en <code>docs/AWS-ARQUITECTURA-Y-COSTOS.md</code> (DynamoDB, IAM, AWS Budgets + rate limit distribuido/WAF).</li>
+              <li><strong>Gobernanza y FinOps:</strong> alertas de presupuesto y migración opcional a AWS Bedrock cuando el volumen real lo justifique (10k–100k escolares/mes).</li>
+              <li><strong>Alianza educativa:</strong> validación con psicólogos escolares (MINEDU / SOVIO), actualización periódica de oferta regional y patrocinio institucional / RSE (gratis siempre para el estudiante).</li>
+            </ul>
+          </div>
+          <div class="card amber" style="margin-top:14px; padding:12px 16px;">
+            <strong style="font-size:13px; color:var(--amber-700);">Siguiente paso inmediato post-hackathon:</strong>
+            <p style="font-size:12.5px; margin-top:3px;">Piloto supervisado en 2–3 colegios públicos/privados (con consentimiento escolar y sin PII) para medir claridad percibida por jóvenes y padres.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Sin sobrepromesas: separamos lo desplegado hoy del plan de migración Fase 2</span>
+        <span>Open source MIT: listo para que Manantial lo evalúe y pilotee</span>
+      </div>
+    </section>
+
+    <!-- LÁMINA 7: CIERRE Y ACCESO PÚBLICO -->
+    <section class="slide dark">
+      <div class="slide-top">
+        <span class="kicker">Cierre · Entregables públicos · Track IA &amp; Educación</span>
+        <span class="slide-num">07 / 07</span>
+      </div>
+
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:24px;">
+        <div style="max-width:980px;">
+          <h1 style="font-size:44px;">
+            Orientamos con datos reales y lenguaje simple para que cada joven y su familia decidan con libertad.
+          </h1>
+          <p class="lead" style="margin-top:14px;">
+            <strong>Rumbo</strong> no reemplaza la decisión del estudiante ni del orientador escolar: convierte el miedo a equivocarse en 3 caminos claros, comparables en soles y probables esta misma semana.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill green">Repositorio Open Source (MIT)</span>
+            <h3 style="margin-top:10px; font-size:17px;">Código y pruebas verificables</h3>
+            <p style="font-size:13.5px; word-break:break-all; margin-top:6px;">
+              <strong>github.com/DesXp/Hackthon---CIS00</strong>
+            </p>
+            <p style="font-size:12.5px; margin-top:6px;">Incluye <code>SPEC.md</code>, <code>DESIGN.md</code>, <code>npm run ui:guard</code> y 31 tests Vitest.</p>
+          </div>
+          <div class="card">
+            <span class="pill orange">Prototipo y Modo Jurado</span>
+            <h3 style="margin-top:10px; font-size:17px;">Prueba en vivo sin registro</h3>
+            <p style="font-size:13.5px; margin-top:6px;">
+              Ruta principal <code>/</code> (flujo 6 pasos + chat voz) y ruta <code>/demo</code> (10 perfiles oficiales <code>P01–P10</code> + Chat IA).
+            </p>
+          </div>
+          <div class="card">
+            <span class="pill navy" style="background:rgba(255,255,255,0.18);">Manantial Tecnológico × UNI</span>
+            <h3 style="margin-top:10px; font-size:17px;">Listo para pilotear</h3>
+            <p style="font-size:13.5px; margin-top:6px;">
+              Licencia MIT abierta para evaluación, auditoría y piloto educativo con impacto real en secundaria peruana.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Rumbo · Orientador Vocacional con IA — HACK[CIS] UNI 2026</span>
+        <span>¡Gracias al jurado de Manantial, IEEE CIS UNI y DSC UNI!</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

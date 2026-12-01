@@ -1,18 +1,21 @@
 "use client";
 
 import React from "react";
-import { Award, Compass, FlaskConical, HeartHandshake, MapPin, UserCheck, Wallet } from "lucide-react";
+import { Award, Compass, FlaskConical, HeartHandshake, MapPin, MessageCircle, UserCheck, Wallet } from "lucide-react";
 import type { DemoProfileCsvRow } from "@/lib/schemas";
 import type { SyntheticStressProfile } from "@/lib/sjt-content";
+import { Button } from "@/components/ui/button";
 
 interface DemoProfileSummaryCardProps {
   profile?: DemoProfileCsvRow | null;
   synthetic?: SyntheticStressProfile | null;
+  onAskAgentAsProfile?: (prompt?: string) => void;
 }
 
 export function DemoProfileSummaryCard({
   profile,
   synthetic,
+  onAskAgentAsProfile,
 }: DemoProfileSummaryCardProps) {
   if (!profile && !synthetic) return null;
 
@@ -95,6 +98,45 @@ export function DemoProfileSummaryCard({
             </dd>
           </div>
         </dl>
+
+        {onAskAgentAsProfile && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+            <div className="flex w-full min-w-0 flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => onAskAgentAsProfile()}
+                className="h-auto max-w-full whitespace-normal py-2.5 text-left"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Conversar con Rumbo</span>
+              </Button>
+              <button
+                type="button"
+                onClick={() =>
+                  onAskAgentAsProfile(
+                    `Soy de ${profile.ciudad}, mi presupuesto es S/ ${profile.presupuesto_mensual_soles}/mes y me preocupa "${profile.preocupacion}". ¿Cómo puedo explicarle estas 3 rutas a mi familia en lenguaje simple?`
+                  )
+                }
+                className="min-h-9 max-w-full cursor-pointer rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-bold text-[#0B1B3A] transition-colors hover:border-[#0B1B3A] hover:bg-[#EEF2F8]"
+              >
+                Probar repregunta familiar en vivo
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onAskAgentAsProfile(
+                    `Con mis fortalezas (${profile.fortalezas.slice(0, 2).join(", ")}) y presupuesto de S/ ${profile.presupuesto_mensual_soles}/mes en ${profile.ciudad}, ¿qué diferencia real hay entre empezar por la opción técnica de 3 años o ir directo a universidad?`
+                  )
+                }
+                className="min-h-9 max-w-full cursor-pointer rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-left text-xs font-bold text-[#0B1B3A] transition-colors hover:border-[#16A34A] hover:bg-[#F0FDF4]"
+              >
+                Comparar técnico vs. universidad
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     );
   }
@@ -125,6 +167,21 @@ export function DemoProfileSummaryCard({
       <p className="mt-2.5 text-sm leading-relaxed text-[#475569]">
         {synthetic.descripcion}
       </p>
+
+      {onAskAgentAsProfile && (
+        <div className="mt-4 border-t border-[#E2E8F0] pt-3.5">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => onAskAgentAsProfile()}
+            className="h-auto max-w-full whitespace-normal py-2.5 text-left"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Abrir chat IA con este caso</span>
+          </Button>
+        </div>
+      )}
     </section>
   );
 }

@@ -30,6 +30,12 @@ import { ResultsFuturePanel } from "@/components/rumbo/ResultsFuturePanel";
 import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
 import { CareerActionResources } from "@/components/rumbo/CareerActionResources";
 import { ResultsHeaderBanner } from "@/components/rumbo/ResultsHeaderBanner";
+import {
+  ResultsWhatIfBar,
+  evaluateWhatIfForRoute,
+  type WhatIfBudget,
+  type WhatIfPriority,
+} from "@/components/rumbo/ResultsWhatIfBar";
 import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
@@ -62,10 +68,19 @@ export function ResultsView({
   const [activeSection, setActiveSection] = useState<ResultSection>("caminos");
   const [showRoiSheet, setShowRoiSheet] = useState<boolean>(false);
   const [selectedRoute, setSelectedRoute] = useState<RutaRecomendada | null>(null);
+  const [detailFocus, setDetailFocus] = useState<"overview" | "challenge">("overview");
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [completedSteps, setCompletedSteps] = useState<string[]>(["rutas"]);
-  const [triedChallengesCount, setTriedChallengesCount] = useState<number>(0);
+  const [triedChallengeIds, setTriedChallengeIds] = useState<string[]>([]);
   const [savedLocally, setSavedLocally] = useState<boolean>(false);
+  const [whatIfBudget, setWhatIfBudget] = useState<WhatIfBudget>("original");
+  const [whatIfPriority, setWhatIfPriority] = useState<WhatIfPriority>("equilibrado");
+  const [celebrateMilestone, setCelebrateMilestone] = useState<boolean>(false);
+
+  function triggerCelebration() {
+    setCelebrateMilestone(true);
+    window.setTimeout(() => setCelebrateMilestone(false), 1200);
+  }
 
   function handleSaveLocalProfile() {
     try {
@@ -125,7 +140,9 @@ export function ResultsView({
       const triedRaw = window.localStorage.getItem("rumbo_tried_challenges_v1");
       if (triedRaw) {
         const tried = JSON.parse(triedRaw);
-        if (Array.isArray(tried)) setTriedChallengesCount(tried.length);
+        if (Array.isArray(tried)) {
+          setTriedChallengeIds(tried.filter((id): id is string => typeof id === "string"));
+        }
       }
     } catch {
       // Sin acción requerida
@@ -159,9 +176,36 @@ export function ResultsView({
   }
 
   function handleOpenRoute(ruta: RutaRecomendada) {
+    setDetailFocus("overview");
     setSelectedRoute(ruta);
     markStepDone("detalle");
   }
+
+  function handleTryRouteChallenge(ruta: RutaRecomendada) {
+    setDetailFocus("challenge");
+    setSelectedRoute(ruta);
+    markStepDone("detalle");
+  }
+
+  const isCustomSimulation =
+    whatIfBudget !== "original" || whatIfPriority !== "equilibrado";
+  const evaluatedRoutes = result.rutas.map((ruta, originalIndex) => ({
+    ruta,
+    originalIndex,
+    meta: evaluateWhatIfForRoute(
+      ruta,
+      whatIfBudget,
+      whatIfPriority,
+      result.resumenPerfil.presupuestoMensual
+    ),
+  }));
+  const orderedRoutes = isCustomSimulation
+    ? [...evaluatedRoutes].sort(
+        (a, b) =>
+          b.meta.priorityScore - a.meta.priorityScore ||
+          a.originalIndex - b.originalIndex
+      )
+    : evaluatedRoutes;
 
   function handleJumpToFamily() {
     setActiveSection("familia");
@@ -299,20 +343,51 @@ export function ResultsView({
             >
           {/* SECCIÓN 1: TUS 3 CAMINOS */}
           {activeSection === "caminos" && (
-            <div className="space-y-7">
+            <div className="space-y-6">
+              <ResultsWhatIfBar
+                rutas={result.rutas}
+                originalBudget={result.resumenPerfil.presupuestoMensual}
+                budget={whatIfBudget}
+                priority={whatIfPriority}
+                triedChallengesCount={triedChallengeIds.length}
+                familyExplored={completedSteps.includes("familia")}
+                sharedOrSaved={savedLocally || completedSteps.includes("compartir")}
+                celebrateMilestone={celebrateMilestone}
+                onBudgetChange={setWhatIfBudget}
+                onPriorityChange={setWhatIfPriority}
+                onJumpToFamily={handleJumpToFamily}
+              />
+
               <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {result.rutas.map((ruta, idx) => (
+                {orderedRoutes.map(({ ruta, meta }, idx) => (
                   <motion.div
                     key={ruta.carreraId}
-                    initial={{ opacity: 0, y: 14 }}
+                    layout={!reduceMotion}
+                    initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.22, delay: idx * 0.08 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : {
+                            layout: { type: "spring", stiffness: 320, damping: 28 },
+                            duration: 0.22,
+                            delay: idx * 0.08,
+                          }
+                    }
                     className="flex min-w-0"
                   >
                     <RouteCard
                       ruta={ruta}
                       index={idx}
+                      whatIfBadge={
+                        meta.badgeLabel
+                          ? { label: meta.badgeLabel, tone: meta.badgeTone }
+                          : undefined
+                      }
+                      isHighlighted={meta.highlighted}
+                      challengeCompleted={triedChallengeIds.includes(ruta.carreraId)}
                       onViewRoute={handleOpenRoute}
+                      onTryChallenge={handleTryRouteChallenge}
                     />
                   </motion.div>
                 ))}
@@ -426,7 +501,7 @@ export function ResultsView({
               <ProgressStepper
                 steps={WEEKLY_STEPS}
                 completedIds={completedSteps}
-                triedChallengesCount={triedChallengesCount}
+                triedChallengesCount={triedChallengeIds.length}
                 onToggleStep={toggleStep}
               />
 
@@ -498,13 +573,17 @@ export function ResultsView({
       <RouteDetailDialog
         ruta={selectedRoute}
         open={Boolean(selectedRoute)}
+        initialFocus={detailFocus}
         onOpenChange={(open) => {
           if (!open) setSelectedRoute(null);
         }}
-        onChallengeTried={() => {
+        onChallengeTried={(carreraId) => {
           markStepDone("detalle");
-          setTriedChallengesCount((c) => Math.max(1, c + 1));
-          toast.success("¡Caso práctico probado! Se registró en tu plan de exploración.");
+          setTriedChallengeIds((prev) =>
+            prev.includes(carreraId) ? prev : [...prev, carreraId]
+          );
+          triggerCelebration();
+          toast.success("¡Caso práctico probado! Se registró en tu mapa de exploración.");
         }}
       />
 

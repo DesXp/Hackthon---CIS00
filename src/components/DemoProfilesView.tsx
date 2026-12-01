@@ -16,6 +16,8 @@ import { LoadingChecklist } from "@/components/LoadingChecklist";
 import { RumboAgentRail } from "@/components/rumbo/RumboAgentRail";
 import { DemoProfileSummaryCard } from "@/components/rumbo/DemoProfileSummaryCard";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
+import { useStudentMemory } from "@/hooks/useStudentMemory";
+import { dispatchAskCareer } from "@/hooks/useChatCareerAsk";
 
 interface DemoProfilesViewProps {
   demoProfiles: DemoProfileCsvRow[];
@@ -27,6 +29,45 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [agentOpen, setAgentOpen] = useState(false);
+  const { clearMemory, patchMemory, ingestChatText } = useStudentMemory();
+
+  function handleAskAgentAsProfile(customPrompt?: string) {
+    if (!result) return;
+    clearMemory();
+
+    if (selectedOfficial) {
+      patchMemory({
+        ciudad: selectedOfficial.ciudad,
+        presupuestoMensual: selectedOfficial.presupuesto_mensual_soles,
+        presionFamiliar: /presi[oó]n|famil|padres/i.test(
+          selectedOfficial.preocupacion
+        ),
+      });
+      ingestChatText(
+        `${selectedOfficial.intereses.join(", ")}. ${selectedOfficial.fortalezas.join(", ")}. ${selectedOfficial.preocupacion}`
+      );
+    } else if (selectedSynthetic) {
+      patchMemory({
+        ciudad: selectedSynthetic.payload.contexto.ciudad,
+        presupuestoMensual: selectedSynthetic.payload.contexto.presupuestoMensual,
+        presionFamiliar: Boolean(selectedSynthetic.payload.contexto.presionFamiliar),
+      });
+    }
+
+    setAgentOpen(true);
+
+    const leadRoute = result.rutas[0];
+    if (customPrompt && leadRoute) {
+      window.setTimeout(() => {
+        dispatchAskCareer({
+          careerId: leadRoute.carreraId,
+          careerName: leadRoute.datosOficialesCsv.nombre,
+          careerArea: leadRoute.datosOficialesCsv.area,
+          prompt: customPrompt,
+        });
+      }, 120);
+    }
+  }
 
   async function runOrientar(id: string, body: Record<string, unknown>) {
     setSelectedId(id);
@@ -229,6 +270,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
             <DemoProfileSummaryCard
               profile={selectedOfficial}
               synthetic={selectedSynthetic}
+              onAskAgentAsProfile={handleAskAgentAsProfile}
             />
             <ResultsView
               result={result}
