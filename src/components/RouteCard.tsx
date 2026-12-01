@@ -12,7 +12,6 @@ import {
 } from "@/lib/career-ui-meta";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StatChip } from "@/components/rumbo/StatChip";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
 
 export function formatPension(min: number, max: number): string {
@@ -37,15 +36,15 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.25, delay: index * 0.06 }}
-      className="flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-[20px] border border-[#E2E8F0] bg-white p-5 shadow-[0_6px_24px_-8px_rgba(11,27,58,0.08)] transition-shadow hover:shadow-[0_14px_32px_-10px_rgba(11,27,58,0.14)]"
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2, delay: index * 0.05 }}
+      className="flex w-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
     >
-      <div className="min-w-0">
-        {/* Fila superior: Plan A/B/C con color fijo + Área */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5">
+      <div className="min-w-0 space-y-4">
+        {/* Cabecera limpia: Plan + Área */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Badge
             variant={
               theme.key === "A"
@@ -54,63 +53,80 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
                   ? "solidSuccess"
                   : "solidAccent"
             }
+            className="text-xs font-semibold"
           >
-            {theme.shortTitle} · {theme.subtitle}
+            {theme.shortTitle}
           </Badge>
-          <span className="truncate text-xs font-semibold text-[#475569]">{c.area}</span>
+          <span className="truncate text-xs font-medium text-[#64748B]">
+            {c.area}
+          </span>
         </div>
 
-        {/* Ícono temático + Nombre de la carrera */}
-        <div className="mt-4 flex items-start gap-3">
+        {/* Ícono + Nombre de la carrera */}
+        <div className="flex items-start gap-3">
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${theme.iconBg}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.iconBg}`}
           >
-            <CareerAreaIcon area={c.area} className="h-6 w-6" />
+            <CareerAreaIcon area={c.area} className="h-5 w-5" />
           </span>
-          <h3 className="min-w-0 break-words text-lg font-extrabold leading-snug text-[#0F172A] sm:text-xl">
+          <h3 className="min-w-0 break-words text-lg font-bold leading-snug text-[#0F172A]">
             {c.nombre}
           </h3>
         </div>
 
-        {/* 3 chips claros y consistentes: duración, costo real y sueldo ref. */}
-        <div className="mt-4 flex flex-col gap-2">
-          <StatChip
-            icon={<Clock className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            label={`${c.duracion_anios} años · ${isTech ? "Programa técnico" : "Universitaria"}`}
-            variant="brand"
-            className="max-w-full"
-          />
+        {/* 3 datos clave en lista limpia (sin sobrecarga de pills) */}
+        <dl className="space-y-2 rounded-xl bg-[#F8FAFC] p-3.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+              <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Duración</span>
+            </dt>
+            <dd className="font-semibold text-[#0F172A]">
+              {c.duracion_anios} años ({isTech ? "Técnica" : "Univ."})
+            </dd>
+          </div>
 
-          <StatChip
-            icon={<Wallet className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            label={cost.chipText}
-            variant={cost.hasPublic ? "success" : "neutral"}
-            className="max-w-full"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+              <Wallet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Costo ref.</span>
+            </dt>
+            <dd
+              className={`font-semibold tabular-nums ${
+                cost.hasPublic ? "text-[#15803D]" : "text-[#0F172A]"
+              }`}
+            >
+              {cost.chipText}
+            </dd>
+          </div>
 
-          <StatChip
-            icon={<Briefcase className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            label={`Sueldo ref. ${salary.label}`}
-            variant="neutral"
-            className="max-w-full"
-          />
-        </div>
+          <div className="flex items-center justify-between gap-2">
+            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+              <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Sueldo inicial*</span>
+            </dt>
+            <dd className="font-semibold tabular-nums text-[#0F172A]">
+              {salary.label}
+            </dd>
+          </div>
+        </dl>
 
-        {/* Resumen humano breve */}
-        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-[#475569]">
+        {/* Explicación breve */}
+        <p className="line-clamp-3 text-sm leading-relaxed text-[#475569]">
           {cleanUiCopy(ruta.porQueEncaja)}
         </p>
       </div>
 
-      {/* CTA táctil naranja consistente */}
-      <div className="mt-6 pt-2">
+      {/* CTA limpio */}
+      <div className="mt-5 pt-2">
         <Button
           variant="primary"
+          size="sm"
           className="w-full"
           onClick={() => onViewRoute(ruta)}
         >
           <span>Ver ruta</span>
-          <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </motion.article>

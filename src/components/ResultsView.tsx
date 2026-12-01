@@ -9,6 +9,7 @@ import {
   BookOpenCheck,
   CheckCircle2,
   Compass,
+  FileCode2,
   FileSpreadsheet,
   HeartHandshake,
   Printer,
@@ -21,6 +22,7 @@ import {
 import { toast } from "sonner";
 import type { OrientarResponse, RutaRecomendada } from "@/lib/schemas";
 import { cleanUiCopy } from "@/lib/career-ui-meta";
+import { buildWhatsappShareUrl, downloadHtmlReport } from "@/lib/report-export";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
@@ -90,18 +92,14 @@ export function ResultsView({
   }
 
   function handleShareWhatsapp() {
-    const summary =
-      result.modoFamilia?.mensajeWhatsapp ??
-      `Mis 3 caminos en Rumbo Perú (${result.resumenPerfil.ciudad}):\n` +
-        result.rutas
-          .map(
-            (r) =>
-              `• ${r.datosOficialesCsv.nombre} (${r.datosOficialesCsv.duracion_anios} años)`
-          )
-          .join("\n");
-    const url = `https://wa.me/?text=${encodeURIComponent(summary)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(buildWhatsappShareUrl(result), "_blank", "noopener,noreferrer");
     markStepDone("compartir");
+  }
+
+  function handleDownloadHtml() {
+    downloadHtmlReport(result);
+    markStepDone("compartir");
+    toast.success("Reporte HTML descargado (se abre sin internet en celular o PC).");
   }
 
   useEffect(() => {
@@ -265,6 +263,16 @@ export function ResultsView({
             <Button
               variant="outline"
               size="sm"
+              onClick={handleDownloadHtml}
+              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+            >
+              <FileCode2 className="h-4 w-4" aria-hidden="true" />
+              <span>Descargar HTML</span>
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 markStepDone("compartir");
                 window.print();
@@ -272,7 +280,7 @@ export function ResultsView({
               className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>PDF / Imprimir</span>
+              <span>PDF</span>
             </Button>
 
             <Button
@@ -404,21 +412,9 @@ export function ResultsView({
                 </div>
               )}
 
-              {result.resumenPerfil.ejesDominantes.length > 0 && (
-                <RiasecRadarChart
-                  ejesDominantes={result.resumenPerfil.ejesDominantes}
-                  brechaExposicion={result.resumenPerfil.brechaExposicion}
-                />
-              )}
-
-              <CareerActionResources
-                rutas={result.rutas}
-                ciudad={result.resumenPerfil.ciudad}
-              />
-
               {result.alternativasComplementarias &&
                 result.alternativasComplementarias.length > 0 && (
-                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+                  <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
                     <ComplementaryCareersView
                       items={result.alternativasComplementarias as never}
                     />
@@ -427,9 +423,17 @@ export function ResultsView({
             </div>
           )}
 
-          {/* SECCIÓN 2: COMPARAR */}
+          {/* SECCIÓN 2: COMPARAR + BRÚJULA */}
           {activeSection === "comparar" && (
-            <ResultsComparePanel rutas={result.rutas} />
+            <div className="space-y-6">
+              <ResultsComparePanel rutas={result.rutas} />
+              {result.resumenPerfil.ejesDominantes.length > 0 && (
+                <RiasecRadarChart
+                  ejesDominantes={result.resumenPerfil.ejesDominantes}
+                  brechaExposicion={result.resumenPerfil.brechaExposicion}
+                />
+              )}
+            </div>
           )}
 
           {/* SECCIÓN 3: MODO FAMILIA Y COSTOS */}
@@ -476,9 +480,14 @@ export function ResultsView({
             </div>
           )}
 
-          {/* SECCIÓN 4: MI PLAN DE 7 DÍAS Y DUDAS */}
+          {/* SECCIÓN 4: MI PLAN DE 7 DÍAS Y RECURSOS */}
           {activeSection === "plan" && (
             <div className="space-y-6">
+              <CareerActionResources
+                rutas={result.rutas}
+                ciudad={result.resumenPerfil.ciudad}
+              />
+
               <RecoveryCodeCard result={result} />
 
               <ProgressStepper

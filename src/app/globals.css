@@ -29,11 +29,10 @@
   --color-ink: #0f172a;
   --color-muted: #475569;
 
-  /* Tipografía única: Plus Jakarta Sans + Inter respaldo */
-  --font-plus-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  /* Tipografía única limpia: Inter en toda la aplicación */
   --font-inter: "Inter", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", system-ui, -apple-system, sans-serif;
 
   /* Radios consistentes */
   --radius-card: 20px;

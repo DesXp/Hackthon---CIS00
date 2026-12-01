@@ -2,8 +2,17 @@
 
 import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle, Send, X } from "lucide-react";
+import {
+  FileCode2,
+  MessageCircle,
+  PanelRight,
+  PanelRightClose,
+  Send,
+  Share2,
+  X,
+} from "lucide-react";
 import type { OrientarResponse } from "@/lib/schemas";
+import { buildWhatsappShareUrl, downloadHtmlReport } from "@/lib/report-export";
 import { Trace, type TraceStep } from "@/components/ui/trace";
 import { LottieVisual } from "@/components/rumbo/LottieVisual";
 
@@ -36,7 +45,10 @@ export function ResultsAssistantWidget({
   onJumpToFamily,
 }: ResultsAssistantWidgetProps) {
   const [open, setOpen] = useState(false);
+  const [docked, setDocked] = useState(false);
   const [input, setInput] = useState("");
+  const [waPhone, setWaPhone] = useState("");
+  const [showWaInput, setShowWaInput] = useState(false);
   const [loading, setLoading] = useState(false);
   const [turnCount, setTurnCount] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -45,7 +57,7 @@ export function ResultsAssistantWidget({
     {
       id: "welcome",
       role: "agent",
-      text: "Hola, soy tu guía Rumbo. Puedo comparar tus 3 rutas del CSV oficial, revisar costos en soles o ayudarte a conversarlo en casa. ¿Qué duda tienes?",
+      text: "Hola, soy tu asistente Rumbo IA. Pregúntame sobre tus 3 carreras, costos en soles o cómo conversarlo con tus padres. También puedes acoplarme a la derecha.",
     },
   ]);
 
@@ -111,19 +123,36 @@ export function ResultsAssistantWidget({
     }
   }
 
+  function handleSendWhatsapp() {
+    const url = buildWhatsappShareUrl(result, waPhone);
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWaPhone("");
+    setShowWaInput(false);
+  }
+
+  const panelClasses = docked
+    ? "fixed top-0 right-0 bottom-0 z-50 flex w-full max-w-md flex-col border-l border-[#CBD5E1] bg-white shadow-2xl"
+    : "mb-3 flex h-[480px] w-[340px] flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl sm:w-[400px]";
+
   return (
-    <div className="no-print fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+    <div
+      className={
+        docked && open
+          ? "no-print"
+          : "no-print fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6"
+      }
+    >
       <AnimatePresence>
         {open && (
           <motion.aside
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            initial={{ opacity: 0, x: docked ? 40 : 0, y: docked ? 0 : 12 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            exit={{ opacity: 0, x: docked ? 40 : 0, y: docked ? 0 : 10 }}
             transition={{ duration: 0.18 }}
-            aria-label="Asistente de dudas sobre tus rutas"
-            className="mb-3 flex h-[470px] w-[340px] flex-col overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white shadow-2xl sm:w-[390px]"
+            aria-label="Asistente IA Rumbo sobre tus rutas"
+            className={panelClasses}
           >
-            {/* Header del asistente */}
+            {/* Header del asistente con botón Acoplar a la derecha */}
             <div className="flex items-center justify-between gap-2 bg-[#0B1B3A] px-4 py-3 text-white">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 p-1">
@@ -134,31 +163,90 @@ export function ResultsAssistantWidget({
                   />
                 </span>
                 <div>
-                  <p className="text-sm font-extrabold">Guía Rumbo</p>
+                  <p className="text-sm font-bold">Asistente Rumbo IA</p>
                   <p className="text-[11px] text-[#CBD5E1]">
-                    Chat acotado · CSV oficial + Escudo Zero-PII
+                    Anclado al CSV oficial · Zero-PII
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                aria-label="Cerrar asistente"
-                onClick={() => setOpen(false)}
-                className="cursor-pointer rounded-lg p-1 text-[#CBD5E1] hover:bg-white/15 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title={docked ? "Modo flotante" : "Acoplar a la derecha"}
+                  aria-label={docked ? "Modo flotante" : "Acoplar a la derecha"}
+                  onClick={() => setDocked((v) => !v)}
+                  className="hidden cursor-pointer rounded-lg p-1.5 text-[#CBD5E1] hover:bg-white/15 hover:text-white sm:inline-flex"
+                >
+                  {docked ? (
+                    <PanelRightClose className="h-4 w-4" />
+                  ) : (
+                    <PanelRight className="h-4 w-4" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Cerrar asistente"
+                  onClick={() => setOpen(false)}
+                  className="cursor-pointer rounded-lg p-1.5 text-[#CBD5E1] hover:bg-white/15 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            {/* Marker de sistema (patrón shadcn/ui Marker) */}
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-bold text-[#475569]">
-              <span>Anclado a tus 3 rutas del CSV</span>
+            {/* Barra de acciones rápidas dentro del chat: HTML + WhatsApp a número */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[11px] font-medium text-[#475569]">
               <span className="tabular-nums">
                 {Math.min(turnCount, MAX_TURNS)}/{MAX_TURNS} consultas
               </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => downloadHtmlReport(result)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-white px-2 py-1 font-semibold text-[#0B1B3A] ring-1 ring-[#CBD5E1] hover:bg-[#EEF2F8]"
+                >
+                  <FileCode2 className="h-3 w-3" aria-hidden="true" />
+                  <span>HTML</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowWaInput((v) => !v)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#F0FDF4] px-2 py-1 font-semibold text-[#15803D] ring-1 ring-[#16A34A]/30 hover:bg-[#DCFCE7]"
+                >
+                  <Share2 className="h-3 w-3" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </button>
+              </div>
             </div>
 
-            {/* Message Scroller + Bubbles + Trace */}
+            {showWaInput && (
+              <div className="border-b border-[#E2E8F0] bg-[#F0FDF4]/60 px-3.5 py-2.5">
+                <p className="text-[11px] font-semibold text-[#15803D]">
+                  Número de WhatsApp en Perú (opcional, nunca se guarda):
+                </p>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={11}
+                    value={waPhone}
+                    onChange={(e) => setWaPhone(e.target.value)}
+                    placeholder="Ej. 987654321 (o deja vacío)"
+                    className="h-8 flex-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 text-xs text-[#0F172A] focus:border-[#16A34A] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSendWhatsapp}
+                    className="h-8 cursor-pointer rounded-lg bg-[#16A34A] px-3 text-xs font-semibold text-white hover:bg-[#15803D]"
+                  >
+                    Abrir
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Mensajes + Trace */}
             <div
               ref={scrollRef}
               className="flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] p-3.5 text-sm"
@@ -171,7 +259,7 @@ export function ResultsAssistantWidget({
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 leading-snug ${
+                    className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       m.role === "user"
                         ? "rounded-br-sm bg-[#0B1B3A] font-medium text-white"
                         : "rounded-bl-sm border border-[#E2E8F0] bg-white text-[#0F172A]"
@@ -186,7 +274,7 @@ export function ResultsAssistantWidget({
               ))}
 
               {loading && (
-                <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-bold text-[#475569]">
+                <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#475569]">
                   <LottieVisual
                     src="/lottie/thinking.lottie"
                     className="h-8 w-8 shrink-0"
@@ -205,7 +293,7 @@ export function ResultsAssistantWidget({
                       void sendQuestion(chip);
                       if (chip.includes("papás")) onJumpToFamily();
                     }}
-                    className="cursor-pointer rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-xs font-bold text-[#0B1B3A] transition-colors hover:border-[#0B1B3A] hover:bg-[#EEF2F8] disabled:opacity-50"
+                    className="cursor-pointer rounded-full border border-[#CBD5E1] bg-white px-3 py-1 text-xs font-medium text-[#0B1B3A] transition-colors hover:border-[#0B1B3A] hover:bg-[#EEF2F8] disabled:opacity-50"
                   >
                     {chip}
                   </button>
@@ -228,7 +316,7 @@ export function ResultsAssistantWidget({
                 placeholder={
                   turnCount >= MAX_TURNS
                     ? "Límite de 12 consultas alcanzado"
-                    : "Escribe tu duda sobre estas rutas..."
+                    : "Pregunta sobre tus rutas o pide consejo..."
                 }
                 maxLength={240}
                 className="min-h-10 flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:bg-white focus:outline-none disabled:opacity-60"
@@ -246,22 +334,24 @@ export function ResultsAssistantWidget({
         )}
       </AnimatePresence>
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label="Abrir asistente de dudas Rumbo"
-        className="flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#0B1B3A] bg-[#0B1B3A] px-4 py-2.5 text-sm font-extrabold text-white shadow-xl transition-transform hover:scale-105"
-      >
-        <img
-          src="/images/noto/lightbulb.webp"
-          alt=""
-          aria-hidden="true"
-          className="h-6 w-6 object-contain"
-        />
-        <span className="hidden sm:inline">¿Dudas? Pregúntame</span>
-        <MessageCircle className="h-4 w-4 sm:hidden" aria-hidden="true" />
-      </button>
+      {!(docked && open) && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label="Abrir asistente IA Rumbo"
+          className="flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-[#0B1B3A] bg-[#0B1B3A] px-4 py-2.5 text-sm font-semibold text-white shadow-xl transition-transform hover:scale-105"
+        >
+          <img
+            src="/images/noto/lightbulb.webp"
+            alt=""
+            aria-hidden="true"
+            className="h-6 w-6 object-contain"
+          />
+          <span className="hidden sm:inline">Chatbot IA · ¿Dudas?</span>
+          <MessageCircle className="h-4 w-4 sm:hidden" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
