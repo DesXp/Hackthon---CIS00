@@ -81,6 +81,10 @@ cp .env.example .env.local
 Configurar en `.env.local`:
 * `GEMINI_API_KEY`: Google Gemini Flash Lite (cuota gratuita).
 * `GROQ_API_KEY`: Inferencia Llama 3.3 de respaldo SLA.
+* `OPENROUTER_API_KEY`: respaldo usado por el orientador conversacional y `/api/chat`.
+* `SERVER_PEPPER` (opcional): secreto estable para proteger códigos de recuperación entre reinicios del servidor.
+
+Las variables son opcionales; sin ellas se conserva el motor determinista. Las claves se leen solo en el servidor: no uses el prefijo `NEXT_PUBLIC_` ni las pongas en código fuente.
 
 ### Verificación y Tests
 
@@ -93,8 +97,24 @@ npm run test:e2e
 ```
 
 ### Despliegue (Vercel o AWS Amplify)
-1. **Despliegue rápido (Next.js SSR):** conectar este repositorio en Vercel o AWS Amplify Hosting y configurar opcionalmente `GEMINI_API_KEY` / `GROQ_API_KEY` (si no se configuran, el motor y el asistente operan 100% de forma determinista con el CSV).
+1. **Vercel:** importa el repositorio y, en **Project → Settings → Environment Variables**, añade cada secreto (`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` y, opcionalmente, `SERVER_PEPPER`) para los entornos **Production**, **Preview** o **Development** donde quieras habilitarlo. Añade también los valores de modelo si necesitas cambiar los predeterminados (`GEMINI_MODEL`, `OPENROUTER_MODEL`). Guarda y vuelve a desplegar para que las funciones usen los valores nuevos. No publiques los secretos en el repositorio ni los configures como variables `NEXT_PUBLIC_*`. En AWS Amplify se configuran como variables de entorno del entorno SSR. Si no se configura ningún proveedor, la aplicación responde con el motor determinista.
 2. **Infraestructura AWS como código (listo para Fase 2):** en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se incluye la plantilla CloudFormation (DynamoDB Always-Free + IAM + AWS Budgets) para reemplazar el almacenamiento efímero en memoria en despliegues multi-instancia.
+
+### Costos y escalabilidad (estimación inicial)
+
+La aplicación no cobra a estudiantes. Eso no significa que toda operación productiva sea gratuita: hosting, proveedor de IA, base de datos, dominio e impuestos pueden generar cargos. Las cuotas gratuitas y precios cambian; confirmar los límites en los paneles antes de publicar.
+
+| Escenario mensual | Solicitudes estimadas | Recomendación y costo a presupuestar |
+| --- | ---: | --- |
+| Demo / hackathon | Hasta 1,000 | Vercel Hobby puede bastar para el prototipo dentro de sus cuotas; IA con cuota gratuita si el proveedor la ofrece y fallback determinista. Presupuestar **S/ 0 de infraestructura como objetivo**, sin garantizar costo cero del proveedor de IA. |
+| Piloto pequeño | 10,000 alumnos × 10 consultas = 100,000 | Seguir en Vercel y medir consumo real. Aplicar límites de gasto/cuota de IA. Si los límites por IP deben compartirse entre instancias, incorporar almacenamiento de rate limit administrado; no persistir perfiles identificables. |
+| Piloto ampliado | 100,000 alumnos × 10 consultas = 1,000,000 | Presupuesto mensual separado para hosting y hasta 1M llamadas de IA. Una base compartida solo si se requiere recuperación de sesiones o rate limit global. AWS requiere estimar por región y patrón de lectura/escritura; no asumir que DynamoDB cuesta cero. |
+
+**Modelo para calcular IA:** `solicitudes × (tokens entrada × tarifa entrada + tokens salida × tarifa salida) / 1,000,000`. Medir tokens promedio en un piloto y aplicar el precio vigente del modelo elegido; caché, fallback determinista y límites por usuario reducen el gasto. Las cuotas gratuitas no son SLA y pueden cambiar.
+
+**Decisión de plataforma:** para este prototipo recomendamos mantener Vercel y no migrar ahora a AWS. Ya es una app Next.js, las variables de entorno funcionan allí y no hay evidencia de carga que justifique la migración en una jornada. Bedrock sería pertinente si se requiere gobernanza/controles de modelos bajo AWS; DynamoDB, si hacen falta sesiones o contadores compartidos. Migrar solo tras medir latencia, consumo, concurrencia, requisitos de residencia/retención y costo total. La arquitectura AWS existente es una propuesta de migración futura, no un requisito de ejecución.
+
+**Protección operativa pendiente antes de abrir a tráfico público:** el rate limit está en memoria del proceso y no se sincroniza entre instancias serverless. Añadir límite distribuido y protección perimetral (WAF/bot rules) antes de tratar el control actual como defensa anti-bot. No hay defensa que garantice bloquear toda prompt injection; el diseño debe mantener claves fuera del prompt, herramientas/SQL inaccesibles al LLM, entrada acotada y salida validada.
 
 ---
 

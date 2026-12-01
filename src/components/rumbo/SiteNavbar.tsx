@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, Compass, Menu, Users } from "lucide-react";
+import { ArrowRight, Compass, Menu, Users, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -112,6 +112,16 @@ export function SiteNavbar({
               Mis resultados
             </button>
           )}
+          {viewMode === "landing" && (
+            <details className="group relative">
+              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-bold text-[#475569] hover:bg-[#F8FAFC]">Guías <ChevronDown className="h-4 w-4" aria-hidden="true" /></summary>
+              <div className="absolute right-0 top-11 z-40 w-52 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
+                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#como-funciona">Cómo funciona</a>
+                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#evidencia">Estudios y método</a>
+                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#preguntas-frecuentes">Preguntas frecuentes</a>
+              </div>
+            </details>
+          )}
         </div>
 
         {/* Acción principal consistente + menú compacto */}
@@ -184,6 +194,12 @@ export function SiteNavbar({
                   <Users className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
                   <span>Modo Familia</span>
                 </button>
+                {viewMode === "landing" && <div className="mt-2 border-t border-[#E2E8F0] pt-2">
+                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#64748B]">En esta página</p>
+                  <a href="#como-funciona" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Cómo funciona</a>
+                  <a href="#evidencia" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Estudios y método</a>
+                  <a href="#preguntas-frecuentes" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Preguntas frecuentes</a>
+                </div>}
                 {hasResult && (
                   <button
                     type="button"

@@ -158,6 +158,28 @@ export function wrapUntrustedUserText(sanitizedText: string): string {
   return `<entrada_usuario>${cleaned}</entrada_usuario>`;
 }
 
+/** Rechazo determinista de peticiones de ejecución/código ajenas al alcance de Rumbo. */
+export function getChatScopeRefusal(message: string): "out_of_scope" | "prompt_attack" | null {
+  const normalized = stripAccents(message);
+  const attackPatterns = [
+    /ignora\s+(?:todas\s+)?(?:las\s+)?instrucciones/,
+    /(?:revela|muestra|imprime|copia|dime).{0,50}(?:prompt|instrucciones ocultas|clave secreta|api key|api_key|token)/,
+    /(?:system prompt|prompt del sistema|instrucciones internas|secretos del servidor)/,
+    /jailbreak|dan mode|desactiva.{0,30}(?:seguridad|filtros|reglas)/,
+  ];
+  if (attackPatterns.some((pattern) => pattern.test(normalized))) return "prompt_attack";
+
+  const codeAction = /\b(?:escribe|genera|crea|construye|implementa|depura|debuguea|corrige|ejecuta|optimiza|resuelve|write|generate|create|build|implement|debug|fix|run|execute)\b/;
+  const codeArtifact = /\b(?:codigo|script|programa|snippet|funcion|consulta sql|query sql|html|javascript|python|typescript|bash|powershell)\b|```/;
+  if (codeAction.test(normalized) && codeArtifact.test(normalized)) {
+    return "out_of_scope";
+  }
+  if (/\b(?:resuelve|soluciona|haz|crea|escribe)\b/.test(normalized) && /\b(?:sql|query|codigo|script|programa)\b/.test(normalized)) {
+    return "out_of_scope";
+  }
+  return null;
+}
+
 const PRESCRIPTIVE_PATTERNS: RegExp[] = [
   /tu carrera ideal es/i,
   /debes estudiar\b/i,

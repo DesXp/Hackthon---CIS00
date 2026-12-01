@@ -23,17 +23,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   const [agentOpen, setAgentOpen] = useState(false);
   const userToggledAgentRef = useRef(false);
 
-  // Aparición progresiva (~1.35s) en escritorio para dar relevancia y curiosidad sin bloquear móviles
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.innerWidth < 1024) return;
-    const timer = window.setTimeout(() => {
-      if (!userToggledAgentRef.current) {
-        setAgentOpen(true);
-      }
-    }, 1350);
-    return () => window.clearTimeout(timer);
-  }, []);
+  // El agente inicia cerrado para no tapar navegación ni controles de resultados.
 
   function handleAgentOpenChange(next: boolean) {
     userToggledAgentRef.current = true;
@@ -75,6 +65,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
 
   function handleClearSession() {
     clearSession();
+    window.dispatchEvent(new Event("rumbo:clear-chat"));
     setViewMode("landing");
   }
 

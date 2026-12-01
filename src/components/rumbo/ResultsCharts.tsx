@@ -39,31 +39,23 @@ export function RiasecRadarChart({
     const isGap = brechaExposicion.includes(axis.key);
     let tier: "principal" | "complementario" | "explorar" | "base" = "base";
     let tag = "Base";
-    let barWidth = "w-1/4";
-    let barColor = "bg-[#CBD5E1]";
     let tagClass = "bg-[#F1F5F9] text-[#475569]";
 
     if (rank === 0) {
       tier = "principal";
       tag = "Señal principal";
-      barWidth = "w-full";
-      barColor = "bg-[#16A34A]";
       tagClass = "bg-[#F0FDF4] text-[#15803D]";
     } else if (rank === 1 || rank === 2) {
       tier = "complementario";
       tag = "Señal complementaria";
-      barWidth = rank === 1 ? "w-4/5" : "w-3/5";
-      barColor = "bg-[#0B1B3A]";
       tagClass = "bg-[#EEF2F8] text-[#0B1B3A]";
     } else if (isGap) {
       tier = "explorar";
       tag = "Por explorar";
-      barWidth = "w-2/5";
-      barColor = "bg-[#D97706]";
       tagClass = "bg-[#FFFBEB] text-[#92400E]";
     }
 
-    return { ...axis, rank, tier, tag, barWidth, barColor, tagClass };
+    return { ...axis, rank, tier, tag, tagClass };
   }).sort((a, b) => {
     const order = { principal: 0, complementario: 1, explorar: 2, base: 3 };
     if (order[a.tier] !== order[b.tier]) return order[a.tier] - order[b.tier];
@@ -100,9 +92,6 @@ export function RiasecRadarChart({
                 >
                   {item.tag}
                 </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                <div className={`h-full rounded-full ${item.barColor} ${item.barWidth}`} />
               </div>
             </li>
           ))}
@@ -200,7 +189,7 @@ const roiTimelineConfig: ChartConfig = {
     color: "#0B1B3A",
   },
   ingresos: {
-    label: "Años generando ingresos (horizonte 8a)",
+    label: "Años después de estudiar (horizonte 8a)",
     color: "#16A34A",
   },
 };
@@ -227,10 +216,10 @@ export function RoiTimelineChart({ rutas }: { rutas: RutaRecomendada[] }) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-base font-extrabold text-[#0B1B3A]">
-              Horizonte de 8 años: estudio vs. ingresos
+              Horizonte de 8 años: estudio y etapa posterior
             </h3>
             <p className="text-xs text-[#475569]">
-              Una carrera técnica de 3 años te permite generar ingresos hasta 2–4 años antes.
+              Compara duración de estudios y tiempo restante del horizonte. La etapa posterior no garantiza empleo ni ingresos.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs font-bold">
@@ -240,7 +229,7 @@ export function RoiTimelineChart({ rutas }: { rutas: RutaRecomendada[] }) {
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#0F172A]">
               <span className="h-2.5 w-2.5 rounded-xs bg-[#16A34A]" />
-              Generando ingresos
+              Después de estudiar
             </span>
           </div>
         </div>

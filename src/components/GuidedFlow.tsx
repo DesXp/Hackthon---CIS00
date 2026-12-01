@@ -209,6 +209,20 @@ export function GuidedFlow({
     return poles;
   }, [sjt1Best, sjt2Best, step, sondaMotivo, delegatedPole]);
 
+  useEffect(() => {
+    const selected = [sjt1Best, sjt1Worst, sjt2Best, sjt2Worst]
+      .filter((pole): pole is RiasecKey => Boolean(pole))
+      .map((pole) => RIASEC_LABELS[pole].nombre);
+    const progress = [
+      `Paso ${step} de 6`,
+      selected.length ? `Elecciones actuales: ${selected.join(", ")}` : "Aún no eligió actividades",
+      step >= 4 ? `Motivo explorado: ${SONDA_SCCT_OPCIONES.find((option) => option.id === sondaMotivo)?.etiqueta ?? "sin responder"}` : "",
+      step >= 5 && horizonte2Anios.trim() ? `Horizonte: ${horizonte2Anios.trim().slice(0, 160)}` : "",
+      step >= 6 ? `Contexto elegido: ${ciudad}, presupuesto mensual referencial S/ ${presupuestoMensual}; prioridad ${preferencia}; preocupación ${preocupacion}` : "",
+    ].filter(Boolean).join(". ").slice(0, 360);
+    window.dispatchEvent(new CustomEvent("rumbo:guidance-context", { detail: progress }));
+  }, [step, sjt1Best, sjt1Worst, sjt2Best, sjt2Worst, sondaMotivo, horizonte2Anios, ciudad, presupuestoMensual, preferencia, preocupacion]);
+
   const showSideBubble = step === 1 || step === 4;
   const sideBubble =
     step === 1 && turno1Triaje === "bloqueo"

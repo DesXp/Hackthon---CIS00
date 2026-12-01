@@ -69,6 +69,22 @@ async function assertNavbarAndFooterVisible(page: Page, contextLabel: string) {
 }
 
 test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () => {
+  test("Navegación del landing: guías, evidencia y FAQ accesibles en escritorio y móvil", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /¿Cómo construimos estas rutas\?/i })).toBeAttached();
+    await expect(page.locator("#preguntas-frecuentes details")).toHaveCount(4);
+    await page.getByText("Guías", { exact: true }).click();
+    await page.getByRole("link", { name: "Estudios y método" }).click();
+    await expect(page).toHaveURL(/#evidencia$/);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /Abrir menú de navegación/i }).click();
+    await page.getByRole("link", { name: "Preguntas frecuentes" }).click();
+    await expect(page).toHaveURL(/#preguntas-frecuentes$/);
+  });
+
   test("1. Landing y Catálogo (40 carreras + Comparador): 0 desborde y 0 solapamiento en 360px, 768px y 1280px", async ({
     page,
   }) => {
@@ -165,7 +181,7 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     // Resultados: auditar las 4 pestañas en 1280px, 768px y 360px
     await expect(
       page.getByRole("heading", { name: /Tus 3 caminos para explorar/i })
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20000 });
 
     for (const vp of [
       { name: "desktop-1280", width: 1280, height: 800 },

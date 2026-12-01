@@ -35,6 +35,7 @@ El rediseño respeta una separación estricta entre el **Core de Dominio/Datos**
 * **`StatChip`:** Envoltorio semántico de `Badge` con ícono y `tabular-nums`.
 * **`ProgressStepper`:** Stepper interactivo de 4 pasos persistido en `localStorage` (`rumbo_misiones_v1`).
 * **`RouteDetailDialog`:** Modal/hoja enfocado al pulsar `"Ver ruta"` en cualquier `RouteCard`.
+* **`RumboAgentRail`:** Agente `/api/chat` accesible en la app principal y `/demo`; restaura localmente hasta 20 mensajes con PII evidente redactada. El código de recuperación del servidor guarda las rutas, pero no el chat.
 
 ### C. Adaptador de Datos UI (`src/lib/career-ui-meta.ts`)
 * **`getCareerCostInfo(min, max)`:** Resuelve el bug histórico de texto repetido `"Pública S/ 0 disponible"`, devolviendo `publicBadge` (`"Opción pública gratuita disponible"` vs `"Sin opción pública"`), `privateDetail` (`"En privada: hasta S/ X/mes"`) y `chipText` diferenciado por carrera.

@@ -84,6 +84,16 @@
   * **When** selecciona cualquiera de los 10 casos de ejemplo
   * **Then** la app ejecuta `/api/orientar` con ese perfil ficticio y hace scroll suave hacia los resultados completos.
 
+### RF-09 · Chat IA disponible y continuidad local
+* **Descripción:** Hacer accesible el agente desde orientación, catálogo, resultados y la ruta `/demo`, y permitir retomar la conversación en el mismo dispositivo.
+* **Criterios de aceptación (TDD/BDD):**
+  * **Given** el usuario abre el agente en cualquier sección
+  * **When** envía una pregunta
+  * **Then** la consulta se procesa por `/api/chat` con contexto de la sección y, si está disponible, las rutas sugeridas.
+  * **And** al recargar en el mismo navegador se restauran hasta 20 mensajes con PII evidente redactada; el agente ofrece borrar el historial.
+  * **And** se informa que el chat queda en el dispositivo y que el código anónimo actual solo recupera las rutas, no la conversación.
+  * **And** borrar la sesión desde la app elimina también el historial local del chat; ningún historial se añade a la persistencia temporal del servidor.
+
 ---
 
 ## 3. Requerimientos No Funcionales (RNF)
@@ -105,3 +115,7 @@
 * [x] **Fase 2:** Tokens CSS/Tailwind, base `shadcn/ui`, Landing Cloudflare, Resultados rediseñados, `/demo` y corrección de `Next.js 0 Issues` + costo diferenciado.
 * [ ] **Fase 3:** Rediseño completo del Catálogo (hoja móvil + 4 acordeones + sin códigos `C01`), Pantalla de carga amigable (sin jerga) y refinamiento final del Header + flujo de 6 pasos con energía Duolingo.
 * [ ] **Fase 4:** Pulido de personalidad visual (romper monotonía con ilustraciones/acento visual), estados vacíos/error, animaciones finales y auditoría completa en `360px`, `768px` y `1280px`.
+# Seguimiento contextual de la guía
+
+- El panel Rumbo puede acompañar el cuestionario con el paso actual y las elecciones ya marcadas. El resumen es acotado, se sanitiza en servidor y se trata como dato no confiable; no reemplaza el payload estructurado usado por el motor de orientación.
+- Los escenarios SJT deben mantener imágenes centradas y con altura suficiente para reconocer la escena en móvil y escritorio. Las opciones deben conservar texto y controles legibles sin cambiar la puntuación determinista.

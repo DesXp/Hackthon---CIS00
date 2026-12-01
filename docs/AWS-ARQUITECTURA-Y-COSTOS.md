@@ -81,7 +81,7 @@ flowchart TB
 ## 3. Escenarios de Costo Mensual Estimado (`us-east-1`)
 
 ### Supuestos explícitos por sesión activa
-* **Tamaño medio de sesión en DynamoDB:** `8 KB` (solo respuestas estructuradas + IDs de rutas + preferencias; textos del CSV se rehidratan al leer; límite duro `32 KB`; historial de chat **NO persistido** por defecto).
+* **Tamaño medio de sesión en DynamoDB:** `8 KB` (solo respuestas estructuradas + IDs de rutas + preferencias; textos del CSV se rehidratan al leer; límite duro `32 KB`; el historial de chat no se envía ni persiste en DynamoDB. La conversación se conserva únicamente en el `localStorage` del navegador).
 * **Operaciones DynamoDB por sesión:** `3` escrituras (`25 WRU` totales) + `3` lecturas consistentes fuertes (`6 RRU`).
 * **Llamadas LLM por sesión:** `7` llamadas (`1` narrativa `/api/orientar` + `6` turnos promedio de `/api/chat`; tope duro `12` turnos).
 * **Tokens promedio por llamada LLM:** `1,800` entrada + `350` salida → **`12,600` entrada y `2,450` salida por sesión**.

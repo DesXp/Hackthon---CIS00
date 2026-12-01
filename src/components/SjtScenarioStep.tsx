@@ -160,11 +160,11 @@ export function SjtScenarioStep<T extends string>({
               }`}
             >
               {meta && (
-                <div className="relative h-32 w-full overflow-hidden bg-[#0B1B3A]/10">
+                <div className="relative h-44 w-full overflow-hidden bg-[#0B1B3A]/10 sm:h-52">
                   <img
                     src={meta.src}
                     alt={meta.alt}
-                    className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                    className={`h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105 ${
                       isWorst ? "opacity-80 grayscale-[20%]" : ""
                     }`}
                   />

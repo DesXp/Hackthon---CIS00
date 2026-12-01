@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Compass, FlaskConical, Users } from "lucide-react";
+import { ArrowLeft, Compass, FlaskConical, MessageCircle, Users } from "lucide-react";
 import { Toaster } from "sonner";
 import type { DemoProfileCsvRow, OrientarResponse } from "@/lib/schemas";
 import {
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ResultsView } from "@/components/ResultsView";
 import { LoadingChecklist } from "@/components/LoadingChecklist";
+import { RumboAgentRail } from "@/components/rumbo/RumboAgentRail";
+import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 
 interface DemoProfilesViewProps {
   demoProfiles: DemoProfileCsvRow[];
@@ -23,6 +25,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
   const [result, setResult] = useState<OrientarResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [agentOpen, setAgentOpen] = useState(false);
 
   async function runOrientar(id: string, body: Record<string, unknown>) {
     setSelectedId(id);
@@ -79,7 +82,7 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className={`min-h-screen bg-[#F8FAFC] transition-[padding] duration-300 ${agentOpen ? "lg:pr-[376px]" : ""}`}>
       <Toaster position="bottom-right" richColors />
 
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
@@ -91,13 +94,24 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
             <span className="text-lg font-extrabold text-[#0B1B3A]">Rumbo</span>
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-bold text-[#0F172A] transition-colors hover:border-[#0B1B3A]"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Volver al inicio</span>
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-sm font-bold text-[#0F172A] transition-colors hover:border-[#0B1B3A]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Volver al inicio</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setAgentOpen(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#0B1B3A] px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-[#162C59]"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Preguntar a Rumbo</span>
+              <span className="sm:hidden">Rumbo</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -209,6 +223,15 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
           </div>
         )}
       </main>
+      <RumboAgentRail
+        viewMode={(result ? "results" : "landing") as ViewMode}
+        result={result}
+        isOpen={agentOpen}
+        hidePrimaryCta
+        onOpenChange={setAgentOpen}
+        onNavigate={() => setAgentOpen(false)}
+        onJumpToFamily={() => setAgentOpen(false)}
+      />
     </div>
   );
 }
