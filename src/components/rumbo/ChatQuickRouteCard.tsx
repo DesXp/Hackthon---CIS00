@@ -1,0 +1,224 @@
+"use client";
+
+import React, { useMemo } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowRight, Compass, MapPin, Wallet } from "lucide-react";
+import type { OrientarInput } from "@/lib/schemas";
+import { sanitizePii } from "@/lib/security";
+
+interface ChatQuickRouteCardProps {
+  userMessages: string[];
+  disabled?: boolean;
+  onGenerateRoutes: (payload: OrientarInput) => void;
+}
+
+const PERU_CITIES = [
+  "Lima",
+  "Arequipa",
+  "Cusco",
+  "Trujillo",
+  "Chiclayo",
+  "Piura",
+  "Huancayo",
+  "Puno",
+  "Iquitos",
+  "Tacna",
+  "Cajamarca",
+  "Ayacucho",
+  "Chimbote",
+  "Ica",
+  "Juliaca",
+  "Tarapoto",
+  "Huaraz",
+  "Moquegua",
+  "Tumbes",
+  "Pucallpa",
+] as const;
+
+function detectCity(text: string): string {
+  const norm = text.toLowerCase();
+  for (const city of PERU_CITIES) {
+    if (norm.includes(city.toLowerCase())) return city;
+  }
+  return "Lima";
+}
+
+function detectBudget(text: string): number {
+  const norm = text.toLowerCase();
+  if (/(gratis|gratuita|sin dinero|cero soles|s\/\s*0\b|p[uú]blica\s*s\/\s*0)/i.test(norm)) {
+    return 0;
+  }
+  const match =
+    norm.match(/s\/\s*(\d{2,4})/) ??
+    norm.match(/(\d{3,4})\s*soles/) ??
+    norm.match(/presupuesto\D{0,12}(\d{2,4})/);
+  if (match) {
+    const parsed = Number(match[1]);
+    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 8000) return parsed;
+  }
+  return 800;
+}
+
+function detectPreference(text: string): string {
+  const norm = text.toLowerCase();
+  if (/(t[eé]cnic|3\s*a[ñn]os|corta|r[aá]pid|instituto)/i.test(norm)) {
+    return "carrera corta técnica (3 años)";
+  }
+  if (/(universidad|5\s*a[ñn]os|carrera larga|licenciatura)/i.test(norm)) {
+    return "carrera universitaria";
+  }
+  return "comparar opciones técnicas y universitarias";
+}
+
+function inferRiasecSjt(text: string): {
+  sjt1?: { best: "R" | "C" | "S"; worst: "R" | "C" | "S" };
+  sjt2?: { best: "I" | "A" | "E"; worst: "I" | "A" | "E" };
+} {
+  const norm = text.toLowerCase();
+  const scores1: Record<"R" | "C" | "S", number> = { R: 0, C: 0, S: 0 };
+  const scores2: Record<"I" | "A" | "E", number> = { I: 0, A: 0, E: 0 };
+
+  if (/(program|c[oó]dig|software|comput|mec[aá]nic|electr|m[aá]quin|redes|obra|robot|taller|hardware)/i.test(norm)) {
+    scores1.R += 2;
+    scores2.I += 1;
+  }
+  if (/(contab|finanz|n[uú]mer|excel|dato|orden|presupuesto|administr)/i.test(norm)) {
+    scores1.C += 2;
+  }
+  if (/(salud|medic|enferm|psicolog|ense[ñn]|ayudar|personas|comunidad|ni[ñn]os)/i.test(norm)) {
+    scores1.S += 2;
+  }
+  if (/(invest|cienc|laborat|biolog|qu[ií]m|f[ií]sic|an[aá]lis|matem[aá]t|ia\b|inteligencia)/i.test(norm)) {
+    scores2.I += 2;
+  }
+  if (/(dise[ñn]|dibuj|arte|video|m[uú]sic|animac|creativ|arquitect|audiovis|juego|foto)/i.test(norm)) {
+    scores2.A += 2;
+  }
+  if (/(negoc|empres|vend|market|lider|emprend|comerc|derech|gestion|abogad)/i.test(norm)) {
+    scores2.E += 2;
+  }
+
+  const best1 = (Object.entries(scores1).sort((a, b) => b[1] - a[1])[0] ?? ["R", 0]) as [
+    "R" | "C" | "S",
+    number,
+  ];
+  const worst1 = (Object.entries(scores1).sort((a, b) => a[1] - b[1])[0] ?? ["C", 0]) as [
+    "R" | "C" | "S",
+    number,
+  ];
+  const best2 = (Object.entries(scores2).sort((a, b) => b[1] - a[1])[0] ?? ["I", 0]) as [
+    "I" | "A" | "E",
+    number,
+  ];
+  const worst2 = (Object.entries(scores2).sort((a, b) => a[1] - b[1])[0] ?? ["E", 0]) as [
+    "I" | "A" | "E",
+    number,
+  ];
+
+  return {
+    sjt1: best1[1] > 0 && best1[0] !== worst1[0] ? { best: best1[0], worst: worst1[0] } : undefined,
+    sjt2: best2[1] > 0 && best2[0] !== worst2[0] ? { best: best2[0], worst: worst2[0] } : undefined,
+  };
+}
+
+function hasVocationalSignal(text: string): boolean {
+  return /(gusta|quiero|interesa|estudiar|carrera|program|software|salud|medic|dise[ñn]|arte|negoc|admin|ingenier|t[eé]cnic|mec[aá]nic|psicolog|derech|contab|soles|s\/|presupuesto|beca|cusco|arequipa|trujillo|piura|puno|huancayo|chiclayo|lima)/i.test(
+    text
+  );
+}
+
+/**
+ * Puente práctico Chat -> 3 Rutas: transforma lo conversado en el chat en un payload
+ * sanitizado para el motor determinista + IA (/api/orientar) en 1 clic.
+ */
+export function ChatQuickRouteCard({
+  userMessages,
+  disabled = false,
+  onGenerateRoutes,
+}: ChatQuickRouteCardProps) {
+  const reduceMotion = useReducedMotion();
+
+  const summary = useMemo(() => {
+    const joined = sanitizePii(userMessages.slice(-4).join(". ")).sanitizedText.trim();
+    if (joined.length < 8) return null;
+    if (!hasVocationalSignal(joined) && userMessages.length < 2) return null;
+
+    const ciudad = detectCity(joined);
+    const presupuestoMensual = detectBudget(joined);
+    const preferencia = detectPreference(joined);
+    const { sjt1, sjt2 } = inferRiasecSjt(joined);
+    const interesesLibres = joined
+      .split(/[,.;?!]+/)
+      .map((item) => item.trim())
+      .filter((item) => item.length >= 4)
+      .slice(0, 6);
+
+    const payload: OrientarInput = {
+      modo: "conversacional",
+      turno1Triaje: "comparar",
+      sjt1,
+      sjt2,
+      horizonte2Anios: joined.slice(0, 260),
+      interesesLibres,
+      fortalezasLibres: [],
+      notas: {},
+      contexto: {
+        ciudad,
+        presupuestoMensual,
+        preferencia,
+        preocupacion: /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined)
+          ? "presión familiar al elegir carrera"
+          : /(dinero|caro|pagar|gratis|beca|presupuesto|s\/)/i.test(joined)
+            ? "costos y presupuesto familiar"
+            : "comparar caminos reales antes de decidir",
+        presionFamiliar: /(pap[aá]|mam[aá]|familia|presi[oó]n)/i.test(joined),
+      },
+    };
+
+    return { ciudad, presupuestoMensual, preferencia, payload };
+  }, [userMessages]);
+
+  if (!summary) return null;
+
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: [0.19, 1, 0.22, 1] }}
+      className="rounded-2xl border border-[#16A34A]/35 bg-[#F0FDF4] p-3"
+    >
+      <div className="flex items-start gap-2">
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#16A34A] text-white">
+          <Compass className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-extrabold text-[#0B1B3A]">
+            Puedo cruzar lo que me contaste con las 40 carreras
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#15803D]">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3 w-3" aria-hidden="true" />
+              {summary.ciudad}
+            </span>
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Wallet className="h-3 w-3" aria-hidden="true" />
+              {summary.presupuestoMensual === 0
+                ? "Pública S/ 0"
+                : `Hasta S/ ${summary.presupuestoMensual}/mes`}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => onGenerateRoutes(summary.payload)}
+        className="mt-2.5 flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-b-[3px] border-[#B83B0B] bg-[#F25C1F] px-3 py-1.5 text-xs font-extrabold text-white transition-all hover:bg-[#D94A12] active:translate-y-[1px] disabled:opacity-50"
+      >
+        <span>Armar mis 3 rutas con lo conversado</span>
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+    </motion.div>
+  );
+}

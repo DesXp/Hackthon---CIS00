@@ -1,22 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
-  BookmarkCheck,
-  BookmarkPlus,
   BookOpenCheck,
   CheckCircle2,
   Compass,
-  FileCode2,
   FileSpreadsheet,
   HeartHandshake,
-  Printer,
-  RotateCcw,
   Scale,
-  Share2,
-  ShieldAlert,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +19,7 @@ import { buildWhatsappShareUrl, downloadHtmlReport } from "@/lib/report-export";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ProgressStepper } from "@/components/rumbo/ProgressStepper";
+import { CrisisDerivationCard } from "@/components/rumbo/CrisisDerivationCard";
 import { RouteDetailDialog } from "@/components/rumbo/RouteDetailDialog";
 import { MethodologyDialog } from "@/components/rumbo/MethodologyDialog";
 import { ExportableRoiSheet } from "@/components/rumbo/ExportableRoiSheet";
@@ -33,6 +27,7 @@ import { ComplementaryCareersView } from "@/components/rumbo/ComplementaryCareer
 import { ResultsComparePanel } from "@/components/rumbo/ResultsComparePanel";
 import { RecoveryCodeCard } from "@/components/rumbo/RecoveryCodeCard";
 import { CareerActionResources } from "@/components/rumbo/CareerActionResources";
+import { ResultsHeaderBanner } from "@/components/rumbo/ResultsHeaderBanner";
 import { RiasecRadarChart, RoiTimelineChart } from "@/components/rumbo/ResultsCharts";
 import { RouteCard } from "./RouteCard";
 import { FamilySimulator } from "./FamilySimulator";
@@ -40,6 +35,7 @@ import { FamilySimulator } from "./FamilySimulator";
 interface ResultsViewProps {
   result: OrientarResponse;
   defaultTab?: "familia" | "alivio";
+  familyJumpSignal?: number;
   onRestart: () => void;
 }
 
@@ -57,13 +53,16 @@ const WEEKLY_STEPS = [
 export function ResultsView({
   result,
   defaultTab,
+  familyJumpSignal = 0,
   onRestart,
 }: ResultsViewProps) {
+  const reduceMotion = useReducedMotion();
   const [activeSection, setActiveSection] = useState<ResultSection>("caminos");
   const [showRoiSheet, setShowRoiSheet] = useState<boolean>(false);
   const [selectedRoute, setSelectedRoute] = useState<RutaRecomendada | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState<boolean>(false);
   const [completedSteps, setCompletedSteps] = useState<string[]>(["rutas"]);
+  const [triedChallengesCount, setTriedChallengesCount] = useState<number>(0);
   const [savedLocally, setSavedLocally] = useState<boolean>(false);
 
   function handleSaveLocalProfile() {
@@ -108,11 +107,23 @@ export function ResultsView({
   }, [defaultTab]);
 
   useEffect(() => {
+    if (familyJumpSignal > 0) {
+      setActiveSection("familia");
+      markStepDone("familia");
+    }
+  }, [familyJumpSignal]);
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(MISSIONS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) setCompletedSteps(parsed);
+      }
+      const triedRaw = window.localStorage.getItem("rumbo_tried_challenges_v1");
+      if (triedRaw) {
+        const tried = JSON.parse(triedRaw);
+        if (Array.isArray(tried)) setTriedChallengesCount(tried.length);
       }
     } catch {
       // Sin acción requerida
@@ -157,41 +168,10 @@ export function ResultsView({
 
   if (result.estado === "crisis_derivacion" && result.crisisCard) {
     return (
-      <Card className="mx-auto max-w-2xl">
-        <CardContent className="space-y-6 p-6 sm:p-8">
-          <div className="flex items-start gap-3">
-            <ShieldAlert
-              className="mt-1 h-7 w-7 shrink-0 text-[#F25C1F]"
-              aria-hidden="true"
-            />
-            <div>
-              <h2 className="text-2xl font-extrabold text-[#0F172A]">
-                {result.crisisCard.titulo}
-              </h2>
-              <p className="mt-2 text-base leading-relaxed text-[#475569]">
-                {result.crisisCard.mensaje}
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {result.crisisCard.lineasAyuda.map((l) => (
-              <div key={l.nombre} className="rounded-2xl bg-[#F8FAFC] p-4">
-                <p className="text-base font-extrabold text-[#0B1B3A]">{l.nombre}</p>
-                <p className="mt-0.5 text-base font-bold text-[#0F172A]">{l.contacto}</p>
-                <p className="mt-1 text-sm text-[#475569]">{l.detalle}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="text-sm text-[#475569]">{result.crisisCard.notaPrivacidad}</p>
-
-          <Button variant="outline" onClick={onRestart}>
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Volver al inicio</span>
-          </Button>
-        </CardContent>
-      </Card>
+      <CrisisDerivationCard
+        crisisCard={result.crisisCard}
+        onRestart={onRestart}
+      />
     );
   }
 
@@ -228,109 +208,18 @@ export function ResultsView({
   return (
     <section aria-label="Panel de resultados vocacionales" className="space-y-8">
       {/* Banner superior limpio estilo dashboard */}
-      <div className="rounded-[24px] bg-[#0B1B3A] p-6 text-white shadow-md sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-[#86EFAC]">
-              <img
-                src="/images/noto/clap.webp"
-                alt=""
-                aria-hidden="true"
-                className="h-4 w-4 object-contain"
-              />
-              <span>Basado en las 40 opciones oficiales · {result.resumenPerfil.ciudad}</span>
-            </div>
-
-            <h1 className="text-2xl font-extrabold leading-tight text-white sm:text-4xl">
-              Tus 3 caminos para explorar
-            </h1>
-            <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-              {result.introduccionEmpatica}
-            </p>
-          </div>
-
-          <div className="no-print flex flex-wrap items-center gap-2">
-            <Button
-              variant="success"
-              size="sm"
-              onClick={handleShareWhatsapp}
-            >
-              <Share2 className="h-4 w-4" aria-hidden="true" />
-              <span>Enviar por WhatsApp</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadHtml}
-              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            >
-              <FileCode2 className="h-4 w-4" aria-hidden="true" />
-              <span>Descargar HTML</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                markStepDone("compartir");
-                window.print();
-              }}
-              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>PDF</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSaveLocalProfile}
-              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            >
-              {savedLocally ? (
-                <BookmarkCheck className="h-4 w-4 text-[#86EFAC]" aria-hidden="true" />
-              ) : (
-                <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
-              )}
-              <span>{savedLocally ? "Guardado" : "Guardar perfil"}</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRestart}
-              className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Nueva exploración</span>
-            </Button>
-          </div>
-        </div>
-
-        {result.resumenPerfil.ejesEtiquetas.length > 0 && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[#94A3B8]">Tu brújula destaca:</span>
-              {result.resumenPerfil.ejesEtiquetas.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-white/12 px-3 py-1 text-xs font-bold text-white"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold text-[#E2E8F0]">
-              {result.proveedorUsado === "gemini"
-                ? "Motor CSV + IA · Gemini"
-                : result.proveedorUsado === "openrouter"
-                  ? "Motor CSV + IA · OpenRouter"
-                  : "Motor determinista · Catálogo CSV"}
-            </span>
-          </div>
-        )}
-      </div>
+      <ResultsHeaderBanner
+        result={result}
+        savedLocally={savedLocally}
+        onShareWhatsapp={handleShareWhatsapp}
+        onDownloadHtml={handleDownloadHtml}
+        onPrintPdf={() => {
+          markStepDone("compartir");
+          window.print();
+        }}
+        onSaveLocalProfile={handleSaveLocalProfile}
+        onRestart={onRestart}
+      />
 
       {/* Layout de panel profesional: sidebar izquierda en desktop + espacio limpio a la derecha */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -352,19 +241,31 @@ export function ResultsView({
                     setActiveSection(item.id);
                     if (item.id === "familia") markStepDone("familia");
                   }}
-                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold transition-all lg:w-full ${
+                  className={`relative flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2.5 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-bold transition-colors lg:w-full ${
                     active
-                      ? "bg-[#0B1B3A] text-white shadow-xs"
+                      ? "text-white"
                       : "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A] lg:border-transparent"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  {active && (
+                    <motion.span
+                      layoutId="results-section-pill"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 30 }
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-xl bg-[#0B1B3A] shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5">
                     {item.icon}
                     <span>{item.label}</span>
                   </span>
                   {item.badge && (
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${
+                      className={`relative z-10 rounded-full px-2 py-0.5 text-xs font-extrabold tabular-nums ${
                         active
                           ? "bg-white/20 text-white"
                           : "bg-[#F1F5F9] text-[#0B1B3A]"
@@ -380,6 +281,14 @@ export function ResultsView({
         </aside>
 
         <div className="min-w-0 space-y-8 lg:col-span-9">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSection}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.19, 1, 0.22, 1] }}
+            >
           {/* SECCIÓN 1: TUS 3 CAMINOS */}
           {activeSection === "caminos" && (
             <div className="space-y-7">
@@ -501,6 +410,7 @@ export function ResultsView({
               <ProgressStepper
                 steps={WEEKLY_STEPS}
                 completedIds={completedSteps}
+                triedChallengesCount={triedChallengesCount}
                 onToggleStep={toggleStep}
               />
 
@@ -546,6 +456,8 @@ export function ResultsView({
               )}
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
 
           {/* Pie transparente de ética y metodología */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6">
@@ -572,6 +484,11 @@ export function ResultsView({
         open={Boolean(selectedRoute)}
         onOpenChange={(open) => {
           if (!open) setSelectedRoute(null);
+        }}
+        onChallengeTried={() => {
+          markStepDone("detalle");
+          setTriedChallengesCount((c) => Math.max(1, c + 1));
+          toast.success("¡Caso práctico probado! Se registró en tu plan de exploración.");
         }}
       />
 

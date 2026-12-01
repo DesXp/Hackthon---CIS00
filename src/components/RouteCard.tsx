@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Briefcase,
@@ -44,6 +44,13 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
   const salary = getCareerSalaryRange(ruta.carreraId);
   const isTech = c.tipo === "Programa técnico";
   const p = ruta.puntajeAuditable;
+  const fitRatio = Math.max(0.28, Math.min(1, p.total / 100));
+  const barColor =
+    theme.key === "A"
+      ? "bg-[#0B1B3A]"
+      : theme.key === "B"
+        ? "bg-[#16A34A]"
+        : "bg-[#F25C1F]";
 
   return (
     <motion.article
@@ -68,7 +75,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           >
             {theme.shortTitle}
           </Badge>
-          <span className="truncate text-xs font-medium text-[#64748B]">
+          <span className="truncate text-xs font-medium text-[#475569]">
             {c.area}
           </span>
         </div>
@@ -88,7 +95,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
         {/* 3 datos clave en lista limpia */}
         <dl className="space-y-2 rounded-xl bg-[#F8FAFC] p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+            <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
               <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Duración</span>
             </dt>
@@ -98,7 +105,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+            <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
               <Wallet className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Costo ref.</span>
             </dt>
@@ -112,7 +119,7 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+            <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
               <Briefcase className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Sueldo inicial*</span>
             </dt>
@@ -127,8 +134,29 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
           {cleanUiCopy(ruta.porQueEncaja)}
         </p>
 
+        {/* Barra visual animada de ajuste (sin prometer certeza ni porcentajes absolutos) */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-bold text-[#475569]">
+            <span>Ajuste con tus respuestas</span>
+            <span className="tabular-nums text-[#0B1B3A]">{p.total}/100 pts</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+            <motion.div
+              initial={reduceMotion ? false : { scaleX: 0 }}
+              animate={{ scaleX: fitRatio }}
+              transition={{
+                duration: 0.45,
+                delay: reduceMotion ? 0 : 0.12 + index * 0.08,
+                ease: [0.19, 1, 0.22, 1],
+              }}
+              style={{ transformOrigin: "left center" }}
+              className={`h-full w-full rounded-full ${barColor}`}
+            />
+          </div>
+        </div>
+
         {/* Botón "¿Por qué esta carrera?" con trazabilidad literal + desglose auditable */}
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
+        <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
           <button
             type="button"
             onClick={() => setShowWhy((v) => !v)}
@@ -147,27 +175,37 @@ export function RouteCard({ ruta, index = 0, onViewRoute }: RouteCardProps) {
             />
           </button>
 
-          {showWhy && (
-            <div className="space-y-2 border-t border-[#E2E8F0] px-3 py-2.5 text-xs">
-              <ul className="space-y-1 text-[#334155]">
-                {ruta.trazabilidad.slice(0, 3).map((reason) => (
-                  <li key={reason} className="flex items-start gap-1.5">
-                    <CheckCircle2
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A34A]"
-                      aria-hidden="true"
-                    />
-                    <span>{reason}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#475569]">
-                <span>Intereses: <strong>{p.riasec}/40</strong></span>
-                <span>Cursos: <strong>{p.notas}/25</strong></span>
-                <span>Propósito: <strong>{p.intereses}/20</strong></span>
-                <span>Presupuesto S/: <strong>{p.viabilidad}/15</strong></span>
-              </div>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {showWhy && (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div className="space-y-2 border-t border-[#E2E8F0] px-3 py-2.5 text-xs">
+                  <ul className="space-y-1 text-[#334155]">
+                    {ruta.trazabilidad.slice(0, 3).map((reason) => (
+                      <li key={reason} className="flex items-start gap-1.5">
+                        <CheckCircle2
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#16A34A]"
+                          aria-hidden="true"
+                        />
+                        <span>{reason}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="grid grid-cols-2 gap-1.5 border-t border-[#E2E8F0] pt-2 text-xs tabular-nums text-[#475569]">
+                    <span>Intereses: <strong>{p.riasec}/40</strong></span>
+                    <span>Cursos: <strong>{p.notas}/25</strong></span>
+                    <span>Propósito: <strong>{p.intereses}/20</strong></span>
+                    <span>Presupuesto S/: <strong>{p.viabilidad}/15</strong></span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

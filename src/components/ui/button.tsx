@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[#F25C1F] text-white border-b-4 border-[#B83B0B] hover:bg-[#D94A12] active:translate-y-[2px] active:border-b-0",
+          "bg-[#C8400D] text-white border-b-4 border-[#8C2A06] hover:bg-[#A83308] active:translate-y-[2px] active:border-b-0",
         primary:
-          "bg-[#F25C1F] text-white border-b-4 border-[#B83B0B] hover:bg-[#D94A12] active:translate-y-[2px] active:border-b-0",
+          "bg-[#C8400D] text-white border-b-4 border-[#8C2A06] hover:bg-[#A83308] active:translate-y-[2px] active:border-b-0",
         secondary:
           "bg-[#0B1B3A] text-white border-b-4 border-[#071228] hover:bg-[#162C59] active:translate-y-[2px] active:border-b-0",
         success:
-          "bg-[#16A34A] text-white border-b-4 border-[#15803D] hover:bg-[#15803D] active:translate-y-[2px] active:border-b-0",
+          "bg-[#15803D] text-white border-b-4 border-[#166534] hover:bg-[#166534] active:translate-y-[2px] active:border-b-0",
         outline:
           "bg-white text-[#0F172A] border border-[#CBD5E1] border-b-4 border-b-[#94A3B8] hover:bg-[#F8FAFC] hover:border-[#0B1B3A] active:translate-y-[2px] active:border-b-2",
         outlineDark:

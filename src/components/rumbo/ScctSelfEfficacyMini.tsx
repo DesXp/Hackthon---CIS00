@@ -61,7 +61,7 @@ export function ScctSelfEfficacyMini({
                   );
                 })}
               </div>
-              <div className="mt-1 flex justify-between text-[11px] text-[#64748B]">
+              <div className="mt-1 flex justify-between text-xs text-[#475569]">
                 <span>1 · Aún dudo</span>
                 <span>4 · Muy seguro/a</span>
               </div>

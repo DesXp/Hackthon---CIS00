@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rumbo UI/UX Headless Audit Report",
+  "type": "object",
+  "required": [
+    "audit_score_over_20",
+    "pass",
+    "p0_count",
+    "p1_count",
+    "summary",
+    "findings"
+  ],
+  "properties": {
+    "audit_score_over_20": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20
+    },
+    "pass": {
+      "type": "boolean"
+    },
+    "p0_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "p1_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "file", "category", "issue", "fix"],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2", "P3"]
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["Accessibility", "Responsive", "Typography", "ZeroJargon", "Layout", "Performance", "Integrity"]
+          },
+          "issue": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

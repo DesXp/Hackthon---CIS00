@@ -24,9 +24,8 @@ No hay una cifra pagada fiable sin saber el modelo y la tarifa que realmente ati
 
 - `.env.local` solo afecta el servidor local de quien tenga ese archivo. Está excluido por `.gitignore`; no compartirlo por Git, chat o capturas.
 - Para que la web desplegada use IA, el dueño del proyecto agrega las variables en **Vercel → Project → Settings → Environment Variables** y selecciona el entorno correcto (Preview para esta prueba). Después debe crear un nuevo deployment para aplicar cambios.
-- Variables usadas en servidor: `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY` y `SERVER_PEPPER` (opcional). Modelos: `GEMINI_MODEL` y `OPENROUTER_MODEL`.
+- Variables usadas en servidor: `GEMINI_API_KEY`, `OPENROUTER_API_KEY` y `SERVER_PEPPER` (opcional). `GEMINI_MODEL` usa `gemini-3.5-flash-lite` por defecto. `OPENROUTER_MODEL` usa `openrouter/free`; cualquier override debe usar un identificador terminado en `:free`.
 - Nunca usar prefijo `NEXT_PUBLIC_` para secretos. Compartir acceso al proyecto Vercel con el rol mínimo requerido; los compañeros no necesitan conocer/copiar la clave para usar la guía ya desplegada.
-- `GROQ_API_KEY` aparece en la configuración de muestra, pero la implementación consultada de `/api/chat` y el orquestador de `/api/orientar` llama Gemini/OpenRouter. No cuentes Groq como proveedor activo hasta confirmar su uso en código.
 - La aplicación responde con el motor determinista cuando no hay proveedor configurado. La ruta `/api/health` informa valores booleanos `proveedoresDisponibles`; no entrega claves. Consulta `https://<tu-dominio>/api/health` en el dominio real para verificar configuración. No se encontró un dominio Vercel registrado en este checkout, así que el estado actual de la configuración de producción queda por confirmar desde Vercel.
 
 ## Lista de prueba (25 casos, manuales y de baja frecuencia)

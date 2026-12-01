@@ -106,7 +106,7 @@ export function RecoveryCodeCard({ result }: RecoveryCodeCardProps) {
           </div>
         )}
 
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#15803D]">
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>Hash HMAC-SHA256 de 128 bits sin datos personales (modo piloto en memoria; exporta tu reporte HTML/JSON para respaldo permanente).</span>
         </p>

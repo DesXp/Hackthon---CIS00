@@ -75,7 +75,7 @@ export function RiasecRadarChart({
             </p>
           </div>
           <span className="rounded-full bg-[#F0FDF4] px-2.5 py-1 text-xs font-bold text-[#15803D]">
-            Motor determinista
+            Basado en tus respuestas
           </span>
         </div>
 
@@ -88,7 +88,7 @@ export function RiasecRadarChart({
                   <span className="ml-2 text-[#475569]">{item.plain}</span>
                 </div>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${item.tagClass}`}
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${item.tagClass}`}
                 >
                   {item.tag}
                 </span>

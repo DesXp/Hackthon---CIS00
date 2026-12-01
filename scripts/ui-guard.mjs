@@ -55,6 +55,22 @@ const FORBIDDEN_PATTERNS = [
   },
 ];
 
+const PUBLIC_UI_ONLY_PATTERNS = [
+  {
+    name: "Accesibilidad WCAG AA: prohibido text-[#64748B] en superficies claras (usar #475569)",
+    regex: /\b(?:placeholder:)?text-\[#64748B\]/i,
+  },
+  {
+    name: "Legibilidad (DESIGN.md): prohibido tamaño de texto menor a 12px (usar mínimo text-xs)",
+    regex: /\btext-\[(?:[0-9]|1[01])px\]/,
+  },
+  {
+    name: "Zero Jerga (UI-REQUIREMENTS): no exponer términos internos ni rutas de repo en UI pública",
+    regex: /\bZero-PII\b|\bMotor determinista\b|\bCatálogo CSV\b|\bcircuit-breaker\b|docs\/evidencia-investigacion\.md/i,
+    ignoreFiles: ["src/components/rumbo/MethodologyDialog.tsx"],
+  },
+];
+
 function collectFiles(dir, acc = []) {
   if (!fs.existsSync(dir)) return acc;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -66,6 +82,16 @@ function collectFiles(dir, acc = []) {
     }
   }
   return acc;
+}
+
+function isCommentLine(line) {
+  const trimmed = line.trim();
+  return (
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/*") ||
+    trimmed.startsWith("*") ||
+    trimmed.startsWith("{/*")
+  );
 }
 
 const violations = [];
@@ -86,6 +112,8 @@ if (fs.existsSync(pkgPath)) {
 const files = UI_DIRS.flatMap((d) => collectFiles(d));
 for (const file of files) {
   const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const isApiRoute = rel.startsWith("src/app/api/");
+  const isTsx = rel.endsWith(".tsx");
   const content = fs.readFileSync(file, "utf-8");
   const lines = content.split(/\r?\n/);
 
@@ -101,20 +129,34 @@ for (const file of files) {
         violations.push(`[REGLA] ${rel}:${idx + 1} -> ${rule.name}`);
       }
     }
+
+    if (isTsx && !isApiRoute && !isCommentLine(line)) {
+      for (const rule of PUBLIC_UI_ONLY_PATTERNS) {
+        if (rule.ignoreFiles?.includes(rel)) continue;
+        if (rule.regex.test(line)) {
+          violations.push(`[UI/UX] ${rel}:${idx + 1} -> ${rule.name}`);
+        }
+      }
+    }
   });
 }
 
-// 3. Verificar <html lang="es">
+// 3. Verificar <html lang="es"> y cuerpo base >= 16px en layout.tsx
 const layoutPath = path.join(ROOT, "src", "app", "layout.tsx");
 if (fs.existsSync(layoutPath)) {
   const layoutContent = fs.readFileSync(layoutPath, "utf-8");
   if (!/<html[^>]*lang=["']es["']/.test(layoutContent)) {
     violations.push(`[ACCESIBILIDAD] src/app/layout.tsx debe mantener <html lang="es">.`);
   }
+  if (/<body[^>]*className=["'][^"']*\btext-(?:xs|sm)\b/.test(layoutContent)) {
+    violations.push(
+      `[LEGIBILIDAD] src/app/layout.tsx no debe bajar el texto base de <body> por debajo de 16px (usar text-base).`
+    );
+  }
 }
 
 if (violations.length > 0) {
-  console.error("❌ UI Guard v2 detectó problemas que deben corregirse antes de continuar:\n");
+  console.error("❌ UI Guard v3 detectó problemas que deben corregirse antes de continuar:\n");
   for (const v of violations) {
     console.error(`  - ${v}`);
   }
@@ -122,5 +164,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `✅ UI Guard v2 OK: ${files.length} archivos UI + package.json auditados (0 patrones AI-slop, 0 paquetes prohibidos, 0 riesgos XSS).`
+  `✅ UI Guard v3 OK: ${files.length} archivos UI + package.json auditados (0 patrones AI-slop, 0 fugas de jerga, 0 sub-12px, 0 paquetes prohibidos, 0 riesgos XSS).`
 );

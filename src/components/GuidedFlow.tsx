@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -53,7 +53,9 @@ export function GuidedFlow({
   onExitFocus,
   isLoading,
 }: GuidedFlowProps) {
+  const reduceMotion = useReducedMotion();
   const [step, setStep] = useState<number>(1);
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [turno1Triaje, setTurno1Triaje] = useState<"descubrir" | "comparar" | "bloqueo">(
     "descubrir"
   );
@@ -117,7 +119,13 @@ export function GuidedFlow({
       lastStepChangeRef.current > 0 && now - lastStepChangeRef.current < 900
     );
     lastStepChangeRef.current = now;
+    setDirection(1);
     setStep((s) => Math.min(6, s + 1));
+  }
+
+  function jumpToStep(target: number) {
+    setDirection(target < step ? -1 : 1);
+    setStep(target);
   }
 
   function handleSelectSjt1(polo: "R" | "C" | "S", role: "best" | "worst") {
@@ -262,7 +270,7 @@ export function GuidedFlow({
             <X className="h-5 w-5" />
           </button>
         )}
-        <TurnDots step={step} onStepClick={(target) => setStep(target)} />
+        <TurnDots step={step} onStepClick={jumpToStep} />
         <span className="shrink-0 text-xs font-semibold tabular-nums text-[#0B1B3A]">
           Paso {step} de 6
         </span>
@@ -293,10 +301,10 @@ export function GuidedFlow({
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={{ opacity: 0, x: 10 }}
+            initial={reduceMotion ? false : { opacity: 0, x: direction * 22 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.14, ease: [0.19, 1, 0.22, 1] }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: direction * -18 }}
+            transition={{ duration: 0.18, ease: [0.19, 1, 0.22, 1] }}
           >
             {step === 1 && (
               <div className="space-y-4">
@@ -516,7 +524,7 @@ export function GuidedFlow({
           <button
             type="button"
             disabled={step === 1 || isLoading}
-            onClick={() => setStep((s) => Math.max(1, s - 1))}
+            onClick={() => jumpToStep(Math.max(1, step - 1))}
             className="btn-tactile-surface inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

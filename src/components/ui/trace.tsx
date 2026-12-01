@@ -73,7 +73,7 @@ export function Trace({ steps, sources }: TraceProps) {
               {sources.map((src) => (
                 <span
                   key={src}
-                  className="rounded-md bg-white px-2 py-0.5 text-[11px] font-semibold text-[#334155] ring-1 ring-[#E2E8F0]"
+                  className="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-[#334155] ring-1 ring-[#E2E8F0]"
                 >
                   {src}
                 </span>

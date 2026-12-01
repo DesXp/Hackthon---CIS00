@@ -1,7 +1,7 @@
 # Arquitectura AWS, Costos, Riesgos de Abuso y Runbook Operativo — Rumbo Vocacional IA
 
 > **Estado real del prototipo (30 nov 2026):**
-> - **Implementado hoy en runtime:** Next.js 15 App Router, motor determinista anclado al CSV de 40 carreras, chat `/api/chat` con cascada Gemini → Groq → OpenRouter + respaldo determinista CSV, escudo Zero-PII, protocolo Línea 113/100 y códigos anónimos de 128 bits en memoria temporal del proceso (`session-store.ts`).
+> - **Implementado hoy en runtime:** Next.js 15 App Router, motor determinista anclado al CSV de 40 carreras, chat `/api/chat` con Gemini → OpenRouter + respaldo determinista CSV, escudo Zero-PII, protocolo Línea 113/100 y códigos anónimos de 128 bits en memoria temporal del proceso (`session-store.ts`).
 > - **Arquitectura objetivo AWS (lista en IaC [`infra/aws/rumbo-aws-stack.yaml`](../infra/aws/rumbo-aws-stack.yaml), pendiente de conectar en fase piloto):** AWS Amplify Hosting + Amazon DynamoDB + Amazon Bedrock + IAM Compute Role + SSM Parameter Store + AWS Budgets en región **`us-east-1`**.
 > **Fecha de consulta de tarifas y fuentes:** Noviembre 2026 (`us-east-1` — N. Virginia).
 

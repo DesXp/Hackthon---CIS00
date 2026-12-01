@@ -21,6 +21,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   const [audience, setAudience] = useState<AudienceMode>("estudiante");
   const [recoverOpen, setRecoverOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
+  const [familyJumpSignal, setFamilyJumpSignal] = useState(0);
   const userToggledAgentRef = useRef(false);
 
   // El agente inicia cerrado para no tapar navegación ni controles de resultados.
@@ -49,9 +50,8 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
 
   function handleJumpToFamily() {
     if (viewMode === "results" && result) {
-      document
-        .getElementById("seccion-secundaria-resultados")
-        ?.scrollIntoView({ behavior: "smooth" });
+      setFamilyJumpSignal((n) => n + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     setAudience("familia");
@@ -116,6 +116,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
       <GuidanceCoordinator
         viewMode={viewMode}
         audience={audience}
+        familyJumpSignal={familyJumpSignal}
         onAudienceChange={setAudience}
         catalogItems={catalogItems}
         totalCareers={totalOfficialCareers}
@@ -147,6 +148,12 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         onOpenChange={handleAgentOpenChange}
         onNavigate={setViewMode}
         onJumpToFamily={handleJumpToFamily}
+        onGenerateRoutes={(payload) =>
+          requestGuidance(payload, {
+            onStart: () => setViewMode("results"),
+            onError: () => setViewMode("landing"),
+          })
+        }
       />
     </div>
   );

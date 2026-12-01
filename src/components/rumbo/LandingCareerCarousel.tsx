@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Hand } from "lucide-react";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
@@ -23,6 +23,24 @@ export function LandingCareerCarousel({
 }: LandingCareerCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<CarouselFilter>("all");
+  const [scrollPosition, setScrollPosition] = useState({ left: false, right: true });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const update = () => {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      setScrollPosition({ left: track.scrollLeft > 4, right: track.scrollLeft < maxScroll - 4 });
+    };
+    update();
+    track.addEventListener("scroll", update, { passive: true });
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(track);
+    return () => {
+      track.removeEventListener("scroll", update);
+      resizeObserver.disconnect();
+    };
+  }, [filter, items.length]);
 
   const featured = useMemo(() => {
     const tecnicas = items.filter((i) => i.career.tipo === "Programa técnico");
@@ -59,7 +77,7 @@ export function LandingCareerCarousel({
     <section
       id="catalogo"
       aria-label="Carreras reales en Perú con costos y sueldos referenciales"
-      className="w-full bg-gradient-to-b from-[#F8FAFC] via-white to-[#EEF2F8]/40 py-20 sm:py-24"
+      className="w-full scroll-mt-24 bg-gradient-to-b from-[#F8FAFC] via-white to-[#EEF2F8]/40 py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -81,7 +99,8 @@ export function LandingCareerCarousel({
               type="button"
               aria-label="Desplazar carreras a la izquierda"
               onClick={() => scrollTrack(-1)}
-              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] shadow-sm transition-all duration-150 hover:bg-[#F1F5F9] active:scale-95"
+              disabled={!scrollPosition.left}
+              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0F172A] shadow-sm transition-colors duration-150 hover:bg-[#F1F5F9] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -89,7 +108,8 @@ export function LandingCareerCarousel({
               type="button"
               aria-label="Desplazar carreras a la derecha"
               onClick={() => scrollTrack(1)}
-              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-[#0B1B3A] text-white shadow-md transition-all duration-150 hover:bg-[#162C59] active:scale-95"
+              disabled={!scrollPosition.right}
+              className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl bg-[#0B1B3A] text-white shadow-md transition-colors duration-150 hover:bg-[#162C59] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -131,6 +151,7 @@ export function LandingCareerCarousel({
 
         <div
           ref={trackRef}
+          aria-label="Carreras destacadas"
           className="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pt-2 pb-6 scroll-smooth"
         >
           {visibleItems.map((item) => {
@@ -204,7 +225,7 @@ export function LandingCareerCarousel({
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4 text-sm text-[#475569]">
           <span className="inline-flex items-center gap-1.5">
             <Hand className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
-            Desliza o usa las flechas para explorar más opciones
+            {visibleItems.length} carreras destacadas · desliza o usa las flechas
           </span>
           <button
             type="button"

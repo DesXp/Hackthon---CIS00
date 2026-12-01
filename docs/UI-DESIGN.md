@@ -14,7 +14,7 @@ Para una consulta rápida durante el desarrollo de componentes en `src/component
   * **Éxito (Pública S/ 0 / Plan B):** `#16A34A` (`#15803D` tinta accesible, `#F0FDF4` suave)
   * **Neutros:** `#FFFFFF`, `#F8FAFC`, `#F1F5F9`, borde `#E2E8F0`, tinta `#0F172A`, secundario `#475569`
 * **Tipografía:**
-  * `Plus Jakarta Sans` con respaldo `Inter`.
+  * `Inter` auto-hospedado (`@fontsource/inter`, pesos `400–800`) para carga 100% offline.
   * H1: `40px` móvil → `60px` desktop (peso 800).
   * H2: `24px` → `32px` (peso 800).
   * H3: `24px` fijo (peso 800).

@@ -53,7 +53,7 @@
 
 ### 1.5 Qué Ya Tenemos Construido vs. Qué Queremos Investigar para la Interfaz
 * **Lo que YA está listo en nuestro repo (`Next.js 15 + React 19 + TypeScript + Tailwind CSS v4`):**
-  * Motor determinista auditable sobre las 40 carreras, JSON enriquecido offline, PII Shield, *circuit-breaker*, cascada SLA (`Gemini 3.5 Flash-Lite → Groq → Local`) y suite `Vitest` pasando al 100% con los 10 perfiles.
+  * Motor determinista auditable sobre las 40 carreras, JSON enriquecido offline, PII Shield, *circuit-breaker*, cascada LLM con respaldo determinista y suite `Vitest` pasando al 100% con los 10 perfiles.
 * **El reto pendiente que motiva esta investigación (Frontend, UX Lúdica y Chatbot en Vivo):**
   * **NO queremos una página que parezca formulario escolar ni un clon aburrido de ChatGPT.**
   * Queremos diseñar una **experiencia web de vanguardia (protagonista en Desktop `16:9` para el demo de 60 s y pitch en auditorio, pero adaptable a móvil)** que combine:
@@ -72,7 +72,7 @@ Actúa como un Principal Product Designer (UI/UX), Investigador de Plataformas E
 
 Te comparto el contexto de nuestro proyecto para una hackathon nacional de IA & Educación en Perú (HACK[CIS] UNI 2026):
 - Producto: Un orientador vocacional neuro-simbólico con IA en español para adolescentes de 15 a 17 años (4.° y 5.° de secundaria, Generación Zalpha) y sus familias (padres sin conocimientos técnicos).
-- Stack actual ya funcionando en backend: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, motor determinista auditable sobre un catálogo oficial de 40 carreras (universitarias de 5–7 años y técnicas de 3 años) + orquestador LLM (Gemini / Groq) con guardrails Zero-PII (sin cuentas ni login) y anti-alucinación.
+- Stack actual ya funcionando en backend: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, motor determinista auditable sobre un catálogo oficial de 40 carreras (universitarias de 5–7 años y técnicas de 3 años) + orquestador LLM con guardrails Zero-PII (sin cuentas ni login) y anti-alucinación.
 - Diferenciadores funcionales que debemos lucir visualmente en una demo en vivo de máximo 60 segundos (prioridad pantalla Web Desktop 16:9 para jurado en auditorio, manteniendo diseño responsive):
   1) Descubrimiento conversacional con un Agente de IA EN VIVO combinado con micro-escenarios situacionales (elegir qué actividad da energía y cuál delegar) SIN que se sienta como llenar un formulario escolar ni un chat vacío intimidante.
   2) Visualización en tiempo real de cómo se construye el perfil del joven mientras conversa (ej. brújula/radar vivo, insignias o desbloqueo progresivo).

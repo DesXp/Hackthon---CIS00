@@ -1,7 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowRight, Compass, Menu, Users, ChevronDown } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ChevronDown,
+  Compass,
+  Download,
+  KeyRound,
+  Menu,
+  Trash2,
+  Upload,
+  Users,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -37,6 +47,30 @@ export function SiteNavbar({
   onClearSession,
 }: SiteNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guidesOpen, setGuidesOpen] = useState(false);
+  const guidesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!guidesOpen) return;
+    function handleOutsideClick(ev: MouseEvent) {
+      if (guidesRef.current && !guidesRef.current.contains(ev.target as Node)) {
+        setGuidesOpen(false);
+      }
+    }
+    function handleEscape(ev: KeyboardEvent) {
+      if (ev.key === "Escape") setGuidesOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [guidesOpen]);
+
+  useEffect(() => {
+    if (viewMode !== "landing") setGuidesOpen(false);
+  }, [viewMode]);
 
   function handleMobileNav(mode: ViewMode) {
     setMobileMenuOpen(false);
@@ -113,14 +147,54 @@ export function SiteNavbar({
             </button>
           )}
           {viewMode === "landing" && (
-            <details className="group relative">
-              <summary className="flex cursor-pointer list-none items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-bold text-[#475569] hover:bg-[#F8FAFC]">Guías <ChevronDown className="h-4 w-4" aria-hidden="true" /></summary>
-              <div className="absolute right-0 top-11 z-40 w-52 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl">
-                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#como-funciona">Cómo funciona</a>
-                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#evidencia">Estudios y método</a>
-                <a className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]" href="#preguntas-frecuentes">Preguntas frecuentes</a>
-              </div>
-            </details>
+            <div ref={guidesRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={guidesOpen}
+                onClick={() => setGuidesOpen((open) => !open)}
+                className={`flex cursor-pointer items-center gap-1 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors ${
+                  guidesOpen
+                    ? "bg-[#EEF2F8] text-[#0B1B3A]"
+                    : "text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                }`}
+              >
+                <span>Guías</span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ${
+                    guidesOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              {guidesOpen && (
+                <div
+                  aria-label="Enlaces de guías"
+                  className="absolute right-0 top-11 z-40 w-52 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-xl"
+                >
+                  <a
+                    onClick={() => setGuidesOpen(false)}
+                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                    href="#como-funciona"
+                  >
+                    Cómo funciona
+                  </a>
+                  <a
+                    onClick={() => setGuidesOpen(false)}
+                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                    href="#evidencia"
+                  >
+                    Estudios y método
+                  </a>
+                  <a
+                    onClick={() => setGuidesOpen(false)}
+                    className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]"
+                    href="#preguntas-frecuentes"
+                  >
+                    Preguntas frecuentes
+                  </a>
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -195,8 +269,11 @@ export function SiteNavbar({
                   <span>Modo Familia</span>
                 </button>
                 {viewMode === "landing" && <div className="mt-2 border-t border-[#E2E8F0] pt-2">
-                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#64748B]">En esta página</p>
+                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">En esta página</p>
+                  <a href="#inicio" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Inicio</a>
+                  <a href="#catalogo" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Carreras destacadas</a>
                   <a href="#como-funciona" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Cómo funciona</a>
+                  <a href="#para-familias" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Familias</a>
                   <a href="#evidencia" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Estudios y método</a>
                   <a href="#preguntas-frecuentes" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#334155] hover:bg-[#F8FAFC]">Preguntas frecuentes</a>
                 </div>}
@@ -209,6 +286,57 @@ export function SiteNavbar({
                     <span>Mis resultados</span>
                   </button>
                 )}
+                <div className="mt-2 border-t border-[#E2E8F0] pt-2">
+                  <p className="px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    Mi sesión y privacidad
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenRecoverCode();
+                    }}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  >
+                    <KeyRound className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
+                    <span>Recuperar con código</span>
+                  </button>
+                  {hasResult && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onExportJson();
+                      }}
+                      className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    >
+                      <Download className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                      <span>Exportar avance (.json)</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onTriggerImport();
+                    }}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  >
+                    <Upload className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
+                    <span>Importar avance</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onClearSession();
+                    }}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold text-[#B83B0B] hover:bg-[#FFF4EE]"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    <span>Borrar sesión</span>
+                  </button>
+                </div>
               </div>
             </SheetContent>
           </Sheet>

@@ -35,7 +35,7 @@ flowchart LR
   end
 
   subgraph SG3["3. Motor Neuro-Simbolico"]
-    LLM["Orquestador LLM: Gemini / Groq / Fallback"]
+    LLM["Orquestador LLM: Gemini / OpenRouter / Fallback"]
     SCORE["Motor Determinista RIASEC + SCCT + Presupuesto"]
     OUT["Validador Zod + Allowlist C01-C40 + Paridad"]
     LLM --> OUT
@@ -66,15 +66,16 @@ flowchart LR
 * **Lo que exigen las bases de HACK[CIS] UNI 2026:** solo herramientas **100% gratuitas o con crédito educativo** y **prohibido usar datos reales de menores** (trabajar únicamente con los 10 perfiles ficticios). **Las bases NO exigen pagar Gemini Paid ni contratar ZDR.**
 * **Por qué documentamos privacidad y ZDR:** para proteger a futuros usuarios reales y demostrar madurez técnica/legal ante el jurado (Ley 29733 / D.S. 016-2024-JUS) de cara a un eventual piloto real con Manantial Tecnológico (Fase 2).
 
-### B. Cascada Anti-Caída (SLA) de 4 Niveles + Caché (100% Gratuita)
-En hackathones, lo que suele fallar en APIs gratuitas son 3 cosas: **(1) límite diario/por minuto (`429 Rate Limit`)**, **(2) picos de sobrecarga del Free Tier (`503 Server Overloaded`)** y **(3) latencia/timeout > 8 s**. Para que la app **nunca falle en demo**, usamos **caché en servidor** (evita gastar cuota repitiendo los 10 perfiles demo `P01`–`P10`) + **cascada automática con timeout de 6 s por nivel**:
+### B. Cascada Anti-Caída + Caché
+En APIs gratuitas pueden ocurrir límites diarios/por minuto (`429`), sobrecarga (`503`) y latencia/timeout. El servidor usa caché para evitar repetir solicitudes de perfiles demo y tiene fallback determinista si los proveedores no responden:
 
 | Nivel | Proveedor / Modelo | Estado y Límites (Free Tier — Nov 2026) | Política de Privacidad | Rol en el Sistema |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Primario** | **Google AI Studio (`gemini-3.5-flash-lite`)** *(alternativa: `gemini-2.5-flash-lite`)* | **⚠️ NO usar `gemini-2.5-flash`** (deprecado; desde el **1 dic 2026** redirige a `gemini-3.5-flash-lite` con cambios incompatibles). `gemini-3.5-flash-lite` está activo, soporta *Structured Outputs* y Free Tier (cuotas ajustadas ~10–15 RPM y topes diarios bajos en algunos proyectos). | En **Free Tier**, Google puede usar prompts/respuestas para mejorar sus productos. *(Google AI Pro web NO otorga cuota API).* | Redacción empática principal, extracción de propósito (Turno 5) y explicación personalizada. |
-| **2. Respaldo 1** | **Groq Cloud (`llama-3.3-70b-versatile` o `openai/gpt-oss-20b`)** | **Nota:** **Groq** (con Q, empresa de EE. UU. — ≠ Grok de xAI y ≠ servidores chinos). Free Tier gratuito, ultrarrápido (~500–1,000 tok/s) y compatible con JSON Schema. | Por defecto **NO retiene** datos de inferencia y permite activar **Zero Data Retention (ZDR)** gratis en *Data Controls*. | Respaldo inmediato si Gemini devuelve `429`, `503` o timeout (> 6 s). |
-| **3. Respaldo 2 (Opcional)** | **OpenRouter (`google/gemma-4-31b-it:free` o `openrouter/free` filtrado)** | Gateway OpenAI-compatible gratuito con variantes `:free`, pero con cuotas bajas y latencia variable. *(Evitar `openrouter/free` sin filtro porque puede enrutar a proveedores que entrenan con datos o en otras jurisdicciones; activar en ajustes "no training providers").* | Configurable en *Privacy Settings* (*Data Policy Filtering*) para bloquear proveedores que entrenan con prompts. | Red de seguridad adicional si Gemini y Groq se saturan simultáneamente. |
-| **4. Respaldo Final** | **Motor Determinista Local (Sin API)** | **100% uptime**, latencia < 20 ms, sin límites, costo S/ 0. | **100% local**, cero tráfico externo. | Garantiza disponibilidad total en demo, tests CI y sandboxes con keys *dummy*. |
+| **1. Primario** | **Google AI Studio (`gemini-3.5-flash-lite`)** | El ID aparece como estable y de alta eficiencia en la documentación de modelos; revisar tarifa y cuota gratuitas vigentes antes de producción. No se encontró un ID `gemini-8.5`. | En el nivel gratuito, revisar las condiciones vigentes de tratamiento de prompts. | Redacción empática principal, extracción de propósito y explicación personalizada. |
+| **2. Respaldo opcional** | **OpenRouter Free Router (`openrouter/free`)** | Selecciona dinámicamente entre modelos gratuitos compatibles; la lista de modelos y la cuota pueden cambiar. El código permite fijar un ID terminado en `:free` y rechaza modelos pagados. | Revisar la política del modelo que atendió la solicitud. | Respaldo si Gemini falla y `OPENROUTER_API_KEY` está configurada; si no, continúa al motor determinista. |
+| **3. Respaldo final** | **Motor Determinista Local (Sin API)** | Sin costo de proveedor y sin dependencia de disponibilidad externa. | No envía datos a proveedores externos. | Mantiene el flujo básico de orientación si los proveedores no están configurados o fallan. |
+
+Consulta los catálogos vigentes antes de cambiar IDs: [modelos Gemini](https://ai.google.dev/gemini-api/docs/models) y [router gratuito de OpenRouter](https://openrouter.ai/openrouter/free). La disponibilidad, cuota y precio pueden cambiar.
 
 ### C. Cómo Garantizamos 0% Alucinaciones en Datos Duros
 1. **El LLM NO elige carreras ni genera cifras:** el motor determinista selecciona las 3 carreras (`C01`–`C40`) e inyecta directamente desde `manantial-carreras.csv` el `nombre`, `tipo`, `duracion_anios`, `pension_mensual_min/max_soles_ref`, `requisitos`, `cursos_relacionados` y `salidas_laborales`.
@@ -85,7 +86,7 @@ En hackathones, lo que suele fallar en APIs gratuitas son 3 cosas: **(1) límite
 1. **Diseño Zero-PII sin registro ni login:** Sin cuentas, contraseñas, cookies de rastreo ni base de datos de usuarios. El historial y el avance viven **100% en el navegador local** (`localStorage` sanitizado sin PII), con opción de **Exportar / Importar avance (`.json` anónimo)** para retomar la conversación en otro momento o dispositivo, exportación de ficha (**WhatsApp / PNG / PDF A4**) y botón fijo **"Borrar sesión"** en 1 clic.
 2. **Minimización estructural:** 5 de los 6 turnos usan **chips / opciones cerradas**, reduciendo al mínimo el texto libre.
 3. **PII Shield Pre-LLM (Servidor):** Antes de llamar a cualquier LLM, un sanitizador determinista redacta por `[DATO_PROTEGIDO]`: DNI (8 dígitos), celulares peruanos (`9XXXXXXXX`), correos, URLs y patrones nominales (`me llamo ...`, `colegio ...`).
-4. **Transparencia de límite técnico:** Ningún regex es 100% infalible ante texto libre inusual; por ello: (a) banner persistente *"100% anónimo · No escribas tu nombre, DNI ni colegio"*, (b) en la hackathon se prueba **solo con los 10 perfiles ficticios**, y (c) en la lámina de **Fase 2 (escalabilidad con Manantial)** se propone operar con **Groq ZDR o Vertex AI / Gemini Paid Tier** sin retención de datos.
+4. **Transparencia de límite técnico:** Ningún regex es 100% infalible ante texto libre inusual; por ello: (a) banner persistente *"100% anónimo · No escribas tu nombre, DNI ni colegio"*, (b) en la hackathon se prueba **solo con los 10 perfiles ficticios**, y (c) cualquier proveedor futuro debe evaluarse por separado según privacidad, retención y costos.
 
 ---
 
@@ -157,7 +158,7 @@ Para cada carrera `c` del CSV oficial:
    * Rate limiting por IP en `/api/orientar` (ej. 20 req/min en memoria), límite de cuerpo HTTP (`32 KB`) y timeout estricto (`8 s` por proveedor LLM).
 
 ### B. Requisitos Técnicos No Funcionales (Auditoría Estática + Playwright)
-* **Secretos y `.env`:** `.env*` en `.gitignore` (excepto `.env.example`), cero keys hardcodeadas, llaves exclusivamente en servidor (`process.env.GEMINI_API_KEY`, `process.env.GROQ_API_KEY`), nunca `NEXT_PUBLIC_*`.
+* **Secretos y `.env`:** `.env*` en `.gitignore` (excepto `.env.example`), cero keys hardcodeadas, llaves exclusivamente en servidor (`process.env.GEMINI_API_KEY`, `process.env.OPENROUTER_API_KEY`), nunca `NEXT_PUBLIC_*`.
 * **Anti-XSS / Anti-Injection:** Cero `dangerouslySetInnerHTML`, cero `innerHTML`, cero `eval()` / `execSync()`.
 * **Cabeceras HTTP de Seguridad (en `next.config` y `/api/*`):** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` en API, sin `Access-Control-Allow-Origin: *`.
 * **Accesibilidad DOM (Playwright):** `<html lang="es">`, `<meta name="viewport">`, `<header>`/`<nav>` semántico, un `<h1>` único, 100% de `input`/`textarea`/`select` con `<label>` o `aria-label`, 100% de `<img>` con `alt`, `favicon` válido, cero `console.error`, cero `pageerror` y cero HTTP ≥ 400.
@@ -191,7 +192,7 @@ Para cada carrera `c` del CSV oficial:
 ```json
 {
   "estado": "ok | modo_calma | crisis_derivacion",
-  "proveedorUsado": "gemini | groq | determinista",
+  "proveedorUsado": "gemini | openrouter | determinista",
   "piiRedactado": false,
   "resumenPerfil": {
     "ejesDominantes": ["S", "A", "E"],

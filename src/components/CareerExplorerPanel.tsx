@@ -211,7 +211,7 @@ export function CareerExplorerPanel({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Busca carrera o interés (ej. software, salud, diseño, negocios)..."
-                  className="min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2 pr-10 pl-11 text-base text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0B1B3A] focus:bg-white focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] py-2 pr-10 pl-11 text-base text-[#0F172A] placeholder:text-[#475569] focus:border-[#0B1B3A] focus:bg-white focus:outline-none"
                 />
                 {query && (
                   <button

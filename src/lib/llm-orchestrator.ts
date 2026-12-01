@@ -2,6 +2,8 @@ import crypto from "crypto";
 import { LlmNarrativeSchema, type LlmNarrative, type OrientarInput, type OrientarResponse } from "./schemas";
 import { runDeterministicCounselor } from "./scoring-engine";
 import { isNarrativeEthicallySafe, wrapUntrustedUserText } from "./security";
+import { resolveFreeOpenRouterModel } from "./openrouter-model-policy";
+import { resolveGeminiFreeModelCandidates } from "./gemini-model-policy";
 
 const PROVIDER_TIMEOUT_MS = 6000;
 const RESPONSE_CACHE = new Map<string, { value: OrientarResponse; expiresAt: number }>();
@@ -91,37 +93,46 @@ async function callGeminiProvider(systemPrompt: string, userPrompt: string): Pro
   const apiKey = process.env.GEMINI_API_KEY;
   if (!isValidConfiguredKey(apiKey)) return null;
 
-  const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent`;
+  const models = resolveGeminiFreeModelCandidates(process.env.GEMINI_MODEL);
 
-  const res = await fetchWithTimeout(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey.trim(),
-    },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        maxOutputTokens: 900,
-        responseMimeType: "application/json",
-      },
-    }),
-  });
+  for (const model of models) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent`;
 
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) return null;
+      const res = await fetchWithTimeout(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey.trim(),
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            temperature: 0.35,
+            maxOutputTokens: 900,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
 
-  const parsed = LlmNarrativeSchema.safeParse(parseJsonObjectSafe(text));
-  return parsed.success ? parsed.data : null;
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+      };
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) continue;
+
+      const parsed = LlmNarrativeSchema.safeParse(parseJsonObjectSafe(text));
+      if (parsed.success) return parsed.data;
+    } catch {
+      // Probar siguiente modelo gratuito estable de Gemini
+    }
+  }
+
+  return null;
 }
 
 async function callOpenAiCompatibleProvider(
@@ -168,28 +179,22 @@ async function callOpenRouterProvider(
 ): Promise<LlmNarrative | null> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!isValidConfiguredKey(apiKey)) return null;
-  const primaryModel = (process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free").trim();
-  const modelsToTry =
-    primaryModel === "google/gemini-2.5-flash-lite"
-      ? [primaryModel]
-      : [primaryModel, "google/gemini-2.5-flash-lite"];
+  const model = resolveFreeOpenRouterModel(process.env.OPENROUTER_MODEL);
+  if (!model) return null;
 
-  for (const model of modelsToTry) {
-    try {
-      const out = await callOpenAiCompatibleProvider(
-        "https://openrouter.ai/api/v1/chat/completions",
-        apiKey.trim(),
-        model,
-        systemPrompt,
-        userPrompt,
-        { "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026" }
-      );
-      if (out) return out;
-    } catch {
-      // Intentar siguiente modelo en OpenRouter
-    }
+  try {
+    return await callOpenAiCompatibleProvider(
+      "https://openrouter.ai/api/v1/chat/completions",
+      apiKey.trim(),
+      model,
+      systemPrompt,
+      userPrompt,
+      { "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026" }
+    );
+  } catch {
+    // No paid fallback: let the deterministic response handle the failure.
+    return null;
   }
-  return null;
 }
 
 function mergeValidatedLlmNarrative(

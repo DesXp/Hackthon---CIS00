@@ -17,6 +17,8 @@ import {
 } from "@/lib/data-loader";
 import { getCareerCostInfo, getCareerSalaryRange } from "@/lib/career-ui-meta";
 import type { CareerCsvRow, CareerEnrichment, CareerId } from "@/lib/schemas";
+import { resolveFreeOpenRouterModel } from "@/lib/openrouter-model-policy";
+import { resolveGeminiFreeModelCandidates } from "@/lib/gemini-model-policy";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TURNS_PER_SESSION = 15;
@@ -213,49 +215,46 @@ async function tryLlmGroundedChatReply(params: {
     return true;
   };
 
-  // 1. Proveedor primario: Google Gemini API
+  // 1. Proveedor primario: Google Gemini API (con 2.º modelo gratuito estable ante 429/503)
   if (isValidConfiguredKey(geminiKey)) {
-    try {
-      const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": geminiKey.trim(),
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-            generationConfig: { temperature: 0.35, maxOutputTokens: 280 },
-          }),
-          signal: AbortSignal.timeout(6500),
+    const models = resolveGeminiFreeModelCandidates(process.env.GEMINI_MODEL);
+    for (const model of models) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": geminiKey.trim(),
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig: { temperature: 0.35, maxOutputTokens: 280 },
+            }),
+            signal: AbortSignal.timeout(6500),
+          }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            candidates?: { content?: { parts?: { text?: string }[] } }[];
+          };
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (text && isGrounded(text)) {
+            return { reply: text, provider: "gemini" };
+          }
         }
-      );
-      if (res.ok) {
-        const data = (await res.json()) as {
-          candidates?: { content?: { parts?: { text?: string }[] } }[];
-        };
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text && isGrounded(text)) {
-          return { reply: text, provider: "gemini" };
-        }
+      } catch {
+        // Probar siguiente modelo gratuito de Gemini o caer a OpenRouter
       }
-    } catch {
-      // Fallback automático a OpenRouter
     }
   }
 
-  // 2. Respaldo automático: OpenRouter (con límite de gasto en cuenta)
+  // 2. Respaldo gratuito: OpenRouter free router o un ID explícito :free
   if (isValidConfiguredKey(openRouterKey)) {
-    const primaryOrModel = (process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free").trim();
-    const modelsToTry =
-      primaryOrModel === "google/gemini-2.5-flash-lite"
-        ? [primaryOrModel]
-        : [primaryOrModel, "google/gemini-2.5-flash-lite"];
-
-    for (const model of modelsToTry) {
+    const model = resolveFreeOpenRouterModel(process.env.OPENROUTER_MODEL);
+    if (model) {
       try {
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
@@ -285,7 +284,7 @@ async function tryLlmGroundedChatReply(params: {
           }
         }
       } catch {
-        // Intentar siguiente modelo o caer al respaldo determinista CSV
+        // No paid fallback: let the deterministic response handle the failure.
       }
     }
   }

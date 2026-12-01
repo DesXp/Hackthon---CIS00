@@ -9,9 +9,6 @@ export async function GET() {
     gemini: Boolean(
       process.env.GEMINI_API_KEY && !/your_|dummy/i.test(process.env.GEMINI_API_KEY)
     ),
-    groq: Boolean(
-      process.env.GROQ_API_KEY && !/your_|dummy/i.test(process.env.GROQ_API_KEY)
-    ),
     openrouter: Boolean(
       process.env.OPENROUTER_API_KEY &&
         !/your_|dummy/i.test(process.env.OPENROUTER_API_KEY)

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import React from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   Building2,
@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { AnimatedCounter } from "@/components/rumbo/AnimatedCounter";
 import { LandingCareerCarousel } from "@/components/rumbo/LandingCareerCarousel";
 import { HeroVisualShowcase } from "@/components/rumbo/HeroVisualShowcase";
+import { LandingSectionNav } from "@/components/rumbo/LandingSectionNav";
+import { LandingEvidenceFaq } from "@/components/rumbo/LandingEvidenceFaq";
 import type { CatalogExplorerItem } from "@/components/CareerExplorerPanel";
 
 export type AudienceMode = "estudiante" | "familia";
@@ -83,20 +85,16 @@ export function LandingHero({
   onStartExploration,
   onOpenExplorer,
 }: LandingHeroProps) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <div className="no-print">
-      <nav aria-label="Secciones de esta página" className="fixed left-3 top-1/2 z-20 hidden -translate-y-1/2 2xl:block">
-        <div className="flex flex-col gap-1 rounded-2xl border border-[#E2E8F0] bg-white/95 p-2 shadow-lg backdrop-blur">
-          {[ ["#inicio", "Inicio"], ["#catalogo", "Carreras"], ["#como-funciona", "Cómo funciona"], ["#para-familias", "Familias"], ["#evidencia", "Estudios y FAQ"] ].map(([href, label]) => (
-            <a key={href} href={href} className="rounded-xl px-3 py-2 text-xs font-bold text-[#475569] hover:bg-[#EEF2F8] hover:text-[#0B1B3A] focus-visible:outline-2 focus-visible:outline-[#1D4ED8]">{label}</a>
-          ))}
-        </div>
-      </nav>
+      <LandingSectionNav />
       {/* BANDA 1: HERO DINÁMICO OSCURO (#0B1B3A) CON RETRATO DOCUMENTAL PERUANO */}
       <section
         id="inicio"
         aria-label="Presentación principal de Rumbo Vocacional"
-        className="relative overflow-hidden bg-gradient-to-br from-[#060E20] via-[#0B1B3A] to-[#142952] text-white"
+        className="relative scroll-mt-20 overflow-hidden bg-gradient-to-br from-[#060E20] via-[#0B1B3A] to-[#142952] text-white"
       >
         <div
           aria-hidden="true"
@@ -157,13 +155,12 @@ export function LandingHero({
               })}
             </div>
 
-            <AnimatePresence mode="wait">
+            <div className="min-h-[210px] sm:min-h-[255px]">
               <motion.div
                 key={audience}
-                initial={{ opacity: 0, y: 10 }}
+                initial={reduceMotion ? false : { opacity: 0.45, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.24, ease: [0.19, 1, 0.22, 1] }}
+                transition={{ duration: 0.16, ease: [0.19, 1, 0.22, 1] }}
               >
                 <h1 className="mt-7 max-w-2xl text-[38px] font-extrabold leading-[1.08] tracking-tight text-white sm:text-[50px] lg:text-[56px]">
                   {audience === "estudiante"
@@ -177,7 +174,7 @@ export function LandingHero({
                     : `Compara carreras técnicas de 3 años y universitarias: ${publicCareersCount} de ${totalCareers} opciones tienen pensión S/ 0 en universidades o institutos públicos.`}
                 </p>
               </motion.div>
-            </AnimatePresence>
+            </div>
 
             <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
               <Button
@@ -227,31 +224,6 @@ export function LandingHero({
             publicCareersCount={publicCareersCount}
             totalCareers={totalCareers}
           />
-        </div>
-      </section>
-
-      <section id="evidencia" aria-labelledby="evidencia-title" className="scroll-mt-24 bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <div className="max-w-3xl">
-            <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#B83B0B]">Evidencia y transparencia</span>
-            <h2 id="evidencia-title" className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1B3A]">¿Cómo construimos estas rutas?</h2>
-            <p className="mt-3 text-base leading-relaxed text-[#475569]">Combinamos el catálogo oficial de 40 carreras, situaciones breves de exploración y evidencia revisada por el equipo. El resultado es una hipótesis para conversar, no un diagnóstico ni una decisión por ti.</p>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <article className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5"><h3 className="font-bold text-[#0B1B3A]">Datos de carreras</h3><p className="mt-2 text-sm leading-relaxed text-[#475569]">Duración y pensiones se consultan desde el catálogo oficial del proyecto. No se modifican esos datos al redactar con IA.</p></article>
-            <article className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5"><h3 className="font-bold text-[#0B1B3A]">Método vocacional</h3><p className="mt-2 text-sm leading-relaxed text-[#475569]">La exploración usa situaciones de elección, autoeficacia y un horizonte cercano. Cada ruta muestra qué respuestas contribuyeron a sugerirla.</p></article>
-            <article className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5"><h3 className="font-bold text-[#0B1B3A]">Límites claros</h3><p className="mt-2 text-sm leading-relaxed text-[#475569]">La investigación incluye estudios y referencias de distintos contextos; no presentamos muestras pequeñas o cifras no verificadas como estadísticas representativas de escolares peruanos.</p></article>
-          </div>
-          <div id="preguntas-frecuentes" className="mt-12 scroll-mt-24">
-            <h2 className="text-2xl font-extrabold text-[#0B1B3A]">Preguntas frecuentes</h2>
-            <div className="mt-4 divide-y divide-[#E2E8F0] border-y border-[#E2E8F0]">
-              <details className="py-4"><summary className="cursor-pointer font-bold text-[#0B1B3A]">¿Rumbo decide qué debo estudiar?</summary><p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">No. Presenta tres opciones para explorar y conversar. La decisión sigue siendo tuya y puedes contrastarla con orientadores, docentes y personas que trabajen en esas áreas.</p></details>
-              <details className="py-4"><summary className="cursor-pointer font-bold text-[#0B1B3A]">¿La IA inventa carreras o costos?</summary><p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">El motor selecciona opciones del catálogo del proyecto; la IA ayuda a explicar. Si su respuesta no pasa las validaciones, se usa una explicación determinista. Verifica siempre costos y requisitos con la institución.</p></details>
-              <details className="py-4"><summary className="cursor-pointer font-bold text-[#0B1B3A]">¿Guardan mis datos personales?</summary><p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">No necesitas crear cuenta ni escribir tu nombre. Evita incluir datos personales en texto libre; la app intenta redactar algunos identificadores antes de consultar servicios de IA.</p></details>
-              <details className="py-4"><summary className="cursor-pointer font-bold text-[#0B1B3A]">¿Las pensiones y sueldos son iguales en todas partes?</summary><p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#475569]">No. Son datos referenciales del catálogo y pueden variar por institución, sede, año y situación laboral. Confirma las condiciones directamente con fuentes oficiales.</p></details>
-            </div>
-            <p className="mt-4 text-xs text-[#64748B]">El detalle metodológico y la bibliografía están en <code>docs/evidencia-investigacion.md</code>. Los porcentajes requieren fuente primaria y contexto antes de mostrarse como dato público.</p>
-          </div>
         </div>
       </section>
 
@@ -305,7 +277,7 @@ export function LandingHero({
       <section
         id="como-funciona"
         aria-label="Cómo funciona Rumbo en 3 pasos"
-        className="w-full bg-gradient-to-b from-[#F1F5F9] via-white to-[#F1F5F9] py-20 sm:py-24"
+        className="w-full scroll-mt-24 bg-gradient-to-b from-[#F1F5F9] via-white to-[#F1F5F9] py-20 sm:py-24"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto mb-14 max-w-3xl text-center">
@@ -364,7 +336,9 @@ export function LandingHero({
               <img
                 src="/images/stitch/hero-students-lab.png"
                 alt="Estudiantes de secundaria en Perú colaborando con cuadernos y tablet en aula moderna"
-                className="h-64 w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-72"
+                loading="lazy"
+                decoding="async"
+                className="h-64 w-full object-cover lg:h-72"
               />
             </div>
             <div className="flex flex-col items-start lg:w-1/2">
@@ -375,10 +349,11 @@ export function LandingHero({
                 Pensado para responder las dudas reales de 4.º y 5.º de secundaria
               </h3>
               <p className="mb-5 text-base leading-relaxed text-[#475569]">
-                En Perú, el 91% de escolares aspira a educación superior, pero el
-                39% aún no tiene claridad vocacional y más de la mitad abandona por
-                barreras económicas (OCDE / BID). Rumbo acerca datos claros sobre
-                carreras técnicas y universitarias antes de decidir.
+                Estudios regionales de OCDE y BID advierten que la mayoría de
+                escolares aspira a educación superior, pero muchos deciden con
+                poca información vocacional o enfrentan barreras económicas.
+                Rumbo acerca datos claros sobre carreras técnicas y universitarias
+                antes de decidir.
               </p>
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0FDF4] text-sm font-extrabold text-[#15803D]">
@@ -398,7 +373,7 @@ export function LandingHero({
       <section
         id="para-familias"
         aria-label="Modo Familia con costos en soles"
-        className="relative overflow-hidden bg-gradient-to-br from-[#060F22] via-[#0B1B3A] to-[#152E5D] py-20 text-white sm:py-24"
+        className="relative scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#060F22] via-[#0B1B3A] to-[#152E5D] py-20 text-white sm:py-24"
       >
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-12 max-w-3xl">
@@ -418,18 +393,21 @@ export function LandingHero({
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Foto documental familia peruana */}
             <div className="flex flex-col lg:col-span-6">
-              <div className="group relative overflow-hidden rounded-[20px] border border-white/20 shadow-2xl">
+              <div className="relative overflow-hidden rounded-[20px] border border-white/20 shadow-2xl">
                 <img
                   src="/images/stitch/family-table.png"
                   alt="Familia peruana conversando en la mesa de su casa sobre opciones de carrera con una laptop y cuaderno"
-                  className="h-80 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-96"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-80 w-full object-cover sm:h-96"
                 />
                 <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#071228]/90 via-[#071228]/20 to-transparent p-5">
                   <div className="rounded-xl border border-white/15 bg-black/60 p-4 backdrop-blur-md">
                     <p className="text-sm font-medium leading-relaxed text-[#F1F5F9]">
-                      En Perú, el 65% de la demanda laboral busca perfiles técnicos
-                      y 33 de las 40 carreras del catálogo cuentan con opción
-                      pública gratuita (S/ 0).
+                      En este catálogo oficial, {publicCareersCount} de las{" "}
+                      {totalCareers} carreras cuentan con opción pública gratuita
+                      (S/ 0), incluyendo rutas técnicas de 3 años de alta demanda
+                      en el país.
                     </p>
                     <p className="mt-1.5 text-xs font-bold text-[#86EFAC]">
                       Datos oficiales: MINEDU · MTPE · SUNEDU
@@ -559,6 +537,9 @@ export function LandingHero({
           </div>
         </div>
       </section>
+
+      {/* BANDA 5: EVIDENCIA, TRANSPARENCIA Y PREGUNTAS FRECUENTES */}
+      <LandingEvidenceFaq />
 
       {/* BANNER CTA DE CIERRE */}
       <section

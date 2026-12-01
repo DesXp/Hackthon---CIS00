@@ -130,8 +130,8 @@ export function CatalogCompareGrid({
                   <Clock className="h-4 w-4 text-[#0B1B3A]" aria-hidden="true" />
                   <span>Duración oficial: estudio vs. ingresos (8 años)</span>
                 </h3>
-                <p className="text-xs text-[#64748B]">
-                  Calculado directamente con los años oficiales del catálogo CSV (sin proyecciones inventadas).
+                <p className="text-xs text-[#475569]">
+                  Calculado directamente con los años del catálogo oficial (sin proyecciones inventadas).
                 </p>
               </div>
               <div className="flex items-center gap-3 text-xs font-semibold">
@@ -184,7 +184,7 @@ export function CatalogCompareGrid({
                   <Wallet className="h-4 w-4 text-[#F25C1F]" aria-hidden="true" />
                   <span>Sueldo inicial vs. Pensión ref. (S/ por mes)</span>
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   Estimación referencial del equipo (validar en MTPE Mi Carrera) vs. CSV.
                 </p>
               </div>
@@ -235,7 +235,7 @@ export function CatalogCompareGrid({
                 <div className="flex items-start justify-between gap-2 bg-[#0B1B3A] p-5 text-white">
                   <div className="min-w-0">
                     <span
-                      className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white"
+                      className="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold text-white"
                       style={{
                         backgroundColor:
                           idx === 0 ? "#16A34A" : idx === 1 ? "#F25C1F" : "#334155",
@@ -261,7 +261,7 @@ export function CatalogCompareGrid({
                   {/* Datos oficiales CSV + Sueldo */}
                   <dl className="space-y-2 rounded-xl bg-[#F8FAFC] p-3.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+                      <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
                         {isTech ? (
                           <Wrench className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
                         ) : (
@@ -275,7 +275,7 @@ export function CatalogCompareGrid({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+                      <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
                         <Wallet className="h-3.5 w-3.5 text-[#16A34A]" aria-hidden="true" />
                         <span>Costo ref.</span>
                       </dt>
@@ -289,7 +289,7 @@ export function CatalogCompareGrid({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <dt className="flex items-center gap-1.5 font-medium text-[#64748B]">
+                      <dt className="flex items-center gap-1.5 font-medium text-[#475569]">
                         <Clock className="h-3.5 w-3.5 text-[#F25C1F]" aria-hidden="true" />
                         <span>Sueldo inicial*</span>
                       </dt>
@@ -301,7 +301,7 @@ export function CatalogCompareGrid({
 
                   {/* Un día real */}
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#475569]">
                       Cómo es un día real
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#334155]">
@@ -318,14 +318,14 @@ export function CatalogCompareGrid({
                     <p className="mt-1 text-xs font-semibold text-[#15803D]">
                       {market.demandaNivel}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-[#64748B]">
+                    <p className="mt-0.5 text-xs text-[#475569]">
                       Fuente: {market.fuenteDemanda}
                     </p>
                   </div>
 
                   {/* Proyectos típicos */}
                   <div>
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#64748B]">
+                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#475569]">
                       <FolderKanban className="h-3.5 w-3.5 text-[#0B1B3A]" aria-hidden="true" />
                       <span>Proyectos que harás</span>
                     </p>

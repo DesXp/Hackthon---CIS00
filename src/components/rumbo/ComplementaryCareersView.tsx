@@ -91,7 +91,7 @@ export function ComplementaryCareersView({
                   <p className="mt-1 text-[#166534]">{item.articulacionRecomendada}</p>
                 </div>
 
-                <div className="flex items-center gap-1.5 border-t border-[#E2E8F0] pt-2.5 text-[11px] text-[#64748B]">
+                <div className="flex items-center gap-1.5 border-t border-[#E2E8F0] pt-2.5 text-xs text-[#475569]">
                   <BookOpenCheck className="h-3.5 w-3.5 shrink-0 text-[#0B1B3A]" />
                   <span>Fuente: {item.fuenteOficial}</span>
                 </div>

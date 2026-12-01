@@ -30,7 +30,7 @@ export function SiteFooter({
               <span className="text-base font-extrabold text-white">
                 Rumbo Perú
               </span>
-              <span className="rounded-full bg-[#16A34A]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#86EFAC]">
+              <span className="rounded-full bg-[#16A34A]/20 px-2.5 py-0.5 text-xs font-bold text-[#86EFAC]">
                 100% Gratuito
               </span>
             </div>
@@ -38,7 +38,7 @@ export function SiteFooter({
               Orientación vocacional libre de presión para estudiantes de
               secundaria y sus familias en todo el Perú. Sin registro ni barreras.
             </p>
-            <p className="max-w-lg text-xs leading-relaxed text-[#94A3B8]">
+            <p className="max-w-lg text-xs leading-relaxed text-[#CBD5E1]">
               Información basada en fuentes oficiales abiertas del Ministerio de
               Educación (MINEDU), SUNEDU y MTPE. Apoyo y orientación emocional gratuita en Perú:{" "}
               <strong className="text-white">Línea 113 op. 5 (MINSA)</strong>.
@@ -87,7 +87,7 @@ export function SiteFooter({
             <div className="flex flex-col items-start gap-2.5">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#CBD5E1]">
                 <ShieldCheck className="h-4 w-4 text-[#86EFAC]" aria-hidden="true" />
-                Zero-PII · Sin registro
+                Sin datos personales · Sin registro
               </span>
               <button
                 type="button"
@@ -105,7 +105,7 @@ export function SiteFooter({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#94A3B8]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#CBD5E1]">
           <p>
             © Rumbo Perú · Orientación vocacional basada en evidencia (RIASEC + SCCT).
           </p>

@@ -74,7 +74,7 @@ export function RumboGuideCompanion({
                 type="button"
                 aria-label="Cerrar recomendación"
                 onClick={() => setHidden(true)}
-                className="cursor-pointer rounded-lg p-1 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+                className="cursor-pointer rounded-lg p-1 text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
               >
                 <X className="h-4 w-4" />
               </button>

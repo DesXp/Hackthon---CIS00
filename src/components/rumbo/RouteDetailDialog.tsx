@@ -32,17 +32,20 @@ import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/rumbo/StatChip";
 import { CareerAreaIcon } from "@/components/rumbo/CareerAreaIcon";
 import { ModularPathTimeline } from "@/components/rumbo/ModularPathTimeline";
+import { InteractiveMicroChallenge } from "@/components/rumbo/InteractiveMicroChallenge";
 
 interface RouteDetailDialogProps {
   ruta: RutaRecomendada | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onChallengeTried?: (carreraId: string) => void;
 }
 
 export function RouteDetailDialog({
   ruta,
   open,
   onOpenChange,
+  onChallengeTried,
 }: RouteDetailDialogProps) {
   if (!ruta) return null;
 
@@ -193,15 +196,15 @@ export function RouteDetailDialog({
                 </ul>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-4">
-                <p className="font-bold text-[#0B1B3A]">
-                  Reto gratis ({ruta.radarIa.microReto7Dias.duracionHoras}):{" "}
-                  {ruta.radarIa.microReto7Dias.titulo}
-                </p>
-                <p className="mt-1.5 leading-relaxed text-[#0F172A]">
-                  {ruta.radarIa.microReto7Dias.pasos}
-                </p>
-              </div>
+              <InteractiveMicroChallenge
+                carreraId={ruta.carreraId}
+                careerName={c.nombre}
+                area={c.area}
+                titulo={ruta.radarIa.microReto7Dias.titulo}
+                duracionHoras={ruta.radarIa.microReto7Dias.duracionHoras}
+                pasos={ruta.radarIa.microReto7Dias.pasos}
+                onChallengeTried={onChallengeTried}
+              />
             </AccordionContent>
           </AccordionItem>
 

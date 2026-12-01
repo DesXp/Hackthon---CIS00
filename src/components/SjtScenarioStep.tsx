@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   CheckCircle2,
   Flame,
@@ -71,6 +72,7 @@ export function SjtScenarioStep<T extends string>({
   onResetSelection,
   liveConfirmationText,
 }: SjtScenarioStepProps<T>) {
+  const reduceMotion = useReducedMotion();
   const phase: "pick_best" | "pick_worst" | "done" = !best
     ? "pick_best"
     : !worst
@@ -79,8 +81,12 @@ export function SjtScenarioStep<T extends string>({
 
   return (
     <div className="space-y-4">
-      {/* Barra de fase compacta A -> B */}
-      <div
+      {/* Barra de fase compacta A -> B con transición elástica */}
+      <motion.div
+        key={phase}
+        initial={reduceMotion ? false : { opacity: 0.7, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.19, 1, 0.22, 1] }}
         role="status"
         aria-live="polite"
         className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold ${
@@ -139,7 +145,7 @@ export function SjtScenarioStep<T extends string>({
             <span>Reiniciar</span>
           </button>
         )}
-      </div>
+      </motion.div>
 
       {/* Grid ancho de 3 tarjetas con hover táctil claro y pista referencial */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -149,9 +155,20 @@ export function SjtScenarioStep<T extends string>({
           const meta = POLE_META[op.polo];
 
           return (
-            <div
+            <motion.div
               key={op.polo}
-              className={`group flex flex-col overflow-hidden rounded-[20px] border-2 border-b-4 transition-all duration-150 ${
+              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: !reduceMotion && isBest ? 1.015 : 1,
+              }}
+              transition={{
+                duration: 0.22,
+                delay: reduceMotion ? 0 : index * 0.05,
+                ease: [0.19, 1, 0.22, 1],
+              }}
+              className={`group flex flex-col overflow-hidden rounded-[20px] border-2 border-b-4 transition-colors duration-150 ${
                 isBest
                   ? "border-[#16A34A] border-b-[#15803D] bg-[#F0FDF4]/60 shadow-md ring-2 ring-[#16A34A]/20"
                   : isWorst
@@ -171,7 +188,7 @@ export function SjtScenarioStep<T extends string>({
                   <span className="absolute top-2.5 left-2.5 flex h-6 w-6 items-center justify-center rounded-md bg-[#0B1B3A]/85 text-xs font-extrabold text-white backdrop-blur-sm">
                     {index + 1}
                   </span>
-                  <span className="absolute bottom-2 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold text-[#0B1B3A] shadow-xs transition-colors group-hover:bg-[#0B1B3A] group-hover:text-white">
+                  <span className="absolute bottom-2 left-2.5 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-extrabold text-[#0B1B3A] shadow-xs transition-colors group-hover:bg-[#0B1B3A] group-hover:text-white">
                     {meta.hint}
                   </span>
                   {isBest && (
@@ -246,16 +263,24 @@ export function SjtScenarioStep<T extends string>({
                   )}
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
 
-      {liveConfirmationText && (
-        <div className="rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-3 text-sm text-[#0F172A]">
-          {liveConfirmationText}
-        </div>
-      )}
+      <AnimatePresence>
+        {liveConfirmationText && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="rounded-xl border border-[#16A34A]/30 bg-[#F0FDF4] px-4 py-3 text-sm text-[#0F172A]"
+          >
+            {liveConfirmationText}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -11,12 +11,17 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { OrientarResponse } from "@/lib/schemas";
+import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
 import type { ViewMode } from "@/components/rumbo/SiteNavbar";
 import { Trace, type TraceStep } from "@/components/ui/trace";
 import { sanitizePii } from "@/lib/security";
 import { useGuidanceContext } from "@/hooks/useGuidanceContext";
-import { ChatStarterPrompts } from "@/components/rumbo/ChatStarterPrompts";
+import {
+  ChatStarterPrompts,
+  getProactiveGreeting,
+  getSuggestedQuestions,
+} from "@/components/rumbo/ChatStarterPrompts";
+import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
 
 interface ChatMessage {
   id: string;
@@ -37,6 +42,7 @@ interface RumboAgentRailProps {
   onOpenChange: (open: boolean) => void;
   onNavigate: (mode: ViewMode) => void;
   onJumpToFamily: () => void;
+  onGenerateRoutes?: (payload: OrientarInput) => void;
 }
 
 interface SpeechRecognitionLike {
@@ -77,51 +83,6 @@ function sanitizeSavedMessages(value: unknown): ChatMessage[] {
     });
 }
 
-function getProactiveGreeting(viewMode: ViewMode, result: OrientarResponse | null): string {
-  if (viewMode === "results" && result && result.rutas.length > 0) {
-    const names = result.rutas.map((r) => r.datosOficialesCsv.nombre);
-    const list =
-      names.length >= 2
-        ? `${names[0]} y ${names[1]}`
-        : names[0] ?? "tus rutas sugeridas";
-    return `Veo tus 3 rutas sugeridas (incluyendo ${list}) desde ${result.resumenPerfil.ciudad} con presupuesto ref. S/ ${result.resumenPerfil.presupuestoMensual}/mes. ¿Quieres que te explique por qué encajan contigo o preparamos cómo conversarlo en casa?`;
-  }
-  if (viewMode === "catalog") {
-    return "Veo que estás explorando el catálogo oficial de 40 carreras en Perú. Pregúntame cuáles tienen opción pública S/ 0, cuáles duran 3 años o qué salidas laborales tienen.";
-  }
-  if (viewMode === "focus") {
-    return "Te acompaño en tu exploración paso a paso. Si tienes alguna duda o prefieres contarme qué te gusta en tus propias palabras, escríbeme o háblame aquí.";
-  }
-  return "Hola, soy Rumbo, tu Agente Orientador IA anclado a 40 carreras reales en Perú. ¿Qué duda sobre carreras, costos en soles o cómo hablarlo con tu familia quieres resolver hoy?";
-}
-
-function getSuggestedQuestions(viewMode: ViewMode, hasResult: boolean): string[] {
-  if (viewMode === "results" && hasResult) {
-    return [
-      "¿Por qué estas 3 carreras encajan conmigo?",
-      "¿Cuál me permite trabajar más rápido o tiene opción pública S/ 0?",
-      "¿Cómo le explico estas opciones a mis papás?",
-    ];
-  }
-  if (viewMode === "catalog") {
-    return [
-      "¿Qué carreras técnicas de 3 años tienen opción pública S/ 0?",
-      "¿Qué carreras de tecnología o ingeniería tienen mejor salida laboral?",
-    ];
-  }
-  if (viewMode === "focus") {
-    return [
-      "¿Puedo cambiar una respuesta si no me representa?",
-      "¿Qué significa que una actividad me dé energía?",
-      "¿Y si todavía no tengo una carrera en mente?",
-    ];
-  }
-  return [
-    "¿Cómo evita Rumbo inventar carreras o costos en soles?",
-    "¿Qué opciones públicas S/ 0 o carreras cortas de 3 años existen en Perú?",
-  ];
-}
-
 export function RumboAgentRail({
   viewMode,
   result,
@@ -130,6 +91,7 @@ export function RumboAgentRail({
   onOpenChange,
   onNavigate,
   onJumpToFamily,
+  onGenerateRoutes,
 }: RumboAgentRailProps) {
   const reduceMotion = useReducedMotion();
   const [input, setInput] = useState("");
@@ -372,7 +334,7 @@ export function RumboAgentRail({
                   <span>Rumbo</span>
                   <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
                 </p>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   Agente IA · historial local en este dispositivo
                 </p>
               </div>
@@ -463,7 +425,7 @@ export function RumboAgentRail({
                   >
                     {m.role === "agent" && m.motor && (
                       <span
-                        className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        className={`mb-1.5 inline-block rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider ${
                           m.motor === "gemini" || m.motor === "openrouter"
                             ? "bg-[#EEF2F8] text-[#0B1B3A]"
                             : m.motor === "circuit_breaker"
@@ -477,7 +439,7 @@ export function RumboAgentRail({
                             ? "Respuesta con IA · OpenRouter"
                             : m.motor === "circuit_breaker"
                               ? "Apoyo humano"
-                              : "Respaldo · Catálogo CSV"}
+                              : "Datos del catálogo oficial"}
                       </span>
                     )}
                     <p>{m.text}</p>
@@ -502,7 +464,7 @@ export function RumboAgentRail({
 
             {/* Bloque inferior estilo referencia: Preguntas sugeridas + CTA contextual + Input */}
             <div className="space-y-3 border-t border-[#F1F5F9] bg-white px-5 pt-3 pb-4">
-              <details className="group text-[11px] leading-relaxed text-[#64748B]">
+              <details className="group text-xs leading-relaxed text-[#475569]">
                 <summary className="w-fit cursor-pointer rounded-md py-1 font-semibold text-[#334155] underline decoration-[#94A3B8] underline-offset-2 hover:text-[#1D4ED8]">Privacidad y uso del chat</summary>
                 <p className="mt-1.5">No escribas tu nombre, DNI, colegio ni datos de otras personas. Si hay un proveedor de IA habilitado, tu pregunta puede enviarse para generar la respuesta; antes intentamos quitar algunos datos personales evidentes. El historial se guarda en este dispositivo y puedes borrarlo desde el chat. El código de recuperación conserva tus rutas, no la conversación.</p>
               </details>
@@ -513,6 +475,21 @@ export function RumboAgentRail({
                   onSelect={(question) => {
                     void sendQuestion(question);
                     if (question.toLowerCase().includes("papás")) onJumpToFamily();
+                  }}
+                />
+              )}
+
+              {onGenerateRoutes && (
+                <ChatQuickRouteCard
+                  userMessages={messages
+                    .filter((m) => m.role === "user")
+                    .map((m) => m.text)}
+                  disabled={loading}
+                  onGenerateRoutes={(payload) => {
+                    onGenerateRoutes(payload);
+                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                      onOpenChange(false);
+                    }
                   }}
                 />
               )}
@@ -560,7 +537,7 @@ export function RumboAgentRail({
                   className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
                     listening
                       ? "bg-[#F0FDF4] text-[#15803D]"
-                      : "text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0B1B3A]"
+                      : "text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0B1B3A]"
                   }`}
                 >
                   <Mic className="h-4 w-4" aria-hidden="true" />
@@ -575,7 +552,7 @@ export function RumboAgentRail({
                 </button>
               </form>
 
-              <p className="text-center text-[10px] leading-snug text-[#64748B]">
+              <p className="text-center text-xs leading-snug text-[#475569]">
                 Sin cuenta · evita compartir datos personales · respuestas basadas en Rumbo.
               </p>
             </div>

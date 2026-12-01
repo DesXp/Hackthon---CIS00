@@ -87,13 +87,32 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /¿Cómo construimos estas rutas\?/i })).toBeAttached();
     await expect(page.locator("#preguntas-frecuentes details")).toHaveCount(4);
+    await expect(page.locator("body")).not.toContainText("docs/evidencia-investigacion.md");
+
+    // Verificar orden visual correcto: Hero (#inicio) -> Cómo funciona -> Familias -> Evidencia
+    const sectionOrder = await page.evaluate(() => {
+      const ids = ["inicio", "como-funciona", "para-familias", "evidencia"];
+      return ids.map((id) => {
+        const el = document.getElementById(id);
+        return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : -1;
+      });
+    });
+    expect(sectionOrder[0]).toBeGreaterThanOrEqual(0);
+    expect(sectionOrder[1]).toBeGreaterThan(sectionOrder[0]);
+    expect(sectionOrder[2]).toBeGreaterThan(sectionOrder[1]);
+    expect(sectionOrder[3]).toBeGreaterThan(sectionOrder[2]);
+
     await page.getByText("Guías", { exact: true }).click();
     await page.getByRole("link", { name: "Estudios y método" }).click();
     await expect(page).toHaveURL(/#evidencia$/);
+    // El menú Guías debe cerrarse automáticamente tras elegir un enlace
+    await expect(page.getByRole("link", { name: "Estudios y método" })).toBeHidden();
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: /Abrir menú de navegación/i }).click();
+    await expect(page.getByRole("button", { name: /Borrar sesión/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Recuperar con código/i })).toBeVisible();
     await page.getByRole("link", { name: "Preguntas frecuentes" }).click();
     await expect(page).toHaveURL(/#preguntas-frecuentes$/);
   });
@@ -224,6 +243,15 @@ test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () 
       await page.getByRole("tab", { name: /Mi plan 7 días/i }).click();
       await assertNoHorizontalOverflow(page, `Resultados Plan 7 días ${vp.name}`);
     }
+
+    // Verificar que pulsar "Modo Familia" en el navbar desde Resultados abre la pestaña Modo Familia
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("tab", { name: /Tus 3 caminos/i }).click();
+    await page.locator("header").getByRole("button", { name: /^Modo Familia$/i }).click();
+    await expect(page.getByRole("tab", { name: /Modo Familia/i })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
 
     expect(consoleErrors).toEqual([]);
   });

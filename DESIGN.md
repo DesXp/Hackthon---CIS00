@@ -54,7 +54,7 @@ Toda la aplicación utiliza exclusivamente tres roles de color semántico más u
 ## 3. Tipografía, Escala y Geometría
 
 ### A. Tipografía
-* **Familia principal:** `Plus Jakarta Sans` (`next/font/google`), con respaldo en `Inter` y fuentes del sistema.
+* **Familia principal:** `Inter` auto-hospedado (`@fontsource/inter`, pesos `400–800`), con respaldo en fuentes del sistema para garantizar carga 100% offline y cero fallos de red en auditorios o colegios.
 * **Números y cifras oficiales:** Siempre aplicar clase Tailwind `tabular-nums` en montos en Soles (`S/`), años de duración y métricas para alineación visual perfecta.
 
 ### B. Escala Tipográfica

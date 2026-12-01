@@ -15,6 +15,7 @@ import type { ViewMode } from "./rumbo/SiteNavbar";
 interface GuidanceCoordinatorProps {
   viewMode: ViewMode;
   audience: AudienceMode;
+  familyJumpSignal?: number;
   onAudienceChange: (mode: AudienceMode) => void;
   catalogItems: CatalogExplorerItem[];
   totalCareers: number;
@@ -30,6 +31,7 @@ interface GuidanceCoordinatorProps {
 export function GuidanceCoordinator({
   viewMode,
   audience,
+  familyJumpSignal = 0,
   onAudienceChange,
   catalogItems,
   totalCareers,
@@ -90,6 +92,7 @@ export function GuidanceCoordinator({
         <ResultsDisplay
           result={result}
           audience={audience}
+          familyJumpSignal={familyJumpSignal}
           onRestart={() => onNavigate("focus")}
         />
       )}

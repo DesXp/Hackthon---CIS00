@@ -123,7 +123,7 @@ export function LoadingChecklist({ totalCareers }: LoadingChecklistProps) {
                       <RefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
                     </span>
                   ) : (
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#CBD5E1] bg-white text-xs font-bold text-[#64748B]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#CBD5E1] bg-white text-xs font-bold text-[#475569]">
                       {idx + 1}
                     </span>
                   )}
@@ -163,6 +163,8 @@ export function LoadingChecklist({ totalCareers }: LoadingChecklistProps) {
             <img
               src="/images/stitch/family-table.png"
               alt="Familia peruana conversando con calma sobre opciones de carrera"
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
             />
             <div

@@ -59,7 +59,7 @@ flowchart LR
   * **PII Shield Pre-LLM** + **Circuit-Breaker de crisis** (Línea 113 op. 5 / Línea 100) + **Rate limit** + **Zod**.
   * **Answer Piping:** cita explícitamente decisiones, presupuesto, ciudad y rol del usuario.
   * **3 modos en vivo:** (1) micro-reacciones empáticas + traductor de pasiones a carreras puente, (2) preguntas libres post-resultados ancladas 100% al catálogo oficial de 40 carreras (0% alucinación), y (3) **Co-piloto Modo Familia** (ensayo de objeciones reales + mensaje WhatsApp).
-  * **Cascada SLA con *Partial Success*:** `Gemini 3.5 Flash-Lite → Groq → OpenRouter → Determinista Local`.
+  * **Cascada con *Partial Success*:** Gemini → OpenRouter opcional → Determinista Local.
 * Crear `src/lib/session-storage.ts` (100% en cliente, Zero-PII):
   * Auto-guardado en `localStorage` con sanitización previa (`redactPii`) antes de escribir.
   * Exportación e importación validada con Zod de archivo `mi-avance-rumbo.json` (solo respuestas SJT, filtros, historial de chat sanitizado y rutas).

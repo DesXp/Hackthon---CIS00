@@ -223,7 +223,7 @@ export function CareerActionResources({
                     >
                       {step.title}
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-snug text-[#475569]">
+                    <span className="mt-0.5 block text-xs leading-snug text-[#475569]">
                       {step.desc}
                     </span>
                   </span>
@@ -257,7 +257,7 @@ export function CareerActionResources({
                     aria-hidden="true"
                   />
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-[#475569]">
+                <p className="mt-1 text-xs leading-snug text-[#475569]">
                   {link.desc}
                 </p>
               </a>

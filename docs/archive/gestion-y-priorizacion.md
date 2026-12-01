@@ -69,7 +69,7 @@ Para no perder tiempo creando cuentas externas ni dispersar la información, la 
 * [x] `[TECH-02]` **Benchmark Automatizado de los 10 Perfiles (`tests/eval_benchmark.test.ts`):** Suite Vitest (`npm test`) validando `P01`–`P10` y auditoría contrafactual (0% sesgo de género).
 * [x] `[TECH-03]` **Guardrails Anti-Alucinación:** Validación Zod + allowlist `C01`–`C40` garantizando 0 costos o carreras fuera del CSV oficial.
 * [x] `[TECH-04]` **Seguridad del Agente (OWASP LLM) y Privacidad Zero-PII (`src/lib/security.ts`):** PII Shield Pre-LLM, anti-*Prompt Injection*, *circuit-breaker* de crisis (Línea 113 / Línea 100), CSP y 0 `.env` expuestos.
-* [x] `[TECH-05]` **Resiliencia SLA Multi-Proveedor (`src/lib/llm-orchestrator.ts`):** Caché + cascada `Gemini 3.5 Flash-Lite → Groq → OpenRouter → Determinista Local`.
+* [x] `[TECH-05]` **Resiliencia Multi-Proveedor (`src/lib/llm-orchestrator.ts`):** Caché + proveedores LLM disponibles y fallback determinista local.
 
 ### ÉPICA 4: Cierre, Pitch y Entregables Oficiales (`[P0-Must]` — Hito: Mar 01 → Mié 02 16:00)
 * [ ] `[DELIV-01]` **Pruebas de Equipo y Pulido UX / Narrativa LLM en Producción (Vercel).**

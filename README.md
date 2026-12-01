@@ -31,7 +31,7 @@ flowchart LR
 
   subgraph SG3["3. Motor Neuro-Simbolico"]
     SCORE["Motor Determinista RIASEC + SCCT"]
-    LLM["Cascada SLA: Gemini / Groq / Local"]
+    LLM["Cascada: Gemini / OpenRouter / Local"]
     OUT["Validador Zod + Allowlist C01-C40"]
     SCORE --> OUT
     LLM --> OUT
@@ -72,7 +72,7 @@ npm run dev
 Abre `http://localhost:3000` en tu navegador. Puedes interactuar con el flujo vocacional completo o acceder a `/demo` para auditar los **10 perfiles oficiales de prueba (`P01`–`P10`)** en 1 clic.
 
 ### Variables de Entorno (Agente IA con Respaldo Determinista)
-**Por qué la solución necesita un Agente de IA (Arquitectura Neuro-Simbólica):** un motor matemático puro garantiza 0% de alucinación sobre las 40 carreras del CSV, pero no puede conversar ni traducir intereses libres de un joven de 16 años (*"me gusta crear videos o resolver problemas de mi barrio"*) a explicaciones empáticas para su familia. El **Agente IA** (`/api/orientar` y `/api/chat` con Gemini / Groq) redacta el *"por qué"* en lenguaje simple, arma guiones de conversación para WhatsApp y responde repreguntas en vivo dentro de un JSON cerrado validado contra el CSV. Si no hay llaves configuradas o hay caída de red, el motor determinista actúa como **respaldo SLA 100% operativo** (indicando explícitamente en la UI si respondió la IA o el catálogo):
+**Por qué la solución necesita un Agente de IA (Arquitectura Neuro-Simbólica):** un motor matemático puro garantiza 0% de alucinación sobre las 40 carreras del CSV, pero no puede conversar ni traducir intereses libres de un joven de 16 años (*"me gusta crear videos o resolver problemas de mi barrio"*) a explicaciones empáticas para su familia. El **Agente IA** (`/api/orientar` y `/api/chat` con Gemini / OpenRouter) redacta el *"por qué"* en lenguaje simple, arma guiones de conversación para WhatsApp y responde repreguntas en vivo dentro de un JSON cerrado validado contra el CSV. Si no hay llaves configuradas o hay caída de red, el motor determinista ofrece el flujo básico de orientación:
 
 ```bash
 cp .env.example .env.local
@@ -80,7 +80,6 @@ cp .env.example .env.local
 
 Configurar en `.env.local`:
 * `GEMINI_API_KEY`: Google Gemini Flash Lite (cuota gratuita).
-* `GROQ_API_KEY`: Inferencia Llama 3.3 de respaldo SLA.
 * `OPENROUTER_API_KEY`: respaldo usado por el orientador conversacional y `/api/chat`.
 * `SERVER_PEPPER` (opcional): secreto estable para proteger códigos de recuperación entre reinicios del servidor.
 
@@ -97,7 +96,7 @@ npm run test:e2e
 ```
 
 ### Despliegue (Vercel o AWS Amplify)
-1. **Vercel:** importa el repositorio y, en **Project → Settings → Environment Variables**, añade cada secreto (`GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` y, opcionalmente, `SERVER_PEPPER`) para los entornos **Production**, **Preview** o **Development** donde quieras habilitarlo. Añade también los valores de modelo si necesitas cambiar los predeterminados (`GEMINI_MODEL`, `OPENROUTER_MODEL`). Guarda y vuelve a desplegar para que las funciones usen los valores nuevos. No publiques los secretos en el repositorio ni los configures como variables `NEXT_PUBLIC_*`. En AWS Amplify se configuran como variables de entorno del entorno SSR. Si no se configura ningún proveedor, la aplicación responde con el motor determinista.
+1. **Vercel:** importa el repositorio y, en **Project → Settings → Environment Variables**, añade cada secreto (`GEMINI_API_KEY`, `OPENROUTER_API_KEY` y, opcionalmente, `SERVER_PEPPER`) para los entornos **Production**, **Preview** o **Development** donde quieras habilitarlo. Añade también los valores de modelo si necesitas cambiar los predeterminados (`GEMINI_MODEL`, `OPENROUTER_MODEL`). Guarda y vuelve a desplegar para que las funciones usen los valores nuevos. No publiques los secretos en el repositorio ni los configures como variables `NEXT_PUBLIC_*`. En AWS Amplify se configuran como variables de entorno del entorno SSR. Si no se configura ningún proveedor, la aplicación responde con el motor determinista.
 2. **Infraestructura AWS como código (listo para Fase 2):** en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se incluye la plantilla CloudFormation (DynamoDB Always-Free + IAM + AWS Budgets) para reemplazar el almacenamiento efímero en memoria en despliegues multi-instancia.
 
 ### Costos y escalabilidad (estimación inicial)

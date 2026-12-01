@@ -91,7 +91,7 @@ export function ModularPathTimeline({
               <p className="mt-0.5 text-xs leading-snug text-[#475569]">{s.subtitle}</p>
               {idx < 2 && (
                 <ArrowRight
-                  className="pointer-events-none absolute -right-2.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-[#64748B] sm:block"
+                  className="pointer-events-none absolute -right-2.5 top-1/2 hidden h-4 w-4 -translate-y-1/2 text-[#475569] sm:block"
                   aria-hidden="true"
                 />
               )}

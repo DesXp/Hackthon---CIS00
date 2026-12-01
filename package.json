@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "ui:guard": "node scripts/ui-guard.mjs && npm run typecheck && npm test"
+    "ui:guard": "node scripts/ui-guard.mjs && npm run typecheck && npm test",
+    "ui:audit:agy": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agy-ui-audit.ps1",
+    "ui:audit:agy:diff": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/agy-ui-audit.ps1 -DiffOnly"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

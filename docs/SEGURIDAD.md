@@ -37,8 +37,7 @@ Este archivo es una referencia para el equipo, mantenimiento y revisión del pro
 5. **Detector de alcance por patrones:** puede pasar por alto paráfrasis/obfuscación y rechazar preguntas legítimas parecidas. El harness de regresión cubre casos conocidos, no todo lenguaje posible.
 6. **Circuit-breaker de crisis por regex:** puede tener falsos positivos y falsos negativos; por ejemplo, algunas frases cotidianas pueden coincidir con patrones de abuso/autolesión. Requiere revisión cuidadosa y casos de regresión en español peruano.
 7. **Sin tope global de gasto ni CAPTCHA:** el rate limit actual no es un límite diario/global de consumo ni un servicio de mitigación de bots.
-8. **Cuotas y facturación no verificadas por `/api/health`:** la respuesta compartida el 1 dic 2026 indica `gemini: true`, `groq: false`, `openrouter: false`. Esto informa configuración aparente, no consumo, saldo, facturación o disponibilidad del proveedor.
-9. **Groq:** el endpoint de salud reconoce `GROQ_API_KEY`, pero la ruta `/api/chat` y `llm-orchestrator.ts` revisadas no la usan actualmente como proveedor de inferencia. No anunciar Groq como respaldo activo hasta implementarlo y probarlo.
+8. **Cuotas y facturación no verificadas por `/api/health`:** los booleanos de configuración solo reflejan si existe un valor que parece una clave; no informan consumo, saldo, facturación o disponibilidad del proveedor.
 
 ## Pruebas existentes y próximas pruebas
 

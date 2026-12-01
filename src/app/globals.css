@@ -110,17 +110,16 @@
   scrollbar-width: none;
 }
 
-/* Respetar preferencia de movimiento reducido */
+/* Respetar preferencia de movimiento reducido sin anular feedback de foco/estado */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+
+  .animate-spin,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
   }
 }
 
