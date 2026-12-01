@@ -16,7 +16,7 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#071228]/60 backdrop-blur-[2px]",
+      "fixed inset-0 z-[60] bg-[#071228]/60 backdrop-blur-[2px]",
       className
     )}
     {...props}
@@ -33,7 +33,7 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-50 max-h-[88vh] w-full overflow-y-auto rounded-t-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xl sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[20px] sm:p-8",
+        "fixed inset-x-0 bottom-0 z-[60] max-h-[88vh] w-full overflow-y-auto rounded-t-[24px] border border-[#E2E8F0] bg-white p-6 shadow-2xl sm:top-1/2 sm:right-auto sm:bottom-auto sm:left-1/2 sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[20px] sm:p-8",
         className
       )}
       {...props}
@@ -41,7 +41,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="Cerrar ventana"
-        className="absolute top-4 right-4 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#0B1B3A] hover:text-[#0F172A]"
+        className="absolute top-4 right-4 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] shadow-md transition-colors hover:border-[#0B1B3A] hover:text-[#0F172A]"
       >
         <X className="h-5 w-5" />
       </DialogPrimitive.Close>

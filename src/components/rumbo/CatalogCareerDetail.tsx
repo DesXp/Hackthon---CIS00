@@ -91,7 +91,7 @@ export function CatalogCareerDetail({
     >
       {/* Cabecera coloreada según el área profesional */}
       <div className={`${theme.headerBg} p-5 text-white sm:p-6`}>
-        <div className="flex flex-wrap items-start justify-between gap-4 pr-8">
+        <div className="flex flex-wrap items-start justify-between gap-4 pr-14">
           <div className="flex items-start gap-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white">
               <CareerAreaIcon area={c.area} className="h-6 w-6" />
