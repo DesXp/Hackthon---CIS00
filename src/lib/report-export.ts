@@ -1,6 +1,8 @@
 import type { OrientarResponse } from "./schemas";
 import { getCareerCostInfo, getCareerSalaryRange } from "./career-ui-meta";
 
+const APP_PUBLIC_URL = "https://rumbo-vocacional.vercel.app";
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
@@ -108,6 +110,7 @@ export function downloadHtmlReport(result: OrientarResponse): void {
     <footer>
       <p>${escapeHtml(result.avisoEtico)}</p>
       <p>*Sueldos referenciales iniciales MTPE Mi Carrera. Pensiones referenciales del catálogo oficial Manantial (40 carreras). Verifica siempre licenciamiento vigente en MINEDU y SUNEDU.</p>
+      <p>Rumbo Vocacional IA Perú (sin registro ni datos personales) · <a href="${APP_PUBLIC_URL}" style="color:#0B1B3A;">${APP_PUBLIC_URL}</a></p>
     </footer>
   </div>
 </body>

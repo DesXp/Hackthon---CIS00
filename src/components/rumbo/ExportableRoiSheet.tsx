@@ -49,6 +49,7 @@ export function ExportableRoiSheet({
       }),
       "",
       "Basado en catálogo oficial MINEDU / SUNEDU y sueldos referenciales MTPE.",
+      "Explora las 40 carreras en: https://rumbo-vocacional.vercel.app",
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));

@@ -1,6 +1,7 @@
 # Guía de Entrega Final — Video Demo (≤ 1 min) y Pitch PDF (≤ 7 láminas)
 
 > **Track:** IA & Educación · Manantial Tecnológico (HACK[CIS] UNI 2026)  
+> **App desplegada (producción):** [https://rumbo-vocacional.vercel.app](https://rumbo-vocacional.vercel.app) · **Modo Jurado (`/demo`):** [https://rumbo-vocacional.vercel.app/demo](https://rumbo-vocacional.vercel.app/demo)  
 > **Cierre de commits y entregas:** Miércoles 2 de diciembre de 2026, **4:00 p. m.** (hora Lima)  
 > **Portal de envío:** `hackcis.lat/equipos/mi-equipo` (todos los enlaces públicos, sin pedir permisos)
 
@@ -49,7 +50,7 @@ Diseñada directamente sobre ambas rúbricas (**Preselección 100 pts:** Prototi
   - **Hoy (Hackathon · Desplegado):** S/ 0 infraestructura objetivo (Vercel Hobby + cuotas gratuitas de IA + respaldo determinista local), código abierto bajo **licencia MIT**.
   - **Plan de migración futura para sostenibilidad (Fase 2 · aún no desplegado):** propuesta documentada en `docs/AWS-ARQUITECTURA-Y-COSTOS.md` e `infra/aws/` (CloudFormation + DynamoDB + IAM + AWS Budgets) para escalar en piloto real con colegios y Manantial (gobernanza cloud/FinOps) junto con validación de psicólogos educativos y fuentes oficiales (TUNI.PE, MINEDU, MTPE, PRONABEC).
 - **Lámina 7 · Cierre, Acceso Público y Llamado a la Acción (Presentación 15 pts / Pitch 5%):**
-  - QR + enlaces públicos verificados: App desplegada, `/demo` (`P01–P10`), Repositorio GitHub (Licencia MIT) y Video demo.
+  - QR + enlaces públicos verificados: App desplegada ([`rumbo-vocacional.vercel.app`](https://rumbo-vocacional.vercel.app)), [`/demo`](https://rumbo-vocacional.vercel.app/demo) (`P01–P10`), Repositorio GitHub (Licencia MIT) y Video demo.
   - Mensaje final: *"Rumbo orienta con datos reales y lenguaje simple para que cada joven y su familia decidan con libertad."*
 
 ---
@@ -59,7 +60,7 @@ Diseñada directamente sobre ambas rúbricas (**Preselección 100 pts:** Prototi
 - [x] Código actualizado, limpio y con licencia `MIT` en raíz (`LICENSE`).
 - [x] `data/raw/manantial-carreras.csv` (40 carreras) y `data/raw/manantial-perfiles.csv` (10 perfiles) intactos.
 - [x] `npm run ui:guard` y `npm run build` en verde sin errores.
-- [x] Cambios subidos a GitHub (`main`) y desplegados en Vercel.
+- [x] Cambios subidos a GitHub (`main`) y desplegados en Vercel ([`https://rumbo-vocacional.vercel.app`](https://rumbo-vocacional.vercel.app)).
 - [ ] Grabar video demo ≤ 1:00 min y verificar acceso público.
 - [ ] Exportar PDF ≤ 7 láminas de contenido (máx. 9 con carátula y cierre) y verificar acceso público.
 - [ ] Registrar enlaces en `hackcis.lat/equipos/mi-equipo`.

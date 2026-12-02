@@ -88,38 +88,40 @@ function desktopNavItemClass(
   active: boolean,
   tone: "navy" | "green" = "navy",
   compact = false,
-  useFallbackUnderline = true
+  useFallbackPill = true
 ) {
-  const base = `inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${
-    compact ? "px-2 py-1.5 text-xs" : "px-3 py-1.5 text-sm"
+  const base = `relative z-10 inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${
+    compact ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-1.5 text-sm"
   }`;
+
   if (tone === "green") {
-    const underline = useFallbackUnderline
-      ? " shadow-[inset_0_-2.5px_0_0_#16A34A]"
-      : "";
+    const fallbackBg = useFallbackPill
+      ? " bg-[#15803D] shadow-[0_2px_8px_-2px_rgba(21,128,61,0.35)]"
+      : " bg-transparent";
     return active
-      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D]${underline}`
-      : `${base} border-[#16A34A]/30 bg-[#F0FDF4]/50 text-[#15803D] hover:border-[#16A34A] hover:bg-[#F0FDF4]`;
+      ? `${base} text-white${fallbackBg}`
+      : `${base} text-[#15803D] hover:bg-[#DCFCE7]/85 hover:text-[#166534]`;
   }
-  const underline = useFallbackUnderline
-    ? " shadow-[inset_0_-2.5px_0_0_#F25C1F]"
-    : "";
+
+  const fallbackBg = useFallbackPill
+    ? " bg-[#0B1B3A] shadow-[0_2px_8px_-2px_rgba(11,27,58,0.28)]"
+    : " bg-transparent";
   return active
-    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A]${underline}`
-    : `${base} border-transparent text-[#475569] hover:border-[#CBD5E1] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]`;
+    ? `${base} text-white${fallbackBg}`
+    : `${base} text-[#475569] hover:bg-white/90 hover:text-[#0B1B3A]`;
 }
 
 function mobileNavItemClass(active: boolean, tone: "navy" | "green" = "navy") {
   const base =
-    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]";
+    "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]";
   if (tone === "green") {
     return active
-      ? `${base} border-[#16A34A] bg-[#F0FDF4] text-[#15803D]`
-      : `${base} border-[#16A34A]/25 bg-white text-[#15803D] hover:bg-[#F0FDF4]`;
+      ? `${base} bg-[#15803D] font-bold text-white shadow-[0_2px_8px_-2px_rgba(21,128,61,0.35)]`
+      : `${base} bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]`;
   }
   return active
-    ? `${base} border-[#0B1B3A] bg-[#EEF2F8] text-[#0B1B3A]`
-    : `${base} border-transparent text-[#334155] hover:border-[#E2E8F0] hover:bg-[#F8FAFC] hover:text-[#0B1B3A]`;
+    ? `${base} bg-[#0B1B3A] font-bold text-white shadow-[0_2px_8px_-2px_rgba(11,27,58,0.28)]`
+    : `${base} text-[#334155] hover:bg-[#F1F5F9] hover:text-[#0B1B3A]`;
 }
 
 export function SiteNavbar({
@@ -171,9 +173,8 @@ export function SiteNavbar({
         return;
       }
 
-      const inset = compact ? 6 : 8;
-      const nextLeft = activeEl.offsetLeft + inset;
-      const nextWidth = Math.max(activeEl.offsetWidth - inset * 2, 12);
+      const nextLeft = activeEl.offsetLeft;
+      const nextWidth = activeEl.offsetWidth;
 
       setIndicator((prev) => {
         if (
@@ -266,13 +267,31 @@ export function SiteNavbar({
           )}
         </div>
 
-        {/* Enlaces centrales consistentes en escritorio (>= 1024px) — nunca desaparecen entre vistas */}
+        {/* Enlaces centrales consistentes en escritorio (>= 1024px) — cápsula limpia con píldora activa deslizante */}
         <div
           ref={desktopNavRef}
-          className={`relative hidden items-center lg:flex ${
+          className={`relative hidden items-center rounded-full bg-[#F1F5F9]/90 p-1 ring-1 ring-[#E2E8F0] lg:flex ${
             compact ? "gap-0.5" : "gap-1"
           }`}
         >
+          {/* Píldora activa deslizante (sin bordes superpuestos ni línea inferior) */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-full motion-reduce:transition-none ${
+              activeDesktopKey === "results"
+                ? "bg-[#15803D] shadow-[0_2px_8px_-2px_rgba(21,128,61,0.35)]"
+                : "bg-[#0B1B3A] shadow-[0_2px_8px_-2px_rgba(11,27,58,0.28)]"
+            } ${
+              indicator.animate
+                ? "transition-[transform,width,opacity,background-color] duration-200 ease-[cubic-bezier(0.19,1,0.22,1)]"
+                : "transition-[opacity,background-color] duration-150 ease-out"
+            } ${indicator.visible && indicator.ready ? "opacity-100" : "opacity-0"}`}
+            style={{
+              transform: `translate3d(${indicator.left}px, 0, 0)`,
+              width: `${indicator.width}px`,
+            }}
+          />
+
           {LANDING_NAV_ITEMS.map(({ id, label }) => {
             const isActive = viewMode === "landing" && activeSection === id;
             return (
@@ -298,7 +317,7 @@ export function SiteNavbar({
 
           <span
             aria-hidden="true"
-            className={`h-5 w-px bg-[#CBD5E1] ${compact ? "mx-1" : "mx-1.5"}`}
+            className={`relative z-10 h-4 w-px bg-[#CBD5E1] ${compact ? "mx-1" : "mx-1.5"}`}
           />
 
           <button
@@ -338,22 +357,6 @@ export function SiteNavbar({
               <span>Mis resultados</span>
             </button>
           )}
-
-          {/* Indicador deslizante de sección/vista activa */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-[1px] left-0 h-[2.5px] rounded-full motion-reduce:transition-none ${
-              activeDesktopKey === "results" ? "bg-[#16A34A]" : "bg-[#F25C1F]"
-            } ${
-              indicator.animate
-                ? "transition-[transform,width,opacity,background-color] duration-200 ease-[cubic-bezier(0.19,1,0.22,1)]"
-                : "transition-[opacity,background-color] duration-150 ease-out"
-            } ${indicator.visible && indicator.ready ? "opacity-100" : "opacity-0"}`}
-            style={{
-              transform: `translate3d(${indicator.left}px, 0, 0)`,
-              width: `${indicator.width}px`,
-            }}
-          />
         </div>
 
         {/* Acción principal consistente + menú compacto */}
@@ -437,7 +440,7 @@ export function SiteNavbar({
                         <span className="inline-flex items-center gap-2.5">
                           <Icon
                             className={`h-4 w-4 ${
-                              isActive ? "text-[#F25C1F]" : "text-[#475569]"
+                              isActive ? "text-[#FDBA74]" : "text-[#475569]"
                             }`}
                             aria-hidden="true"
                           />
@@ -475,7 +478,7 @@ export function SiteNavbar({
                     <span className="inline-flex items-center gap-2.5">
                       <LayoutGrid
                         className={`h-4 w-4 ${
-                          viewMode === "catalog" ? "text-[#F25C1F]" : "text-[#0B1B3A]"
+                          viewMode === "catalog" ? "text-[#FDBA74]" : "text-[#0B1B3A]"
                         }`}
                         aria-hidden="true"
                       />
@@ -494,7 +497,12 @@ export function SiteNavbar({
                       className={mobileNavItemClass(viewMode === "results", "green")}
                     >
                       <span className="inline-flex items-center gap-2.5">
-                        <ListChecks className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+                        <ListChecks
+                          className={`h-4 w-4 ${
+                            viewMode === "results" ? "text-[#86EFAC]" : "text-[#16A34A]"
+                          }`}
+                          aria-hidden="true"
+                        />
                         <span>Mis resultados</span>
                       </span>
                     </button>

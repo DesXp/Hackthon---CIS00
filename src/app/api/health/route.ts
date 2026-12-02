@@ -1,5 +1,6 @@
 import { loadDemoProfiles, loadOfficialCareers } from "@/lib/data-loader";
 import { jsonApiResponse } from "@/lib/api-security";
+import { getLlmTelemetrySnapshot } from "@/lib/llm-telemetry";
 
 export async function GET() {
   const carreras = loadOfficialCareers();
@@ -22,6 +23,7 @@ export async function GET() {
       perfilesFicticios: perfiles.length,
       proveedoresDisponibles: configured,
       fallbackDeterminista: true,
+      telemetriaLlm: getLlmTelemetrySnapshot(),
     },
     200
   );

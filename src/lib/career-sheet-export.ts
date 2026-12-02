@@ -8,7 +8,7 @@ import {
 } from "@/lib/career-ui-meta";
 import { getCareerScorecard } from "@/lib/compare-metrics";
 
-const APP_PUBLIC_URL = "https://hackthon-cis-00.vercel.app";
+const APP_PUBLIC_URL = "https://rumbo-vocacional.vercel.app";
 
 function slugify(value: string): string {
   return value

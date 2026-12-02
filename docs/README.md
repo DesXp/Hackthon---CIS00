@@ -2,6 +2,8 @@
 
 Documentación consolidada y activa del proyecto **Rumbo Vocacional IA** para **HACK[CIS] UNI 2026 (Track IA & Educación · Manantial Tecnológico)**.
 
+> **Demo en vivo:** [https://rumbo-vocacional.vercel.app](https://rumbo-vocacional.vercel.app) · **Modo Jurado (`/demo`):** [https://rumbo-vocacional.vercel.app/demo](https://rumbo-vocacional.vercel.app/demo)
+
 ---
 
 ## 1. Documentos Activos (SSOT)

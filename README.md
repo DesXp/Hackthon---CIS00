@@ -2,6 +2,9 @@
 
 Proyecto desarrollado para el **Track IA & Educación** patrocinado por **Manantial Tecnológico** en la hackathon nacional **HACK[CIS] UNI 2026**.
 
+> **Demo en vivo (sin registro):** [https://rumbo-vocacional.vercel.app](https://rumbo-vocacional.vercel.app)  
+> **Modo Jurado (10 perfiles oficiales `P01–P10`):** [https://rumbo-vocacional.vercel.app/demo](https://rumbo-vocacional.vercel.app/demo)
+
 ## 🎯 Objetivo
 Un orientador vocacional neuro-simbólico, empático y explicable diseñado para estudiantes de **4.° y 5.° de secundaria (15 a 17 años) en Perú y sus familias**.
 * **Flujo guiado anti-ansiedad en 6 turnos (4–5 min):** combina micro-escenarios situacionales de elección forzada (*SJT Pick Best / Pick Worst*, `18REST-2`), **8 dominios de fortalezas aplicadas (`SCCT` / O\*NET)**, **8 dimensiones modernas de intereses (`SETPOINT`)**, horizonte cercano a 2 años (*EFT*), notas escolares MINEDU (`AD/A/B/C`) y realidad económica/regional.
@@ -110,6 +113,7 @@ npm run test:e2e
 ```
 
 ### Despliegue (Vercel o AWS Amplify)
+* **Producción actual (Vercel):** [https://rumbo-vocacional.vercel.app](https://rumbo-vocacional.vercel.app) (y evaluación de perfiles en [`/demo`](https://rumbo-vocacional.vercel.app/demo)).
 1. **Vercel:** importa el repositorio y, en **Project → Settings → Environment Variables**, añade cada secreto (`GEMINI_API_KEY`, `OPENROUTER_API_KEY` y, opcionalmente, `SERVER_PEPPER`) para los entornos **Production**, **Preview** o **Development** donde quieras habilitarlo. Añade también los valores de modelo si necesitas cambiar los predeterminados (`GEMINI_MODEL`, `OPENROUTER_MODEL`). Guarda y vuelve a desplegar para que las funciones usen los valores nuevos. No publiques los secretos en el repositorio ni los configures como variables `NEXT_PUBLIC_*`. En AWS Amplify se configuran como variables de entorno del entorno SSR. Si no se configura ningún proveedor, la aplicación responde con el motor determinista.
 2. **Infraestructura AWS como código (listo para Fase 2):** en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se incluye la plantilla CloudFormation (DynamoDB Always-Free + IAM + AWS Budgets) para reemplazar el almacenamiento efímero en memoria en despliegues multi-instancia.
 

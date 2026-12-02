@@ -19,6 +19,12 @@ import { resolveFreeOpenRouterModel } from "@/lib/openrouter-model-policy";
 import { resolveGeminiFreeModelCandidates } from "@/lib/gemini-model-policy";
 import { getCareerSalaryRange } from "@/lib/career-ui-meta";
 import {
+  classifyFetchError,
+  recordDeterministicFallback,
+  recordLlmFailure,
+  recordLlmSuccess,
+} from "@/lib/llm-telemetry";
+import {
   buildDeterministicChatReply,
   buildGroundedChatPrompts,
   selectRelevantCatalogCareers,
@@ -169,11 +175,40 @@ async function tryLlmGroundedChatReply(params: {
             candidates?: { content?: { parts?: { text?: string }[] } }[];
           };
           const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (text && isGrounded(text)) {
+          if (!text) {
+            recordLlmFailure({
+              provider: "gemini",
+              endpoint: "chat",
+              model,
+              reason: "empty_response",
+            });
+          } else if (!isGrounded(text)) {
+            recordLlmFailure({
+              provider: "gemini",
+              endpoint: "chat",
+              model,
+              reason: "guardrail_rejected",
+            });
+          } else {
+            recordLlmSuccess({ provider: "gemini", endpoint: "chat" });
             return { reply: text, provider: "gemini" };
           }
+        } else {
+          recordLlmFailure({
+            provider: "gemini",
+            endpoint: "chat",
+            model,
+            reason: "http_error",
+            statusCode: res.status,
+          });
         }
-      } catch {
+      } catch (err) {
+        recordLlmFailure({
+          provider: "gemini",
+          endpoint: "chat",
+          model,
+          reason: classifyFetchError(err),
+        });
         // Probar siguiente modelo gratuito de Gemini o caer a OpenRouter
       }
     }
@@ -189,6 +224,7 @@ async function tryLlmGroundedChatReply(params: {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${openRouterKey.trim()}`,
+            "HTTP-Referer": "https://rumbo-vocacional.vercel.app",
             "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026",
           },
           body: JSON.stringify({
@@ -207,11 +243,40 @@ async function tryLlmGroundedChatReply(params: {
             choices?: { message?: { content?: string } }[];
           };
           const text = data.choices?.[0]?.message?.content?.trim();
-          if (text && isGrounded(text)) {
+          if (!text) {
+            recordLlmFailure({
+              provider: "openrouter",
+              endpoint: "chat",
+              model,
+              reason: "empty_response",
+            });
+          } else if (!isGrounded(text)) {
+            recordLlmFailure({
+              provider: "openrouter",
+              endpoint: "chat",
+              model,
+              reason: "guardrail_rejected",
+            });
+          } else {
+            recordLlmSuccess({ provider: "openrouter", endpoint: "chat" });
             return { reply: text, provider: "openrouter" };
           }
+        } else {
+          recordLlmFailure({
+            provider: "openrouter",
+            endpoint: "chat",
+            model,
+            reason: "http_error",
+            statusCode: res.status,
+          });
         }
-      } catch {
+      } catch (err) {
+        recordLlmFailure({
+          provider: "openrouter",
+          endpoint: "chat",
+          model,
+          reason: classifyFetchError(err),
+        });
         // Sin respaldo pago: usar respuesta determinista anclada
       }
     }
@@ -464,6 +529,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 4. Respaldo determinista anclado (cero suposiciones)
+  recordDeterministicFallback({ endpoint: "chat" });
   const reply = buildDeterministicChatReply({
     question: pii.sanitizedText,
     viewMode,

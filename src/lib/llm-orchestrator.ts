@@ -4,6 +4,12 @@ import { runDeterministicCounselor } from "./scoring-engine";
 import { isNarrativeEthicallySafe, wrapUntrustedUserText } from "./security";
 import { resolveFreeOpenRouterModel } from "./openrouter-model-policy";
 import { resolveGeminiFreeModelCandidates } from "./gemini-model-policy";
+import {
+  classifyFetchError,
+  recordDeterministicFallback,
+  recordLlmFailure,
+  recordLlmSuccess,
+} from "./llm-telemetry";
 
 const PROVIDER_TIMEOUT_MS = 6000;
 const RESPONSE_CACHE = new Map<string, { value: OrientarResponse; expiresAt: number }>();
@@ -79,6 +85,33 @@ function parseJsonObjectSafe(rawText: string): unknown {
   return JSON.parse(trimmed);
 }
 
+function parseNarrativeWithTelemetry(
+  provider: "gemini" | "openrouter",
+  endpoint: "orientar",
+  model: string,
+  rawText: string | undefined
+): LlmNarrative | null {
+  if (!rawText) {
+    recordLlmFailure({ provider, endpoint, model, reason: "empty_response" });
+    return null;
+  }
+
+  let jsonOut: unknown;
+  try {
+    jsonOut = parseJsonObjectSafe(rawText);
+  } catch {
+    recordLlmFailure({ provider, endpoint, model, reason: "invalid_json" });
+    return null;
+  }
+
+  const parsed = LlmNarrativeSchema.safeParse(jsonOut);
+  if (!parsed.success) {
+    recordLlmFailure({ provider, endpoint, model, reason: "invalid_schema" });
+    return null;
+  }
+  return parsed.data;
+}
+
 async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
@@ -118,16 +151,29 @@ async function callGeminiProvider(systemPrompt: string, userPrompt: string): Pro
         }),
       });
 
-      if (!res.ok) continue;
+      if (!res.ok) {
+        recordLlmFailure({
+          provider: "gemini",
+          endpoint: "orientar",
+          model,
+          reason: "http_error",
+          statusCode: res.status,
+        });
+        continue;
+      }
       const data = (await res.json()) as {
         candidates?: { content?: { parts?: { text?: string }[] } }[];
       };
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) continue;
-
-      const parsed = LlmNarrativeSchema.safeParse(parseJsonObjectSafe(text));
-      if (parsed.success) return parsed.data;
-    } catch {
+      const parsed = parseNarrativeWithTelemetry("gemini", "orientar", model, text);
+      if (parsed) return parsed;
+    } catch (err) {
+      recordLlmFailure({
+        provider: "gemini",
+        endpoint: "orientar",
+        model,
+        reason: classifyFetchError(err),
+      });
       // Probar siguiente modelo gratuito estable de Gemini
     }
   }
@@ -162,15 +208,21 @@ async function callOpenAiCompatibleProvider(
     }),
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    recordLlmFailure({
+      provider: "openrouter",
+      endpoint: "orientar",
+      model,
+      reason: "http_error",
+      statusCode: res.status,
+    });
+    return null;
+  }
   const data = (await res.json()) as {
     choices?: { message?: { content?: string } }[];
   };
   const text = data.choices?.[0]?.message?.content;
-  if (!text) return null;
-
-  const parsed = LlmNarrativeSchema.safeParse(parseJsonObjectSafe(text));
-  return parsed.success ? parsed.data : null;
+  return parseNarrativeWithTelemetry("openrouter", "orientar", model, text);
 }
 
 async function callOpenRouterProvider(
@@ -189,9 +241,18 @@ async function callOpenRouterProvider(
       model,
       systemPrompt,
       userPrompt,
-      { "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026" }
+      {
+        "HTTP-Referer": "https://rumbo-vocacional.vercel.app",
+        "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026",
+      }
     );
-  } catch {
+  } catch (err) {
+    recordLlmFailure({
+      provider: "openrouter",
+      endpoint: "orientar",
+      model,
+      reason: classifyFetchError(err),
+    });
     // No paid fallback: let the deterministic response handle the failure.
     return null;
   }
@@ -288,13 +349,30 @@ export async function orchestrateGuidance(input: OrientarInput): Promise<Orienta
       if (llmOut) {
         const merged = mergeValidatedLlmNarrative(baseResponse, llmOut, step.name);
         if (merged) {
+          recordLlmSuccess({ provider: step.name, endpoint: "orientar" });
           finalResponse = merged;
           break;
         }
+        recordLlmFailure({
+          provider: step.name,
+          endpoint: "orientar",
+          model: "validated_merge",
+          reason: "guardrail_rejected",
+        });
       }
-    } catch {
+    } catch (err) {
+      recordLlmFailure({
+        provider: step.name,
+        endpoint: "orientar",
+        model: "cascade_step",
+        reason: classifyFetchError(err),
+      });
       // Fallo de red, timeout o 429/503 -> avanzar silenciosamente al siguiente nivel SLA
     }
+  }
+
+  if (finalResponse.proveedorUsado === "determinista") {
+    recordDeterministicFallback({ endpoint: "orientar" });
   }
 
   RESPONSE_CACHE.set(cacheKey, {
