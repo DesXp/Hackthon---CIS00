@@ -221,6 +221,103 @@ describe("API /api/chat — Seguridad, CORS, rate-limit, validación y resilienc
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("POST sigue un gusto nuevo aunque haya rutas anteriores de tecnología", async () => {
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+
+    const req = makeChatRequest({
+      ip: "198.51.100.21",
+      body: {
+        message: "me gusta el arte",
+        careerIds: ["C27", "C01", "C29"],
+        ejesEtiquetas: ["Tecnología"],
+        studentMemorySummary: "Intereses expresados: Diseño, arte y expresión",
+      },
+    });
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.reply).toMatch(/qué disfrutas más del arte/i);
+    expect(data.reply).not.toMatch(
+      /Desarrollo de Software|Ingeniería de Sistemas|Soporte de Tecnologías/i
+    );
+  });
+
+  it("POST descarta una respuesta de IA que ignore un gusto y recomiende carreras antiguas", async () => {
+    process.env.GEMINI_API_KEY = "AIzaSyFakeKeyForTestOnly123456";
+    const staleReply =
+      "Aquí tienes opciones: Desarrollo de Software, Ingeniería de Sistemas y Soporte de Tecnologías de la Información.";
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      new Response(
+        JSON.stringify({
+          candidates: [
+            { content: { parts: [{ text: staleReply }] } },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      )
+    );
+
+    const req = makeChatRequest({
+      ip: "198.51.100.24",
+      body: {
+        message: "me gusta el arte",
+        careerIds: ["C27", "C01", "C29"],
+        ejesEtiquetas: ["Tecnología"],
+        studentMemorySummary: "Intereses expresados: Diseño, arte y expresión",
+      },
+    });
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.motor).toBe("determinista_csv");
+    expect(data.reply).toMatch(/qué disfrutas más del arte/i);
+    expect(data.reply).not.toContain("Desarrollo de Software");
+  });
+
+  it("POST busca carreras según el interés reciente y omite las rutas técnicas antiguas", async () => {
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
+
+    const req = makeChatRequest({
+      ip: "198.51.100.22",
+      body: {
+        message: "¿Qué carreras podrían relacionarse con el arte?",
+        careerIds: ["C27", "C01", "C29"],
+        ejesEtiquetas: ["Tecnología"],
+        studentMemorySummary: "Intereses expresados: Diseño, arte y expresión",
+        history: [{ role: "user", text: "me gusta el arte" }],
+      },
+    });
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.reply).toContain("Diseño Gráfico");
+    expect(data.reply).not.toMatch(
+      /Desarrollo de Software|Ingeniería de Sistemas|Soporte de Tecnologías/i
+    );
+  });
+
+  it("POST explica con claridad que la demo no cubre consultas ajenas a orientación", async () => {
+    process.env.GEMINI_API_KEY = "AIzaSyFakeKeyForTestOnly123456";
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const req = makeChatRequest({
+      ip: "198.51.100.23",
+      body: { message: "Cuéntame un chiste" },
+    });
+
+    const res = await POST(req);
+    const data = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(data.reply).toContain("demo de orientación vocacional");
+    expect(data.reply).toContain("próximas actualizaciones");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("POST maneja timeouts/errores de proveedores externos con fallback determinista 200 OK", async () => {
     process.env.GEMINI_API_KEY = "AIzaSyFakeKeyForTestOnly123456";
     delete process.env.OPENROUTER_API_KEY;

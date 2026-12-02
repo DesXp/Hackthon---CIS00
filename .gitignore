@@ -42,6 +42,15 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Video production intermediates and local voice recording.
+# Submit the final video through a public link; do not commit raw capture assets.
+/docs/video/raw/
+/docs/video/takes/
+/docs/video/*.webm
+/docs/video/*.mp4
+/docs/video/*.png
+/docs/local-drafts/
+
 # OS Files
 .DS_Store
 Thumbs.db

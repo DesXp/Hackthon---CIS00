@@ -58,6 +58,9 @@ export function ResultsHeaderBanner({
           <p className="text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
             {result.introduccionEmpatica}
           </p>
+          <p className="border-l-2 border-[#86EFAC] pl-3 text-sm leading-relaxed text-[#E2E8F0]">
+            Rumbo orienta, no decide por ti. Explora estas rutas con el caso práctico y sus microretos; costos y sueldos son referenciales.
+          </p>
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">

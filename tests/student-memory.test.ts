@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildDeterministicChatReply,
   buildGroundedChatPrompts,
+  classifyChatTurnIntent,
+  isOutsideVocationalScope,
+  isQuestionAboutPreviousRoutes,
   selectRelevantCatalogCareers,
 } from "@/lib/chat-grounding";
 import {
@@ -128,6 +131,77 @@ describe("student-memory (cero suposiciones + memoria compartida Zero-PII)", () 
       careerMap,
     });
     expect(routes[0]?.id).toBe("C27");
+  });
+
+  it("un gusto compartido abre conversación sin convertirlo en pedido de carreras", () => {
+    expect(classifyChatTurnIntent("me gusta el arte", ["Desarrollo de Software"])).toBe(
+      "interest_share"
+    );
+    expect(classifyChatTurnIntent("dije arte", ["Desarrollo de Software"])).toBe(
+      "interest_share"
+    );
+
+    const steps: { label: string; detail: string; status: "done" | "shield" }[] = [];
+    const reply = buildDeterministicChatReply({
+      question: "me gusta el arte",
+      intent: "interest_share",
+      viewMode: "results",
+      selectedRoutes: [],
+      ejesEtiquetas: ["Diseño, arte y expresión"],
+      routeReasons: [],
+      studentMemorySummary: "Intereses expresados: Diseño, arte y expresión",
+      sources: new Set(),
+      steps,
+    });
+
+    expect(reply).toMatch(/qué disfrutas más del arte/i);
+    expect(reply).not.toMatch(/Desarrollo de Software|Ingeniería de Sistemas|Soporte de Tecnologías/i);
+    expect(steps[0]?.label).toBe("Seguimiento del interés");
+  });
+
+  it("el prompt explica el seguimiento natural y el límite de la demo", () => {
+    const enrichment = loadCareerEnrichment();
+    const { systemPrompt, userPrompt } = buildGroundedChatPrompts({
+      sanitizedQuestion: "me gusta el arte",
+      intent: "interest_share",
+      activeInterestLabels: ["Diseño, arte y expresión"],
+      catalogMatchStatus: "not_searched",
+      viewMode: "results",
+      guidanceContext: "",
+      studentMemorySummary: "Intereses expresados: Diseño, arte y expresión",
+      history: [],
+      routes: [],
+      enrichmentMap: enrichment.carreras,
+      ejesEtiquetas: ["Diseño, arte y expresión"],
+      routeReasons: [],
+    });
+
+    expect(systemPrompt).toContain("No conviertas cada comentario en una solicitud de carreras");
+    expect(systemPrompt).toContain("información a plenitud");
+    expect(systemPrompt).toContain("próximas actualizaciones");
+    expect(userPrompt).toContain("no pidió carreras");
+    expect(userPrompt).not.toContain("Desarrollo de Software");
+  });
+
+  it("no rellena una búsqueda vocacional sin coincidencias con carreras predeterminadas", () => {
+    const careers = loadOfficialCareers();
+    const healthCareers = careers.filter((career) => career.area === "Salud");
+    const routes = selectRelevantCatalogCareers("¿Qué carreras hay de arte?", healthCareers);
+    expect(routes).toEqual([]);
+    expect(selectRelevantCatalogCareers("hola", careers)).toEqual([]);
+  });
+
+  it("clasifica consultas ajenas como límite de demo y mantiene respuestas a seguimientos cortos", () => {
+    expect(isOutsideVocationalScope("cuéntame un chiste")).toBe(true);
+    expect(isOutsideVocationalScope("me gusta el arte")).toBe(false);
+    expect(
+      isOutsideVocationalScope("dibujar", [
+        { role: "agent", text: "¿Qué tipo de arte disfrutas más?" },
+      ])
+    ).toBe(false);
+    expect(isQuestionAboutPreviousRoutes("¿Por qué me recomendaste esa carrera?")).toBe(
+      true
+    );
   });
 
   it("detecta presupuesto 0 aunque el estudiante escriba solo '0', 'presupuesto 0' o '0 soles', sin confundir edad", () => {

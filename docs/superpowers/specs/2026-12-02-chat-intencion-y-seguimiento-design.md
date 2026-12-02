@@ -1,7 +1,7 @@
 # Diseño: conversación contextual del chat de Rumbo
 
 **Fecha:** 2026-12-02  
-**Estado:** Propuesta para revisión antes de implementar
+**Estado:** Implementado y verificado
 
 ## Problema
 
@@ -35,6 +35,10 @@ La respuesta debe atender esa solicitud. Si hace falta información para orienta
 
 Si ninguna de las 40 carreras oficiales coincide claramente, Rumbo debe decirlo y no rellenar la respuesta con carreras de reserva. Puede ofrecer explorar ideas generales fuera del catálogo. Si la persona acepta, esas ideas deben identificarse como **exploratorias y fuera del catálogo oficial**; no se les atribuirán costos, duración, oferta educativa ni validación oficial que no estén comprobados.
 
+### Consultas fuera del alcance o de la información de la demo
+
+Si la pregunta no pertenece a orientación vocacional o requiere datos que esta demo no contiene, Rumbo debe decirlo de forma directa y amable. Debe explicar que la versión actual trabaja con información limitada y que se irá ampliando en próximas actualizaciones, sin inventar una respuesta. Después puede invitar a volver a intereses, habilidades o carreras. Para una pregunta vocacional que sí pueda abordarse con conocimiento general pero no con el catálogo, puede ofrecer ideas exploratorias y etiquetarlas; no debe presentarlas como datos completos o verificados de Manantial.
+
 ## Flujo de contexto
 
 1. Leer el mensaje actual junto con los últimos turnos para reconocer si la persona comparte un interés, pide carreras, pregunta por habilidades, consulta rutas existentes o plantea otra duda.
@@ -42,7 +46,7 @@ Si ninguna de las 40 carreras oficiales coincide claramente, Rumbo debe decirlo 
 3. Si se pregunta por una ruta existente, conservar sus datos y razones como contexto.
 4. Si la persona comparte un gusto sin pedir opciones, responder con reconocimiento breve y una sola pregunta pertinente.
 5. Si pide carreras, usar únicamente coincidencias reales del catálogo; si no existen, comunicar el límite y ofrecer la exploración externa etiquetada.
-6. Usar Gemini u OpenRouter para redactar la conversación, no para inventar nombres o datos oficiales de carreras.
+6. Usar Gemini u OpenRouter para redactar la conversación. La respuesta puede gestionar preguntas ajenas al alcance explicando el límite de la demo; no debe improvisar información presentada como verificada.
 
 ## Límites y seguridad
 
@@ -51,6 +55,7 @@ Si ninguna de las 40 carreras oficiales coincide claramente, Rumbo debe decirlo 
 - No asumir ciudad, presupuesto, edad, habilidades ni intereses que no estén confirmados.
 - No cambiar el almacenamiento local, el tratamiento de PII, la privacidad ni los controles de abuso.
 - Cualquier idea fuera del catálogo queda separada de las carreras y cifras oficiales.
+- Para consultas no cubiertas, explicar que esta demo tiene información parcial y se ampliará en próximas actualizaciones; no prometer fechas ni actualizaciones concretas.
 
 ## Criterios de aceptación
 
@@ -60,11 +65,12 @@ Si ninguna de las 40 carreras oficiales coincide claramente, Rumbo debe decirlo 
 - Si la persona pregunta por «mis rutas» o por una carrera concreta ya sugerida, el chat conserva ese contexto.
 - Las preguntas sobre habilidades reciben seguimiento de habilidades, sin forzar una recomendación vocacional.
 - No se mencionan ciudad ni presupuesto salvo que estén confirmados y sean pertinentes.
+- Ante una consulta claramente fuera de orientación o de los datos disponibles, se explica el alcance limitado de la demo sin fingir conocimiento; se ofrece un regreso natural al tema vocacional.
 
-## Verificación prevista
+## Verificación
 
-Cubrir los criterios con pruebas unitarias del selector de contexto y pruebas de API para las rutas de respuesta. Ejecutar `npm run ui:guard` según las reglas del repositorio. Como no se propone un cambio visual, la verificación visual se limita a confirmar que la respuesta existente se presenta sin alteraciones de maquetación.
+Las pruebas de intención/contexto y API cubren el gusto nuevo con rutas técnicas anteriores, la solicitud explícita de carreras relacionadas, la falta de coincidencias y las consultas fuera de alcance. `npm run ui:guard` pasó: auditoría UI, TypeScript y 53 pruebas. Chromium pasó las pruebas del chat y las auditorías de layout en 360, 768 y 1280 px. En la corrida E2E completa, 9 de 10 pruebas pasaron; la única falla es una expectativa preexistente en `tests/layout-audit.spec.ts:415` que busca el texto exacto `91% vs. 40% / 19%`, ausente de la vista actual de Panorama Perú.
 
 ## Alcance fuera de esta corrección
 
-No se agregan carreras al catálogo, no se consultan nuevas fuentes externas y no se modifican el flujo guiado, el motor de puntuación ni la interfaz visual.
+No se agregan carreras al catálogo, no se consultan nuevas fuentes externas y no se modifican el flujo guiado, el motor de puntuación ni la interfaz visual. La restauración local del historial y la recuperación de rutas quedan fuera de este cambio.

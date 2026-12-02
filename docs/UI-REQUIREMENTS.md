@@ -94,6 +94,10 @@
   * **And** se informa que el chat queda en el dispositivo y que el código anónimo actual solo recupera las rutas, no la conversación.
   * **And** borrar la sesión desde la app elimina también el historial local del chat; ningún historial se añade a la persistencia temporal del servidor.
   * **And** el botón «Hablar con Rumbo» permite dictar una consulta tras activación explícita; el micrófono solo se habilita para el mismo sitio y los errores de permiso o compatibilidad indican cómo continuar por texto.
+  * **And** si la persona comparte un interés sin pedir carreras (ej. «me gusta el arte»), Rumbo lo reconoce y hace una pregunta breve y pertinente, sin listar carreras automáticamente.
+  * **And** una solicitud explícita de carreras prioriza el interés reciente sobre rutas anteriores y solo propone coincidencias reales del catálogo; no rellena con carreras genéricas si no las encuentra.
+  * **And** si no hay coincidencia o la consulta excede los datos de esta demo, Rumbo reconoce el límite de las 40 carreras o de la información disponible; cualquier idea general se etiqueta como exploratoria y fuera del catálogo, sin atribuirle costos o duración oficiales.
+  * **And** ante preguntas fuera de orientación vocacional, Rumbo explica con naturalidad que esta demo tiene información parcial y que se ampliará en próximas actualizaciones, sin inventar respuestas.
 
 ---
 

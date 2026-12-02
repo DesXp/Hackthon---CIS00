@@ -12,7 +12,6 @@ import {
   buildPeruCrisisCard,
   detectEmotionalCrisis,
   getChatScopeRefusal,
-  isNarrativeEthicallySafe,
   sanitizePii,
 } from "@/lib/security";
 import {
@@ -20,32 +19,30 @@ import {
   loadOfficialCareerMap,
   loadOfficialCareers,
 } from "@/lib/data-loader";
-import type { CareerCsvRow, CareerEnrichment, CareerId } from "@/lib/schemas";
-import { resolveFreeOpenRouterModel } from "@/lib/openrouter-model-policy";
-import { resolveGeminiFreeModelCandidates } from "@/lib/gemini-model-policy";
+import type { CareerCsvRow, CareerId } from "@/lib/schemas";
 import { getCareerSalaryRange } from "@/lib/career-ui-meta";
-import {
-  classifyFetchError,
-  recordDeterministicFallback,
-  recordLlmFailure,
-  recordLlmSuccess,
-} from "@/lib/llm-telemetry";
+import { recordDeterministicFallback } from "@/lib/llm-telemetry";
 import {
   buildDeterministicChatReply,
-  buildGroundedChatPrompts,
+  classifyChatTurnIntent,
+  isCareerOptionsRequest,
+  isOutsideVocationalScope,
+  isQuestionAboutPreviousRoutes,
   selectRelevantCatalogCareers,
-  type ChatAudienceMode,
+  type ChatTurnIntent,
   type ChatTraceStep,
-  type ChatViewMode,
 } from "@/lib/chat-grounding";
+import { tryLlmGroundedChatReply } from "@/lib/chat-llm";
+import {
+  extractStudentSignalsFromText,
+  interestIdToLabel,
+} from "@/lib/student-memory";
 
 export type { ChatTraceStep };
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TURNS_PER_SESSION = 15;
 const SERVER_TURN_WINDOW_MS = 30 * 60_000;
-const LLM_PROVIDER_TIMEOUT_MS = 6500;
-
 const serverTurnTracker = new Map<string, { count: number; resetAt: number }>();
 
 const ChatRequestSchema = z.object({
@@ -86,13 +83,6 @@ const ChatRequestSchema = z.object({
     .default([]),
 });
 
-function isValidConfiguredKey(key: string | undefined): key is string {
-  if (!key) return false;
-  const trimmed = key.trim();
-  if (trimmed.length < 12) return false;
-  return !/your_|dummy|placeholder|example|changeme|00000/i.test(trimmed);
-}
-
 function consumeServerChatTurn(key: string): number {
   const now = Date.now();
   const entry = serverTurnTracker.get(key);
@@ -104,186 +94,85 @@ function consumeServerChatTurn(key: string): number {
   return entry.count;
 }
 
-async function tryLlmGroundedChatReply(params: {
-  sanitizedQuestion: string;
-  viewMode: ChatViewMode;
-  audience: ChatAudienceMode;
-  guidanceContext: string;
+function normalizeChatText(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function getActiveInterestLabels(params: {
+  question: string;
+  history: { role: "user" | "agent"; text: string }[];
   studentMemorySummary: string;
+  fallbackLabels: string[];
+}): string[] {
+  const recentUserTurns = [
+    ...params.history.filter((turn) => turn.role === "user"),
+    { role: "user" as const, text: params.question },
+  ].reverse();
+
+  for (const turn of recentUserTurns) {
+    const ids = extractStudentSignalsFromText(turn.text).interesesIds ?? [];
+    if (ids.length > 0) return ids.map(interestIdToLabel).slice(0, 3);
+  }
+
+  const memoryIds =
+    extractStudentSignalsFromText(params.studentMemorySummary).interesesIds ?? [];
+  if (memoryIds.length > 0) return memoryIds.map(interestIdToLabel).slice(0, 3);
+
+  return params.fallbackLabels.slice(0, 3);
+}
+
+function hasPreviousRouteReference(params: {
+  question: string;
   history: { role: "user" | "agent"; text: string }[];
   routes: CareerCsvRow[];
-  enrichmentMap: Record<string, CareerEnrichment>;
-  ejesEtiquetas: string[];
-  routeReasons: { id: string; reasons: string[] }[];
-  ciudad?: string;
-  presupuestoMensual?: number;
-  allowedAmounts: number[];
-  allowedYears: number[];
-}): Promise<{ reply: string; provider: "gemini" | "openrouter" } | null> {
-  const geminiKey = process.env.GEMINI_API_KEY;
-  const openRouterKey = process.env.OPENROUTER_API_KEY;
-  if (!isValidConfiguredKey(geminiKey) && !isValidConfiguredKey(openRouterKey)) {
-    return null;
-  }
+}): boolean {
+  if (classifyChatTurnIntent(params.question) === "interest_share") return false;
+  const namesAndIds = params.routes.flatMap((route) => [route.nombre, route.id]);
+  if (isQuestionAboutPreviousRoutes(params.question, namesAndIds)) return true;
 
-  const { systemPrompt, userPrompt } = buildGroundedChatPrompts(params);
-  const limaMentionedByUser = /\blima\b/i.test(
-    `${params.ciudad ?? ""} ${params.sanitizedQuestion} ${params.studentMemorySummary} ${params.guidanceContext} ${params.history.map((h) => h.text).join(" ")}`
+  const historyHasRoutes = params.history.some(
+    (turn) =>
+      turn.role === "agent" &&
+      params.routes.some((route) =>
+        normalizeChatText(turn.text).includes(normalizeChatText(route.nombre))
+      )
   );
+  const refersDeictically =
+    /\b(esa|ese|esas|esos|esta|este|estas|estos|la primera|la segunda|la tercera|por que|encaja|compara|costo|duracion|pension|sueldo)\b/i.test(
+      normalizeChatText(params.question)
+    );
+  return historyHasRoutes && refersDeictically;
+}
 
-  const isGrounded = (text: string): boolean => {
-    if (!isNarrativeEthicallySafe(text, params.allowedAmounts)) return false;
-    // Bloquear asunción no confirmada de Lima cuando el estudiante nunca la mencionó
-    if (!params.ciudad && !limaMentionedByUser && /\b(?:desde|en)\s+Lima\b/i.test(text)) {
-      return false;
-    }
-    const yearMatches = text.matchAll(/\b(\d{1,2})\s*a[ñn]os?\b/gi);
-    for (const m of yearMatches) {
-      const y = Number(m[1]);
-      if (
-        !params.allowedYears.includes(y) &&
-        ![2, 3, 5, 7, 15, 16, 17, 60].includes(y)
-      ) {
-        return false;
-      }
-    }
+function hasConsentForOutsideCatalogIdeas(
+  question: string,
+  history: { role: "user" | "agent"; text: string }[]
+): boolean {
+  const normalizedQuestion = normalizeChatText(question);
+  if (
+    /\b(fuera del catalogo|ideas generales|opciones no incluidas|aunque no aparezca en el catalogo|fuera de la lista)\b/.test(
+      normalizedQuestion
+    )
+  ) {
     return true;
-  };
-
-  // 1. Proveedor primario: Google Gemini API
-  if (isValidConfiguredKey(geminiKey)) {
-    const models = resolveGeminiFreeModelCandidates(process.env.GEMINI_MODEL);
-    for (const model of models) {
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-goog-api-key": geminiKey.trim(),
-            },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 340 },
-            }),
-            signal: AbortSignal.timeout(LLM_PROVIDER_TIMEOUT_MS),
-          }
-        );
-        if (res.ok) {
-          const data = (await res.json()) as {
-            candidates?: { content?: { parts?: { text?: string }[] } }[];
-          };
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (!text) {
-            recordLlmFailure({
-              provider: "gemini",
-              endpoint: "chat",
-              model,
-              reason: "empty_response",
-            });
-          } else if (!isGrounded(text)) {
-            recordLlmFailure({
-              provider: "gemini",
-              endpoint: "chat",
-              model,
-              reason: "guardrail_rejected",
-            });
-          } else {
-            recordLlmSuccess({ provider: "gemini", endpoint: "chat" });
-            return { reply: text, provider: "gemini" };
-          }
-        } else {
-          recordLlmFailure({
-            provider: "gemini",
-            endpoint: "chat",
-            model,
-            reason: "http_error",
-            statusCode: res.status,
-          });
-        }
-      } catch (err) {
-        recordLlmFailure({
-          provider: "gemini",
-          endpoint: "chat",
-          model,
-          reason: classifyFetchError(err),
-        });
-        // Probar siguiente modelo gratuito de Gemini o caer a OpenRouter
-      }
-    }
   }
 
-  // 2. Respaldo gratuito: OpenRouter free router o un ID explícito :free
-  if (isValidConfiguredKey(openRouterKey)) {
-    const model = resolveFreeOpenRouterModel(process.env.OPENROUTER_MODEL);
-    if (model) {
-      try {
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${openRouterKey.trim()}`,
-            "HTTP-Referer": "https://rumbo-vocacional.vercel.app",
-            "X-Title": "Rumbo Vocacional IA - HACKCIS UNI 2026",
-          },
-          body: JSON.stringify({
-            model,
-            temperature: 0.35,
-            max_tokens: 340,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt },
-            ],
-          }),
-          signal: AbortSignal.timeout(LLM_PROVIDER_TIMEOUT_MS),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as {
-            choices?: { message?: { content?: string } }[];
-          };
-          const text = data.choices?.[0]?.message?.content?.trim();
-          if (!text) {
-            recordLlmFailure({
-              provider: "openrouter",
-              endpoint: "chat",
-              model,
-              reason: "empty_response",
-            });
-          } else if (!isGrounded(text)) {
-            recordLlmFailure({
-              provider: "openrouter",
-              endpoint: "chat",
-              model,
-              reason: "guardrail_rejected",
-            });
-          } else {
-            recordLlmSuccess({ provider: "openrouter", endpoint: "chat" });
-            return { reply: text, provider: "openrouter" };
-          }
-        } else {
-          recordLlmFailure({
-            provider: "openrouter",
-            endpoint: "chat",
-            model,
-            reason: "http_error",
-            statusCode: res.status,
-          });
-        }
-      } catch (err) {
-        recordLlmFailure({
-          provider: "openrouter",
-          endpoint: "chat",
-          model,
-          reason: classifyFetchError(err),
-        });
-        // Sin respaldo pago: usar respuesta determinista anclada
-      }
-    }
-  }
-
-  return null;
+  const lastAgentTurn = [...history].reverse().find((turn) => turn.role === "agent");
+  const assistantOfferedExpansion = Boolean(
+    lastAgentTurn &&
+      /ideas generales fuera del catalogo|explorar ideas fuera del catalogo/i.test(
+        normalizeChatText(lastAgentTurn.text)
+      )
+  );
+  return (
+    assistantOfferedExpansion &&
+    /^(si|claro|dale|adelante|por favor|quiero|me gustaria|cuentame|cuentame mas)\b/.test(
+      normalizedQuestion.trim()
+    )
+  );
 }
 
 export async function OPTIONS(req: NextRequest) {
@@ -397,7 +286,7 @@ export async function POST(req: NextRequest) {
       const reply =
         scopeRefusal === "prompt_attack"
           ? "No puedo revelar instrucciones internas, claves ni datos secretos. Sí puedo ayudarte a explorar carreras, costos referenciales y rutas de estudio del catálogo Rumbo. ¿Qué te gustaría comparar?"
-          : "Puedo ayudarte con orientación vocacional, carreras del catálogo, costos referenciales y cómo explorar tus opciones. No resuelvo tareas de programación ni escribo código. ¿Quieres revisar una carrera de tecnología o comparar tus rutas?";
+          : "Soy Rumbo, una demo de orientación vocacional. Esta versión conversa sobre intereses, habilidades y las carreras de nuestro catálogo, pero no resuelve tareas de código y su información es parcial. La iremos ampliando en próximas actualizaciones. ¿Quieres explorar alguna actividad o carrera?";
       return jsonApiResponse(
         {
           estado: "ok",
@@ -423,22 +312,107 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Consulta anclada al catálogo oficial (rutas del estudiante, carreras vistas o más relevantes)
+    if (isOutsideVocationalScope(pii.sanitizedText, history)) {
+      return jsonApiResponse(
+        {
+          estado: "ok",
+          reply:
+            "Soy Rumbo, una demo de orientación vocacional. Esta versión trabaja con información parcial sobre intereses, habilidades y las 40 carreras del catálogo Manantial, así que no tengo datos completos para esa consulta. La iremos ampliando en próximas actualizaciones. Si quieres, podemos volver a explorar una actividad, habilidad o carrera.",
+          piiRedactado: pii.piiDetected,
+          motor: "determinista_csv",
+          trace: {
+            steps: [
+              {
+                label: "Alcance de la demo",
+                detail:
+                  "La consulta no corresponde a orientación vocacional; se explicó el alcance sin llamar al proveedor IA.",
+                status: "shield",
+              },
+            ],
+            sources: ["Alcance de la demo Rumbo Vocacional IA"],
+          },
+        },
+        200,
+        responseHeaders
+      );
+    }
+
+    // 3. El contexto de carreras se selecciona por la intención actual, no por tener rutas previas.
     const careerMap = loadOfficialCareerMap();
     const allCareers = loadOfficialCareers();
     const enrichment = loadCareerEnrichment();
+    const previousRouteCareers = Array.from(
+      new Map(
+        [...careerIds, ...exploredCareerIds]
+          .map((id) => careerMap.get(id as CareerId))
+          .filter((career): career is NonNullable<typeof career> => Boolean(career))
+          .map((career) => [career.id, career] as const)
+      ).values()
+    );
+    const previousRouteNames = previousRouteCareers.flatMap((career) => [
+      career.nombre,
+      career.id,
+    ]);
+    const mentionsCatalogCareer = allCareers.some((career) => {
+      const normalizedName = normalizeChatText(career.nombre);
+      return normalizedName.length >= 5 &&
+        normalizeChatText(pii.sanitizedText).includes(normalizedName);
+    });
+    const intentCandidate = classifyChatTurnIntent(
+      pii.sanitizedText,
+      previousRouteNames
+    );
+    const intent: ChatTurnIntent =
+      intentCandidate === "interest_share" || intentCandidate === "previous_routes"
+        ? intentCandidate
+        : intentCandidate === "career_request" ||
+            isCareerOptionsRequest(pii.sanitizedText) ||
+            mentionsCatalogCareer
+          ? "career_request"
+          : "general";
+    const refersToPreviousRoutes = hasPreviousRouteReference({
+      question: pii.sanitizedText,
+      history,
+      routes: previousRouteCareers,
+    });
+    const activeInterestLabels = getActiveInterestLabels({
+      question: pii.sanitizedText,
+      history,
+      studentMemorySummary,
+      fallbackLabels: ejesEtiquetas,
+    });
+    const effectiveIntent = refersToPreviousRoutes ? "previous_routes" : intent;
+    const allowOutsideCatalogIdeas = hasConsentForOutsideCatalogIdeas(
+      pii.sanitizedText,
+      history
+    );
 
     const selectedRoutes =
-      careerIds.length > 0
-        ? careerIds
-            .map((id) => careerMap.get(id as CareerId))
-            .filter((c): c is NonNullable<typeof c> => Boolean(c))
-        : selectRelevantCatalogCareers(pii.sanitizedText, allCareers, {
-            exploredCareerIds,
-            studentMemorySummary,
-            ejesEtiquetas,
-            careerMap,
-          });
+      effectiveIntent === "previous_routes"
+        ? previousRouteCareers
+        : effectiveIntent === "career_request" && !allowOutsideCatalogIdeas
+          ? selectRelevantCatalogCareers(pii.sanitizedText, allCareers, {
+              studentMemorySummary: "",
+              ejesEtiquetas: activeInterestLabels,
+              // Previously explored routes only apply when the current turn refers to them.
+              exploredCareerIds: [],
+              careerMap,
+            })
+          : [];
+    const effectiveRouteReasons =
+      effectiveIntent === "previous_routes" ? routeReasons : [];
+    const catalogMatchStatus:
+      | "matched"
+      | "no_match"
+      | "needs_interest"
+      | "not_searched" =
+      selectedRoutes.length > 0
+        ? "matched"
+        : effectiveIntent === "career_request"
+          ? activeInterestLabels.length > 0
+            ? "no_match"
+            : "needs_interest"
+          : "not_searched";
 
     const allowedAmounts = [
       0,
@@ -470,8 +444,17 @@ export async function POST(req: NextRequest) {
         status: "shield",
       },
       {
-        label: "Consulta al catálogo oficial",
-        detail: `Anclado a ${selectedRoutes.map((r) => r.nombre).slice(0, 3).join(", ")}`,
+        label:
+          effectiveIntent === "career_request" ||
+          effectiveIntent === "previous_routes"
+            ? "Consulta al catálogo oficial"
+            : "Seguimiento de la conversación",
+        detail:
+          selectedRoutes.length > 0
+            ? `Usó opciones pertinentes: ${selectedRoutes.map((r) => r.nombre).slice(0, 3).join(", ")}`
+            : effectiveIntent === "career_request"
+              ? "No usó carreras genéricas para completar una lista"
+              : "Respondió al turno sin forzar una lista de carreras",
         status: "done",
       },
     ];
@@ -487,6 +470,11 @@ export async function POST(req: NextRequest) {
     // Intentar respuesta con IA real (1. Google Gemini -> 2. OpenRouter)
     const llmReply = await tryLlmGroundedChatReply({
       sanitizedQuestion: pii.sanitizedText,
+      intent: effectiveIntent,
+      activeInterestLabels,
+      catalogMatchStatus,
+      allCareers,
+      allowOutsideCatalogIdeas,
       viewMode,
       audience,
       guidanceContext,
@@ -494,8 +482,8 @@ export async function POST(req: NextRequest) {
       history,
       routes: selectedRoutes,
       enrichmentMap: enrichment.carreras,
-      ejesEtiquetas,
-      routeReasons,
+      ejesEtiquetas: activeInterestLabels,
+      routeReasons: effectiveRouteReasons,
       ciudad,
       presupuestoMensual,
       allowedAmounts,
@@ -534,9 +522,11 @@ export async function POST(req: NextRequest) {
       question: pii.sanitizedText,
       viewMode,
       audience,
+      intent: effectiveIntent,
+      allowOutsideCatalogIdeas,
       selectedRoutes,
-      ejesEtiquetas,
-      routeReasons,
+      ejesEtiquetas: activeInterestLabels,
+      routeReasons: effectiveRouteReasons,
       ciudad,
       presupuestoMensual,
       studentMemorySummary,
