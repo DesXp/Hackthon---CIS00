@@ -10,7 +10,7 @@ interface SpeechRecognitionLike {
   start: () => void;
   stop: () => void;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error?: string }) => void) | null;
   onend: (() => void) | null;
 }
 
@@ -48,13 +48,30 @@ export function useSpeechDictation(onTranscript: (text: string) => void) {
           callbackRef.current(transcript);
         }
       };
-      recognition.onerror = () => setListening(false);
+      recognition.onerror = (event) => {
+        setListening(false);
+        const messages: Record<string, string> = {
+          "not-allowed": "Permite el micrófono para este sitio en tu navegador y vuelve a intentarlo.",
+          "service-not-allowed": "El navegador bloqueó el dictado por voz. Revisa los permisos del sitio.",
+          "audio-capture": "No encontramos un micrófono disponible. Puedes escribir tu pregunta.",
+          network: "El servicio de dictado no está disponible. Puedes escribir tu pregunta.",
+          "no-speech": "No escuché una consulta. Inténtalo de nuevo cuando estés listo.",
+          "language-not-supported": "Este navegador no admite dictado en español. Puedes escribir tu pregunta.",
+        };
+        toast.info(
+          messages[event.error ?? ""] ??
+            "No se pudo iniciar el dictado por voz. Revisa los permisos del micrófono o escribe tu pregunta."
+        );
+      };
       recognition.onend = () => setListening(false);
       recognitionRef.current = recognition;
       setListening(true);
       recognition.start();
     } catch {
       setListening(false);
+      toast.info(
+        "No se pudo iniciar el dictado por voz. Revisa los permisos del micrófono o escribe tu pregunta."
+      );
     }
   }, [listening]);
 

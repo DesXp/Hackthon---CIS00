@@ -93,6 +93,7 @@
   * **And** al recargar en el mismo navegador se restauran hasta 20 mensajes con PII evidente redactada; el agente ofrece borrar el historial.
   * **And** se informa que el chat queda en el dispositivo y que el código anónimo actual solo recupera las rutas, no la conversación.
   * **And** borrar la sesión desde la app elimina también el historial local del chat; ningún historial se añade a la persistencia temporal del servidor.
+  * **And** el botón «Hablar con Rumbo» permite dictar una consulta tras activación explícita; el micrófono solo se habilita para el mismo sitio y los errores de permiso o compatibilidad indican cómo continuar por texto.
 
 ---
 

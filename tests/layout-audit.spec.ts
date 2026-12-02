@@ -78,13 +78,63 @@ async function assertNavbarAndFooterVisible(page: Page, contextLabel: string) {
 test.describe("Auditoría Global de Layout, Solapamiento y Consistencia UI", () => {
   test("Chat de Rumbo: consulta libre, ideas de inicio y aviso de privacidad comprensible", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.addInitScript(() => {
+      type SpeechResult = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+      type FakeRecognition = {
+        onresult: ((event: SpeechResult) => void) | null;
+        onerror: ((event: { error: string }) => void) | null;
+        onend: (() => void) | null;
+      };
+      const target = window as unknown as {
+        SpeechRecognition?: new () => FakeRecognition & { start: () => void; stop: () => void };
+        webkitSpeechRecognition?: new () => FakeRecognition & { start: () => void; stop: () => void };
+        __rumboFakeRecognition?: FakeRecognition;
+      };
+      class FakeSpeechRecognition implements FakeRecognition {
+        onresult: FakeRecognition["onresult"] = null;
+        onerror: FakeRecognition["onerror"] = null;
+        onend: FakeRecognition["onend"] = null;
+        start() { target.__rumboFakeRecognition = this; }
+        stop() { this.onend?.(); }
+      }
+      target.SpeechRecognition = FakeSpeechRecognition;
+      target.webkitSpeechRecognition = FakeSpeechRecognition;
+    });
+    const response = await page.goto("/");
+    expect(response?.headers()["permissions-policy"]).toContain("microphone=(self)");
     await page.getByRole("button", { name: "Abrir Agente IA Rumbo" }).click();
     await expect(page.getByRole("complementary", { name: "Agente Orientador IA Rumbo" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Ideas para iniciar una consulta" })).toBeVisible();
     await expect(page.getByRole("button", { name: /No sé qué estudiar/i })).toBeVisible();
     await expect(page.getByRole("button", { name: "Dictar por voz" })).toBeVisible();
     await expect(page.getByLabel("Pregúntale a Rumbo")).toBeEnabled();
+
+    await page.getByRole("button", { name: "Hablar con Rumbo" }).click();
+    await expect(page.getByText("Escuchando tu consulta...")).toBeVisible();
+    await page.evaluate(() => {
+      const target = window as unknown as {
+        __rumboFakeRecognition?: {
+          onresult?: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+          onend?: () => void;
+        };
+      };
+      target.__rumboFakeRecognition?.onresult?.({
+        results: [[{ transcript: "Quiero explorar carreras de tecnología" }]],
+      });
+      target.__rumboFakeRecognition?.onend?.();
+    });
+    await expect(page.getByLabel("Pregúntale a Rumbo")).toHaveValue(
+      "Quiero explorar carreras de tecnología"
+    );
+    await page.getByRole("button", { name: "Hablar con Rumbo" }).click();
+    await page.evaluate(() => {
+      const target = window as unknown as {
+        __rumboFakeRecognition?: { onerror?: (event: { error: string }) => void };
+      };
+      target.__rumboFakeRecognition?.onerror?.({ error: "not-allowed" });
+    });
+    await expect(page.getByText(/Permite el micrófono para este sitio/i)).toBeVisible();
+
     await page.getByRole("button", { name: "Privacidad y uso del chat" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByText(/No escribas tu nombre, DNI, colegio/i)).toBeVisible();
