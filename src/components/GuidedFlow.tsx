@@ -2,13 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Compass,
-  X,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Compass, X } from "lucide-react";
 import type {
   AutoeficaciaScct,
   MineduCourse,
@@ -17,6 +11,7 @@ import type {
   RiasecKey,
   ValorOcupacional,
 } from "@/lib/schemas";
+import type { AudienceMode } from "./LandingHero";
 import {
   PREFERENCIAS_CHIPS,
   PREOCUPACIONES_CHIPS,
@@ -29,6 +24,7 @@ import {
 import { SjtScenarioStep } from "./SjtScenarioStep";
 import { GuidedStepStrengths } from "./GuidedStepStrengths";
 import { GuidedStep5, GuidedStep6 } from "./GuidedStepContext";
+import { FamilyJourneyLabel, FamilyJourneyNote } from "./FamilyJourneyLabel";
 import {
   AgentTurnBubble,
   TurnDots,
@@ -44,6 +40,7 @@ import {
 } from "@/lib/student-memory";
 
 interface GuidedFlowProps {
+  audience: AudienceMode;
   onSubmit: (payload: OrientarInput) => void;
   onExitFocus?: () => void;
   isLoading: boolean;
@@ -57,6 +54,7 @@ const TRIAJE_NOTO: Record<"descubrir" | "comparar" | "bloqueo", { src: string; a
 };
 
 export function GuidedFlow({
+  audience,
   onSubmit,
   onExitFocus,
   isLoading,
@@ -348,6 +346,9 @@ export function GuidedFlow({
         <span className="shrink-0 text-xs font-semibold tabular-nums text-[#0B1B3A]">
           Paso {step} de 6
         </span>
+        {audience === "familia" && (
+          <FamilyJourneyLabel />
+        )}
       </div>
 
       <div
@@ -364,6 +365,8 @@ export function GuidedFlow({
           }`}
         >
         <AgentTurnBubble turnKey={step} message={agentMessage[step]} />
+
+        {step === 1 && <FamilyJourneyNote audience={audience} />}
 
         {fastClickNotice && (
           <div className="mb-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm text-[#475569]">

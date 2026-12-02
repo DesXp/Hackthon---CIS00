@@ -21,6 +21,7 @@ export function ResultsDisplay({
   return (
     <ResultsView
       result={result}
+      audience={audience}
       defaultTab={audience === "familia" ? "familia" : "alivio"}
       familyJumpSignal={familyJumpSignal}
       onRestart={onRestart}

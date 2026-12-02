@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertCircle, ArrowRight, ArrowUp, Loader2, MessageCircle, Mic, MicOff, Trash2, X } from "lucide-react";
+import { AlertCircle, ArrowRight, ArrowUp, Loader2, MessageCircle, Mic, MicOff, X } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
 import type { AudienceMode } from "@/components/LandingHero";
@@ -18,10 +18,12 @@ import { ChatMemoryStrip } from "@/components/rumbo/ChatMemoryStrip";
 import { ChatQuickRouteCard } from "@/components/rumbo/ChatQuickRouteCard";
 import { ChatPrivacyDialog } from "@/components/rumbo/ChatPrivacyDialog";
 import { ChatMessageList, type ChatMessage } from "@/components/rumbo/ChatMessageList";
+import { ChatHeaderBar } from "@/components/rumbo/ChatHeaderBar";
 
 interface RumboAgentRailProps {
   viewMode: ViewMode;
   audience?: AudienceMode;
+  onAudienceChange?: (mode: AudienceMode) => void;
   result: OrientarResponse | null;
   isOpen: boolean;
   hidePrimaryCta?: boolean;
@@ -53,6 +55,7 @@ function sanitizeSavedMessages(value: unknown): ChatMessage[] {
 export function RumboAgentRail({
   viewMode,
   audience = "estudiante",
+  onAudienceChange,
   result,
   isOpen,
   hidePrimaryCta = false,
@@ -322,44 +325,13 @@ export function RumboAgentRail({
                 <span className="h-1 w-10 rounded-full bg-white/35" />
               </div>
 
-              {/* Cabecera diferenciada Verde Petróleo */}
-              <div className="flex items-center justify-between border-b border-[#0D4F4B] bg-[#0F5E59] px-4 py-2.5 text-white md:px-5 md:py-3.5">
-              <div>
-                <p className="flex items-center gap-2 text-sm font-extrabold tracking-tight text-white">
-                  <span>Rumbo</span>
-                  <span className="h-2 w-2 rounded-full bg-[#4ADE80]" aria-hidden="true" />
-                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-[#CCFBF1]">
-                    Asistente IA
-                  </span>
-                </p>
-                <p className="mt-0.5 text-xs text-[#CCFBF1]">
-                  Historial local en este dispositivo
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {messages.length > 0 && (
-                  <button
-                    type="button"
-                    aria-label="Borrar historial del chat"
-                    title="Borrar historial"
-                    onClick={() => window.dispatchEvent(new Event("rumbo:clear-chat"))}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20"
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-label="Cerrar asistente Rumbo"
-                  title="Cerrar"
-                  onClick={() => onOpenChange(false)}
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition-colors hover:bg-white/20"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
+              <ChatHeaderBar
+                audience={audience}
+                hasMessages={messages.length > 0}
+                onAudienceChange={onAudienceChange}
+                onClearChat={() => window.dispatchEvent(new Event("rumbo:clear-chat"))}
+                onClose={() => onOpenChange(false)}
+              />
 
             {/* Indicador vivo de seguimiento durante la orientación */}
             {viewMode === "focus" && guidanceSnapshot && (

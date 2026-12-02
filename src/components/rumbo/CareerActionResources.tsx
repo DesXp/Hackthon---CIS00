@@ -45,7 +45,7 @@ const OFFICIAL_PERU_LINKS = [
   {
     name: "Institutos licenciados (MINEDU)",
     desc: "Consulta IEST/EEST licenciados y convalidación (Ley 30512).",
-    href: "https://www.minedu.gob.pe/superiortecnologica/",
+    href: "https://www.gob.pe/institucion/minedu/informes-publicaciones/4718331-lista-de-105-institutos-superiores-tecnologicos-licenciados-por-el-minedu",
   },
   {
     name: "Mi Carrera (MTPE)",

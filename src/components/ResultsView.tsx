@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarResponse, RutaRecomendada } from "@/lib/schemas";
+import type { AudienceMode } from "./LandingHero";
 import { cleanUiCopy } from "@/lib/career-ui-meta";
 import { buildWhatsappShareUrl, downloadHtmlReport } from "@/lib/report-export";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ import { FamilySimulator } from "./FamilySimulator";
 
 interface ResultsViewProps {
   result: OrientarResponse;
+  audience?: AudienceMode;
   defaultTab?: "familia" | "alivio";
   familyJumpSignal?: number;
   onRestart: () => void;
@@ -60,6 +62,7 @@ const WEEKLY_STEPS = [
 
 export function ResultsView({
   result,
+  audience = "estudiante",
   defaultTab,
   familyJumpSignal = 0,
   onRestart,
@@ -262,6 +265,12 @@ export function ResultsView({
 
   return (
     <section aria-label="Panel de resultados vocacionales" className="space-y-8">
+      {audience === "familia" && (
+        <p className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm leading-relaxed text-[#334155]">
+          <span className="font-bold text-[#0B1B3A]">Recorrido en familia.</span>{" "}
+          Estas rutas parten de las respuestas del estudiante; úsenlas para conversar y explorar opciones juntos.
+        </p>
+      )}
       {/* Banner superior limpio estilo dashboard */}
       <ResultsHeaderBanner
         result={result}
@@ -397,6 +406,13 @@ export function ResultsView({
                 ))}
               </div>
 
+              {result.resumenPerfil.ejesDominantes.length > 0 && (
+                <RiasecRadarChart
+                  ejesDominantes={result.resumenPerfil.ejesDominantes}
+                  brechaExposicion={result.resumenPerfil.brechaExposicion}
+                />
+              )}
+
               {result.resumenPerfil.senialVocacionPrestada && (
                 <div className="no-print flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E2E8F0] bg-[#EEF2F8] px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -435,17 +451,9 @@ export function ResultsView({
             />
           )}
 
-          {/* SECCIÓN 3: COMPARAR + BRÚJULA */}
+          {/* SECCIÓN 3: COMPARAR */}
           {activeSection === "comparar" && (
-            <div className="space-y-6">
-              <ResultsComparePanel rutas={result.rutas} />
-              {result.resumenPerfil.ejesDominantes.length > 0 && (
-                <RiasecRadarChart
-                  ejesDominantes={result.resumenPerfil.ejesDominantes}
-                  brechaExposicion={result.resumenPerfil.brechaExposicion}
-                />
-              )}
-            </div>
+            <ResultsComparePanel rutas={result.rutas} />
           )}
 
           {/* SECCIÓN 3: MODO FAMILIA Y COSTOS */}

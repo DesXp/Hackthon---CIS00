@@ -166,7 +166,7 @@ async function tryLlmGroundedChatReply(params: {
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 210 },
+              generationConfig: { temperature: 0.35, maxOutputTokens: 340 },
             }),
             signal: AbortSignal.timeout(LLM_PROVIDER_TIMEOUT_MS),
           }
@@ -231,7 +231,7 @@ async function tryLlmGroundedChatReply(params: {
           body: JSON.stringify({
             model,
             temperature: 0.35,
-            max_tokens: 210,
+            max_tokens: 340,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt },

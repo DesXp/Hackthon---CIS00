@@ -269,6 +269,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
       <RumboAgentRail
         viewMode={viewMode}
         audience={audience}
+        onAudienceChange={setAudience}
         result={result}
         isOpen={agentOpen}
         catalogCareers={catalogItems.map((i) => ({

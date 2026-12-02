@@ -90,6 +90,7 @@ export function GuidanceCoordinator({
 
       {(viewMode === "focus" || isLoading) && (
         <GuidanceFlowContainer
+          audience={audience}
           totalCareers={totalCareers}
           isLoading={isLoading}
           isAgentOpen={isAgentOpen}

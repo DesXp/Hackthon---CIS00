@@ -63,12 +63,13 @@ function renderInlineFormatted(
   onOpenCatalogCareer?: (careerId: string) => void
 ): { nodes: React.ReactNode[]; matchedAnyCareer: boolean } {
   let matchedAnyCareer = false;
-  const boldParts = text.split(/(\*\*[^*]+\*\*)/g);
+  const boldParts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   const nodes: React.ReactNode[] = [];
 
   boldParts.forEach((part, bIdx) => {
     const isBold = part.startsWith("**") && part.endsWith("**") && part.length > 4;
-    const clean = isBold ? part.slice(2, -2) : part;
+    const isItalic = !isBold && part.startsWith("*") && part.endsWith("*") && part.length > 2;
+    const clean = isBold ? part.slice(2, -2) : isItalic ? part.slice(1, -1) : part;
 
     if (!careerRegex || !onOpenCatalogCareer) {
       nodes.push(
