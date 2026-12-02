@@ -1,6 +1,6 @@
 "use client";
 
-import React, {
+import {
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -23,6 +23,7 @@ import {
   Users,
   Waypoints,
 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -90,24 +91,24 @@ function desktopNavItemClass(
   compact = false,
   useFallbackPill = true
 ) {
-  const base = `relative z-10 inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${
+  const base = `relative z-10 inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg font-bold transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${
     compact ? "px-2.5 py-1.5 text-xs" : "px-3.5 py-1.5 text-sm"
   }`;
 
   if (tone === "green") {
-    const fallbackBg = useFallbackPill
-      ? " bg-[#15803D] shadow-[0_2px_8px_-2px_rgba(21,128,61,0.35)]"
-      : " bg-transparent";
+    const fallbackUnderline = useFallbackPill
+      ? " after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#16A34A]"
+      : "";
     return active
-      ? `${base} text-white${fallbackBg}`
+      ? `${base} text-[#15803D]${fallbackUnderline}`
       : `${base} text-[#15803D] hover:bg-[#DCFCE7]/85 hover:text-[#166534]`;
   }
 
-  const fallbackBg = useFallbackPill
-    ? " bg-[#0B1B3A] shadow-[0_2px_8px_-2px_rgba(11,27,58,0.28)]"
-    : " bg-transparent";
+  const fallbackUnderline = useFallbackPill
+    ? " after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#F25C1F]"
+    : "";
   return active
-    ? `${base} text-white${fallbackBg}`
+    ? `${base} text-[#0B1B3A]${fallbackUnderline}`
     : `${base} text-[#475569] hover:bg-white/90 hover:text-[#0B1B3A]`;
 }
 
@@ -138,6 +139,13 @@ export function SiteNavbar({
   onClearSession,
 }: SiteNavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const desktopNavVisibility = compact
+    ? "@min-[76rem]:flex"
+    : "@min-[74rem]:flex";
+  const mobileMenuVisibility = compact
+    ? "@min-[76rem]:hidden"
+    : "@min-[74rem]:hidden";
   const desktopNavRef = useRef<HTMLDivElement>(null);
   const desktopItemRefs = useRef<
     Partial<Record<DesktopNavKey, HTMLButtonElement | null>>
@@ -239,11 +247,21 @@ export function SiteNavbar({
   }
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+    <motion.header
+      initial={{ opacity: 0.94, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.2,
+        ease: [0.19, 1, 0.22, 1],
+      }}
+      className="no-print @container sticky top-0 z-30 border-b border-[#D9E1EC] bg-white shadow-[0_5px_18px_-18px_rgba(11,27,58,0.65)]"
+    >
       <nav
         aria-label="Navegación principal"
-        className={`mx-auto flex max-w-[1440px] items-center justify-between py-3 ${
-          compact ? "gap-2 px-4 lg:px-5" : "gap-3 px-4 sm:px-6 lg:px-10"
+        className={`mx-auto flex min-w-0 max-w-[1440px] items-center justify-between py-3 ${
+          compact
+            ? "gap-1 px-3 sm:gap-2 lg:px-5"
+            : "gap-1 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 lg:px-10"
         }`}
       >
         {/* Marca */}
@@ -253,37 +271,37 @@ export function SiteNavbar({
             onClick={() => onJumpToSection("inicio")}
             className="group flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl text-left transition-transform duration-150 ease-out active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B1B3A] text-[#F25C1F] shadow-xs transition-transform duration-200 group-hover:rotate-12 motion-reduce:transition-none motion-reduce:group-hover:rotate-0">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[14px] border border-[#F25C1F]/35 bg-[#0B1B3A] text-[#F25C1F] shadow-sm ring-2 ring-[#0B1B3A]/10 transition-transform duration-200 group-hover:rotate-12 motion-reduce:transition-none motion-reduce:group-hover:rotate-0">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span className="text-xl font-extrabold tracking-tight text-[#0B1B3A]">
+            <span className="text-[1.375rem] font-black tracking-[-0.06em] text-[#0B1B3A]">
               Rumbo
             </span>
           </button>
           {!compact && (
-            <span className="hidden rounded-full border border-[#16A34A]/25 bg-[#F0FDF4] px-2.5 py-0.5 text-xs font-bold text-[#15803D] sm:inline-block">
+            <span className="hidden border-l-2 border-[#16A34A] pl-2 text-[0.6875rem] font-extrabold uppercase tracking-[0.16em] text-[#15803D] sm:inline-block">
               Perú
             </span>
           )}
         </div>
 
-        {/* Enlaces centrales consistentes en escritorio (>= 1024px) — cápsula limpia con píldora activa deslizante */}
+        {/* Enlaces editoriales con indicador activo deslizante */}
         <div
           ref={desktopNavRef}
-          className={`relative hidden items-center rounded-full bg-[#F1F5F9]/90 p-1 ring-1 ring-[#E2E8F0] lg:flex ${
-            compact ? "gap-0.5" : "gap-1"
+          className={`relative hidden shrink-0 items-center border-l border-[#E2E8F0] pl-3 ${desktopNavVisibility} ${
+            compact ? "gap-0" : "gap-0.5"
           }`}
         >
-          {/* Píldora activa deslizante (sin bordes superpuestos ni línea inferior) */}
+          {/* Línea activa compartida */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-y-1 left-0 z-0 rounded-full motion-reduce:transition-none ${
+            className={`pointer-events-none absolute bottom-0 left-0 z-0 h-[3px] rounded-full motion-reduce:transition-none ${
               activeDesktopKey === "results"
-                ? "bg-[#15803D] shadow-[0_2px_8px_-2px_rgba(21,128,61,0.35)]"
-                : "bg-[#0B1B3A] shadow-[0_2px_8px_-2px_rgba(11,27,58,0.28)]"
+                ? "bg-[#16A34A]"
+                : "bg-[#F25C1F]"
             } ${
               indicator.animate
-                ? "transition-[transform,width,opacity,background-color] duration-200 ease-[cubic-bezier(0.19,1,0.22,1)]"
+                ? "transition-[transform,width,opacity,background-color] duration-150 ease-[cubic-bezier(0.19,1,0.22,1)]"
                 : "transition-[opacity,background-color] duration-150 ease-out"
             } ${indicator.visible && indicator.ready ? "opacity-100" : "opacity-0"}`}
             style={{
@@ -368,8 +386,8 @@ export function SiteNavbar({
             onClick={() => onNavigate("focus")}
             className={
               viewMode === "focus"
-                ? "ring-2 ring-[#F25C1F]/40 ring-offset-2"
-                : "group"
+                ? "border-b-[3px] border-[#071228] ring-2 ring-[#F25C1F]/40 ring-offset-2"
+                : "group border-b-[3px] border-[#B83B0B] shadow-[0_8px_18px_-16px_rgba(242,92,31,0.8)]"
             }
           >
             {viewMode === "focus" ? (
@@ -390,7 +408,7 @@ export function SiteNavbar({
             )}
           </Button>
 
-          <div className="hidden lg:flex">
+          <div className={`hidden shrink-0 ${desktopNavVisibility}`}>
             <SessionManagementPanel
               hasResult={hasResult}
               totalCareers={totalCareers}
@@ -408,7 +426,7 @@ export function SiteNavbar({
               <button
                 type="button"
                 aria-label="Abrir menú de navegación"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#CBD5E1] bg-white text-[#0B1B3A] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#0B1B3A] hover:bg-[#F8FAFC] active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] lg:hidden"
+                className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#0B1B3A]/20 bg-[#F8FAFC] text-[#0B1B3A] transition-[background-color,border-color,transform] duration-150 ease-out hover:border-[#0B1B3A] hover:bg-white active:scale-[0.97] active:duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F25C1F] ${mobileMenuVisibility}`}
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -581,6 +599,6 @@ export function SiteNavbar({
           </Sheet>
         </div>
       </nav>
-    </header>
+    </motion.header>
   );
 }
