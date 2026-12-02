@@ -19,6 +19,10 @@ export interface ChatMessage {
 export interface CatalogCareerRef {
   id: string;
   nombre: string;
+  tipo?: "Carrera universitaria" | "Programa técnico";
+  duracionAnios?: number;
+  pensionMinSolesRef?: number;
+  pensionMaxSolesRef?: number;
 }
 
 interface ChatMessageListProps {
@@ -117,6 +121,53 @@ function renderInlineFormatted(
   return { nodes, matchedAnyCareer };
 }
 
+function renderCompactCareerDetails(
+  text: string,
+  careerRegex: RegExp | null,
+  careerLookup: Map<string, CatalogCareerRef>,
+  onOpenCatalogCareer?: (careerId: string) => void
+): React.ReactNode | null {
+  if (!careerRegex || !onOpenCatalogCareer) return null;
+  const match = text.match(careerRegex);
+  const career = match ? careerLookup.get(match[0].toLowerCase()) : undefined;
+  if (!career) return null;
+
+  const remainder = text
+    .replace(careerRegex, "")
+    .replace(/^[\s(–—-]+|[\s)]+$/g, "")
+    .trim();
+  const reasonStart = remainder.search(/\s+[—–-]\s+|\s+—\s+/);
+  const explanation = reasonStart >= 0 ? remainder.slice(reasonStart).replace(/^\s*[—–-]\s*/, "") : "";
+  const typeLabel = career.tipo === "Programa técnico" ? "Técnica" : career.tipo === "Carrera universitaria" ? "Universitaria" : null;
+  const costLabel = career.pensionMinSolesRef === undefined || career.pensionMaxSolesRef === undefined
+    ? null
+    : career.pensionMinSolesRef === 0
+      ? `Pública S/ 0 · privada hasta S/ ${career.pensionMaxSolesRef.toLocaleString("es-PE")}/mes`
+      : `Pensión ref. S/ ${career.pensionMinSolesRef.toLocaleString("es-PE")}–${career.pensionMaxSolesRef.toLocaleString("es-PE")}/mes`;
+
+  return (
+    <div className="min-w-0 text-left">
+      <button
+        type="button"
+        onClick={() => onOpenCatalogCareer(career.id)}
+        title={`Ver ${career.nombre} en el catálogo`}
+        className="block max-w-full cursor-pointer text-left font-bold leading-snug text-[#0F5E59] underline decoration-[#0F766E]/45 underline-offset-2 hover:text-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+      >
+        {career.nombre}
+      </button>
+      <p className="mt-0.5 text-xs leading-snug text-[#475569]">
+        {[typeLabel, career.duracionAnios ? `${career.duracionAnios} años` : null, costLabel].filter(Boolean).join(" · ")}
+      </p>
+      {explanation && (
+        <details className="mt-1 text-xs text-[#334155]">
+          <summary className="w-fit cursor-pointer font-semibold text-[#0F766E] underline underline-offset-2">Ver por qué podría encajar</summary>
+          <p className="mt-1 leading-snug">{explanation}</p>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function AgentMessageBubble({
   message,
   careerRegex,
@@ -144,6 +195,21 @@ function AgentMessageBubble({
   const renderedBlocks = lines.map((line, idx) => {
     const bulletMatch = line.match(/^(?:[•\-*])\s+(.+)$/);
     const content = bulletMatch ? bulletMatch[1] : line;
+    const compactCareer = renderCompactCareerDetails(
+      content,
+      careerRegex,
+      careerLookup,
+      onOpenCatalogCareer
+    );
+    if (compactCareer) hasCareerLinks = true;
+    if (compactCareer) {
+      return (
+        <div key={idx} className="flex min-w-0 items-start gap-2 text-left">
+          {bulletMatch && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" aria-hidden="true" />}
+          <div className="min-w-0 flex-1">{compactCareer}</div>
+        </div>
+      );
+    }
     const { nodes, matchedAnyCareer } = renderInlineFormatted(
       content,
       careerRegex,

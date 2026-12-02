@@ -27,7 +27,14 @@ interface RumboAgentRailProps {
   result: OrientarResponse | null;
   isOpen: boolean;
   hidePrimaryCta?: boolean;
-  catalogCareers?: { id: string; nombre: string }[];
+  catalogCareers?: {
+    id: string;
+    nombre: string;
+    tipo?: "Carrera universitaria" | "Programa técnico";
+    duracionAnios?: number;
+    pensionMinSolesRef?: number;
+    pensionMaxSolesRef?: number;
+  }[];
   onOpenChange: (open: boolean) => void;
   onNavigate: (mode: ViewMode) => void;
   onOpenCatalogCareer?: (careerId: string) => void;

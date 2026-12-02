@@ -275,6 +275,10 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         catalogCareers={catalogItems.map((i) => ({
           id: i.career.id,
           nombre: i.career.nombre,
+          tipo: i.career.tipo,
+          duracionAnios: i.career.duracion_anios,
+          pensionMinSolesRef: i.career.pension_mensual_min_soles_ref,
+          pensionMaxSolesRef: i.career.pension_mensual_max_soles_ref,
         }))}
         onOpenChange={handleAgentOpenChange}
         onNavigate={handleNavigate}
