@@ -12,9 +12,10 @@ function normalizeForChatMatch(text: string): string {
 }
 
 export function isPureGreeting(text: string): boolean {
-  return /^(hola|holi|buenas|buenos d[ií]as|buenas tardes|buenas noches|hey|qu[eé] tal|saludos)[!.,?\s]*$/i.test(
-    text.trim()
-  );
+  const greetingToken =
+    "(?:hola|holi|buenas|buenos\\s+d[ií]as|buenas\\s+tardes|buenas\\s+noches|hey|qu[eé]\\s+tal|saludos)";
+  const regex = new RegExp(`^${greetingToken}(?:[\\s,!.]+${greetingToken})*[!.,?\\s]*$`, "i");
+  return regex.test(text.trim());
 }
 
 export function isInterestSharingStatement(text: string): boolean {
@@ -36,8 +37,27 @@ export function isInterestSharingStatement(text: string): boolean {
 
 export function isCareerOptionsRequest(text: string): boolean {
   const normalized = normalizeForChatMatch(text);
-  return /\b(carrera\w*|profesion\w*|opcion\w*|alternativa\w*|que estudiar|que podria estudiar|que puedo estudiar|recomiend\w*|sugier\w*|quiero estudiar|quisiera estudiar)\b/.test(
+  return /\b(carrera\w*|profesion\w*|opcion\w*|alternativa\w*|que estudiar|que podria estudiar|que puedo estudiar|recomiend\w*|sugier\w*|quiero estudiar|quisiera estudiar|como cual(?:es)?|cual(?:es)?\s+(?:son|hay|serian|me\s+recomiendas|encajan)|que\s+(?:hay|tienen|me\s+sirve)|dime\s+cual(?:es)?)\b/.test(
     normalized
+  );
+}
+
+export function isAffirmativeCatalogConfirmation(
+  text: string,
+  history: { role: "user" | "agent"; text: string }[] = []
+): boolean {
+  const normalized = normalizeForChatMatch(text).trim();
+  const isAffirmative =
+    /^(si|claro|dale|ok|okey|va|bueno|por favor|a ver|muestrame|quiero|me gustaria|veamos|si por favor)[!.,?\s]*$/.test(
+      normalized
+    );
+  if (!isAffirmative) return false;
+  const lastAgentTurn = [...history].reverse().find((turn) => turn.role === "agent");
+  if (!lastAgentTurn) return false;
+  const agentNormalized = normalizeForChatMatch(lastAgentTurn.text);
+  return (
+    /\b(opcion\w*|carrera\w*|catalogo|revisar|veamos|encajan|ejemplos?)\b/.test(agentNormalized) &&
+    !/ideas generales fuera del catalogo|explorar ideas fuera del catalogo/i.test(agentNormalized)
   );
 }
 
@@ -45,7 +65,14 @@ export function isOutsideVocationalScope(
   text: string,
   history: { role: "user" | "agent"; text: string }[] = []
 ): boolean {
-  if (isPureGreeting(text) || isInterestSharingStatement(text)) return false;
+  if (
+    isPureGreeting(text) ||
+    isInterestSharingStatement(text) ||
+    isCareerOptionsRequest(text) ||
+    isAffirmativeCatalogConfirmation(text, history)
+  ) {
+    return false;
+  }
   const normalized = normalizeForChatMatch(text);
   const vocationalTopic =
     /\b(carrera\w*|profesion\w*|vocacion\w*|estudi\w*|universidad\w*|instituto\w*|curso\w*|interes\w*|habilidad\w*|competencia\w*|fortaleza\w*|trabajo|empleo|sueldo|salario|presupuesto|costo\w*|pension\w*|beca\w*|tecnic\w*|profesional\w*|disen\w*|arte|creativ\w*|tecnologia|salud|ingenier\w*|mercado laboral|2030|recomiend\w*|opcion\w*|actividad\w*|ciudad|region|donde estudiar)\b/.test(
@@ -59,14 +86,7 @@ export function isOutsideVocationalScope(
     );
   if (obviousOffTopic) return true;
 
-  const lastAgentTurn = [...history].reverse().find((turn) => turn.role === "agent");
-  const previousQuestionWasVocational = Boolean(
-    lastAgentTurn &&
-      /\b(interes|actividad|habilidad|carrera|ruta|estudiar|fortaleza|disfrut\w*|arte|disen\w*|dibuj\w*|ciudad|presupuesto|costos?|donde estudiar|region)\b/.test(
-        normalizeForChatMatch(lastAgentTurn.text)
-      )
-  );
-  if (previousQuestionWasVocational && normalized.length <= 120) return false;
+  if (history.length > 0 && normalized.length <= 120) return false;
   return true;
 }
 

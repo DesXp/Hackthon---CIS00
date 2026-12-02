@@ -33,6 +33,7 @@ import {
   type ChatTraceStep,
 } from "@/lib/chat-grounding";
 import { tryLlmGroundedChatReply } from "@/lib/chat-llm";
+import { isAffirmativeCatalogConfirmation } from "@/lib/chat-intent";
 import {
   extractStudentSignalsFromText,
   interestIdToLabel,
@@ -367,6 +368,7 @@ export async function POST(req: NextRequest) {
         ? intentCandidate
         : intentCandidate === "career_request" ||
             isCareerOptionsRequest(pii.sanitizedText) ||
+            isAffirmativeCatalogConfirmation(pii.sanitizedText, history) ||
             mentionsCatalogCareer
           ? "career_request"
           : "general";
@@ -387,11 +389,21 @@ export async function POST(req: NextRequest) {
       history
     );
 
+    const careerSearchQuery = [
+      pii.sanitizedText,
+      ...history
+        .filter((turn) => turn.role === "user")
+        .slice(-3)
+        .map((turn) => turn.text),
+    ]
+      .join(" ")
+      .trim();
+
     const selectedRoutes =
       effectiveIntent === "previous_routes"
         ? previousRouteCareers
         : effectiveIntent === "career_request" && !allowOutsideCatalogIdeas
-          ? selectRelevantCatalogCareers(pii.sanitizedText, allCareers, {
+          ? selectRelevantCatalogCareers(careerSearchQuery, allCareers, {
               studentMemorySummary: "",
               ejesEtiquetas: activeInterestLabels,
               // Previously explored routes only apply when the current turn refers to them.

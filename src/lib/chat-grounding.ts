@@ -494,7 +494,14 @@ export function buildDeterministicChatReply(params: {
         ? "En esta demo trabajamos con 40 carreras oficiales y no encontré una coincidencia clara para lo que buscas. Puedo explorar ideas generales fuera del catálogo y marcarlas como exploratorias, sin presentarlas como datos oficiales. ¿Quieres que lo hagamos?"
         : "Para no adivinar carreras, primero cuéntame qué actividades o temas te gustan, o qué habilidades disfrutas usar. Con eso busco coincidencias entre las 40 opciones de esta demo.";
     }
-    return "Soy Rumbo, una demo de orientación vocacional. Puedo conversar sobre tus intereses, habilidades y las 40 carreras de nuestro catálogo, pero la información todavía es parcial y no cubre todas las consultas. La iremos ampliando en próximas actualizaciones. ¿Quieres explorar alguna actividad o tema que te interese?";
+    if (params.ejesEtiquetas.length > 0 || params.studentMemorySummary.trim()) {
+      const hint =
+        params.ejesEtiquetas.length > 0
+          ? params.ejesEtiquetas.slice(0, 2).join(" y ")
+          : "lo que compartiste";
+      return `Con tu interés en ${hint}, podemos revisar qué carreras del catálogo oficial de 40 opciones se acercan más, o explorar costos y duración en soles. ¿Quieres que te muestre opciones de ${hint}?`;
+    }
+    return "Cuéntame qué actividades disfrutas o qué tema te da curiosidad (por ejemplo diseño, salud, tecnología o negocios) y vemos qué opciones del catálogo oficial encajan contigo.";
   }
 
   if (
