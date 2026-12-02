@@ -89,7 +89,7 @@ export function LandingHero({
 
   return (
     <div className="no-print">
-      <LandingSectionNav audience={audience} isAgentOpen={isAgentOpen} />
+      <LandingSectionNav />
       {/* BANDA 1: HERO DINÁMICO OSCURO (#0B1B3A) CON RETRATO DOCUMENTAL PERUANO */}
       <section
         id="inicio"
