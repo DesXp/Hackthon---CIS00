@@ -2,9 +2,7 @@
 
 Orientador vocacional para estudiantes peruanos de 4.º y 5.º de secundaria y sus familias. Ayuda a explorar intereses y fortalezas, comparar opciones de estudio y conversar sobre el siguiente paso. La herramienta orienta; la decisión sigue siendo de cada persona.
 
-[Probar la app](https://rumbo-vocacional.vercel.app) · [Modo de evaluación](https://rumbo-vocacional.vercel.app/demo) · [Presentación PDF](docs/Rumbo-Presentacion-7-Laminas.pdf) · [Fuente HTML editable](docs/presentacion-7-laminas.html)
-
-**Video demo (≤60 s):** el primer corte sigue en edición y aún no tiene enlace público. Revisa la [secuencia propuesta](docs/STORYBOARD-PRODUCTOR-VIDEO-60S.md); añadiremos aquí el enlace final cuando esté listo.
+[Probar la app](https://rumbo-vocacional.vercel.app) · [Modo de evaluación](https://rumbo-vocacional.vercel.app/demo)
 
 ## El reto
 
@@ -28,8 +26,6 @@ Durante el desarrollo, el equipo también usó un agente de IA con Spec-Driven D
 
 - [App pública](https://rumbo-vocacional.vercel.app): flujo de orientación, catálogo y Modo Familia.
 - [Modo de evaluación](https://rumbo-vocacional.vercel.app/demo): 10 perfiles ficticios de apoyo y 3 casos sintéticos propios. No cargues datos reales de menores.
-- [PDF de siete láminas](docs/Rumbo-Presentacion-7-Laminas.pdf): entrega para revisión.
-- [HTML de la presentación](docs/presentacion-7-laminas.html): fuente editable para regenerar el PDF.
 
 ## Ejecución local
 
@@ -49,8 +45,6 @@ La versión pública corre en Vercel. El prototipo no tiene una base de datos pe
 | Tema | Documento |
 | --- | --- |
 | Bases oficiales, fechas y rúbrica | [Reglas y rúbrica](docs/reglas-y-rubrica.md) |
-| Entregables y evidencia para los cinco criterios | [Guía de entrega](docs/ENTREGA-DEMO-Y-PITCH.md) |
-| Guion visual del video de hasta 60 segundos | [Storyboard](docs/STORYBOARD-PRODUCTOR-VIDEO-60S.md) |
 | Arquitectura y contratos del producto | [Especificación técnica](docs/SPEC.md) |
 | Privacidad, controles y límites conocidos | [Seguridad](docs/SEGURIDAD.md) |
 | Evidencia y fuentes de investigación | [Investigación](docs/evidencia-investigacion.md) |
