@@ -48,7 +48,7 @@ export function isAffirmativeCatalogConfirmation(
 ): boolean {
   const normalized = normalizeForChatMatch(text).trim();
   const isAffirmative =
-    /^(si|claro|dale|ok|okey|va|bueno|por favor|a ver|muestrame|quiero|me gustaria|veamos|si por favor)[!.,?\s]*$/.test(
+    /^(si|claro|dale|ok|okey|oka|vale|listo|perfecto|genial|va|bueno|por favor|a ver|muestrame|quiero|me gustaria|veamos|si por favor)[!.,?\s]*$/.test(
       normalized
     );
   if (!isAffirmative) return false;

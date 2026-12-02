@@ -195,12 +195,14 @@ function AgentMessageBubble({
   const renderedBlocks = lines.map((line, idx) => {
     const bulletMatch = line.match(/^(?:[•\-*])\s+(.+)$/);
     const content = bulletMatch ? bulletMatch[1] : line;
-    const compactCareer = renderCompactCareerDetails(
-      content,
-      careerRegex,
-      careerLookup,
-      onOpenCatalogCareer
-    );
+    const compactCareer = bulletMatch
+      ? renderCompactCareerDetails(
+          content,
+          careerRegex,
+          careerLookup,
+          onOpenCatalogCareer
+        )
+      : null;
     if (compactCareer) hasCareerLinks = true;
     if (compactCareer) {
       return (
