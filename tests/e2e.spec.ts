@@ -137,15 +137,12 @@ test.describe("Rumbo Vocacional IA — Flujos Críticos E2E", () => {
     await page.getByRole("button", { name: /Ver ficha/i }).first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText(/Salidas laborales en Perú/i)).toBeVisible();
-    await dialog
-      .getByRole("button", { name: /Cursos relacionados y requisitos/i })
-      .click();
+    await expect(
+      dialog.getByText(/Competencias y salidas en Perú/i)
+    ).toBeVisible();
     await expect(dialog.getByText(/MINEDU \/ SUNEDU/i)).toBeVisible();
-    await dialog
-      .getByRole("button", { name: /Habilidades que ganan valor frente a la IA/i })
-      .click();
-    await expect(dialog.getByText(/Transformación estimada/i)).toBeVisible();
+    await expect(dialog.getByText(/Frente a la IA/i)).toBeVisible();
+    await expect(dialog.getByText(/Ventaja humana:/i)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
@@ -155,7 +152,9 @@ test.describe("Rumbo Vocacional IA — Flujos Críticos E2E", () => {
     await compareButtons.nth(0).click();
 
     await page.getByRole("button", { name: /Ver lado a lado/i }).click();
-    await expect(page.getByText(/Impacto IA 2026–2030/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/Tendencias 2030 en un vistazo/i).first()
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: /Ver ficha completa/i })).toHaveCount(2);
 
     expect(consoleErrors).toEqual([]);
@@ -207,6 +206,60 @@ test.describe("Rumbo Vocacional IA — Flujos Críticos E2E", () => {
     await expect(page.getByText(/Línea 113 — Opción 5/i)).toBeVisible();
     await expect(page.getByText(/Línea 100 y Chat 100/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /Ver ruta/i })).toHaveCount(0);
+
+    expect(consoleErrors).toEqual([]);
+    expect(failedRequests).toEqual([]);
+  });
+
+  test("4. Smoke test E2E de /demo: perfiles oficiales P01–P10, /api/orientar 200 OK y /api/chat en vivo sin errores", async ({
+    page,
+  }) => {
+    const { consoleErrors, failedRequests } = attachErrorListeners(page);
+
+    await page.goto("/demo");
+    await expect(
+      page.getByRole("heading", { level: 1 })
+    ).toContainText(/Casos de ejemplo/i);
+
+    // Cargar perfil oficial P01 e interceptar /api/orientar
+    const orientarPromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/orientar") &&
+        res.request().method() === "POST"
+    );
+
+    await page.getByRole("button", { name: /Ejemplo 1 \(P01\)/i }).click();
+    const orientarRes = await orientarPromise;
+    expect(orientarRes.status()).toBe(200);
+
+    const orientarJson = (await orientarRes.json()) as OrientarResponse;
+    expect(orientarJson.rutas).toHaveLength(3);
+
+    await expect(
+      page.getByText(/Perfil ficticio oficial · P01/i)
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Ver ruta/i })).toHaveCount(3);
+
+    // Abrir el agente Rumbo con el perfil cargado y verificar /api/chat en vivo
+    await page.getByRole("button", { name: /Conversar con Rumbo/i }).click();
+    const chatInput = page.locator("#rumbo-agent-input");
+    await expect(chatInput).toBeVisible();
+
+    const chatPromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/chat") &&
+        res.request().method() === "POST"
+    );
+    await chatInput.fill("¿Cuál de estas rutas tiene opción pública sin pensión?");
+    await page.getByRole("button", { name: /Enviar pregunta/i }).click();
+
+    const chatRes = await chatPromise;
+    expect(chatRes.status()).toBe(200);
+
+    const chatJson = await chatRes.json();
+    expect(chatJson.estado).toBe("ok");
+    expect(typeof chatJson.reply).toBe("string");
+    expect(chatJson.reply.length).toBeGreaterThan(20);
 
     expect(consoleErrors).toEqual([]);
     expect(failedRequests).toEqual([]);

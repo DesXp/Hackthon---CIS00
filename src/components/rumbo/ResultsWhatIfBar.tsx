@@ -90,6 +90,56 @@ export function evaluateWhatIfForRoute(
   return { badgeLabel, badgeTone, highlighted, priorityScore };
 }
 
+export interface OrderedWhatIfRoute {
+  ruta: RutaRecomendada;
+  originalIndex: number;
+  movedUp: boolean;
+  badge?: { label: string; tone?: "success" | "brand" | "warning" };
+  isHighlighted: boolean;
+}
+
+export function orderRoutesWithWhatIf(
+  rutas: RutaRecomendada[],
+  budget: WhatIfBudget,
+  priority: WhatIfPriority,
+  originalBudget: number
+): OrderedWhatIfRoute[] {
+  const isCustom = budget !== "original" || priority !== "equilibrado";
+  const evaluated = rutas.map((ruta, originalIndex) => ({
+    ruta,
+    originalIndex,
+    meta: evaluateWhatIfForRoute(ruta, budget, priority, originalBudget),
+  }));
+  const sorted = isCustom
+    ? [...evaluated].sort(
+        (a, b) =>
+          b.meta.priorityScore - a.meta.priorityScore ||
+          a.originalIndex - b.originalIndex
+      )
+    : evaluated;
+
+  return sorted.map(({ ruta, originalIndex, meta }, idx) => {
+    const movedUp = isCustom && idx < originalIndex;
+    const rankPrefix = movedUp
+      ? idx === 0
+        ? "Subió al #1"
+        : "Subió de puesto"
+      : null;
+    const label = rankPrefix
+      ? meta.badgeLabel
+        ? `${rankPrefix} · ${meta.badgeLabel}`
+        : rankPrefix
+      : meta.badgeLabel;
+    return {
+      ruta,
+      originalIndex,
+      movedUp,
+      badge: label ? { label, tone: movedUp ? "success" : meta.badgeTone } : undefined,
+      isHighlighted: Boolean(meta.highlighted || movedUp),
+    };
+  });
+}
+
 interface ResultsWhatIfBarProps {
   rutas: RutaRecomendada[];
   originalBudget: number;
@@ -101,7 +151,9 @@ interface ResultsWhatIfBarProps {
   celebrateMilestone: boolean;
   onBudgetChange: (next: WhatIfBudget) => void;
   onPriorityChange: (next: WhatIfPriority) => void;
+  onStartFirstChallenge: () => void;
   onJumpToFamily: () => void;
+  onSaveOrShare: () => void;
 }
 
 const BUDGET_OPTIONS: { id: WhatIfBudget; label: string }[] = [
@@ -128,7 +180,9 @@ export function ResultsWhatIfBar({
   celebrateMilestone,
   onBudgetChange,
   onPriorityChange,
+  onStartFirstChallenge,
   onJumpToFamily,
+  onSaveOrShare,
 }: ResultsWhatIfBarProps) {
   const reduceMotion = useReducedMotion();
 
@@ -150,21 +204,25 @@ export function ResultsWhatIfBar({
       label: triedChallengesCount > 0 ? `Caso probado (${triedChallengesCount})` : "Probar 1 caso (60 s)",
       done: triedChallengesCount > 0,
       icon: Award,
+      onClick: onStartFirstChallenge,
     },
     {
       id: "familia",
       label: "Revisar costos en familia",
       done: familyExplored || isCustomSimulation,
       icon: Users,
+      onClick: onJumpToFamily,
     },
     {
       id: "guia",
       label: "Guardar o enviar guía",
       done: sharedOrSaved,
       icon: Compass,
+      onClick: onSaveOrShare,
     },
   ];
   const doneCount = milestones.filter((m) => m.done).length;
+  const allDone = doneCount === milestones.length;
   const progressPct = Math.round((doneCount / milestones.length) * 100);
 
   let liveInsight = `Con tu presupuesto actual (S/ ${originalBudget.toLocaleString("es-PE")}/mes), ${viableCount} de ${rutas.length} rutas encajan sin barrera de pensión.`;
@@ -192,7 +250,9 @@ export function ResultsWhatIfBar({
               <span>Tu mapa de exploración</span>
             </span>
             <span className="text-xs font-extrabold tabular-nums text-[#15803D]">
-              {doneCount}/{milestones.length} hitos completados
+              {allDone
+                ? "3/3 · Listo para conversar en casa"
+                : `${doneCount}/${milestones.length} hitos completados`}
             </span>
           </div>
           <div
@@ -220,21 +280,23 @@ export function ResultsWhatIfBar({
           {milestones.map((m) => {
             const Icon = m.icon;
             return (
-              <span
+              <button
                 key={m.id}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${
+                type="button"
+                onClick={m.onClick}
+                className={`inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold transition-all active:translate-y-[1px] ${
                   m.done
-                    ? "border-[#16A34A]/35 bg-[#F0FDF4] text-[#15803D]"
-                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]"
+                    ? "border-[#16A34A]/35 bg-[#F0FDF4] text-[#15803D] hover:bg-[#DCFCE7]"
+                    : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0B1B3A] hover:border-[#0B1B3A]/35 hover:bg-[#EEF2F8]"
                 }`}
               >
                 {m.done ? (
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#16A34A]" aria-hidden="true" />
                 ) : (
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-[#475569]" aria-hidden="true" />
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-[#F25C1F]" aria-hidden="true" />
                 )}
                 <span>{m.label}</span>
-              </span>
+              </button>
             );
           })}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Check,
   LayoutGrid,
@@ -33,6 +33,8 @@ export interface CatalogExplorerItem {
 
 interface CareerExplorerPanelProps {
   items: CatalogExplorerItem[];
+  initialCareerId?: string | null;
+  onClearInitialCareer?: () => void;
   onStartGuided: () => void;
 }
 
@@ -60,6 +62,8 @@ function normalizeText(value: string): string {
 
 export function CareerExplorerPanel({
   items,
+  initialCareerId = null,
+  onClearInitialCareer,
   onStartGuided,
 }: CareerExplorerPanelProps) {
   const [tab, setTab] = useState<CatalogTab>("explorar");
@@ -69,6 +73,21 @@ export function CareerExplorerPanel({
   const [detailItem, setDetailItem] = useState<CatalogExplorerItem | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const { memory: studentMemory, recordExploredCareer } = useStudentMemory();
+
+  useEffect(() => {
+    if (!initialCareerId) return;
+    const found = items.find((i) => i.career.id === initialCareerId);
+    if (found) {
+      setTab("explorar");
+      setDetailItem(found);
+      recordExploredCareer({
+        id: found.career.id,
+        nombre: found.career.nombre,
+        area: found.career.area,
+      });
+    }
+    onClearInitialCareer?.();
+  }, [initialCareerId, items, onClearInitialCareer, recordExploredCareer]);
   const hasMemoryContext = hasStudentMemorySignals(studentMemory);
   const memoryPreviewChips = useMemo(
     () => getStudentMemoryChips(studentMemory).slice(0, 4),

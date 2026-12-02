@@ -582,7 +582,7 @@
     </div>
     <div class="toolbar-actions">
       <button type="button" class="ghost" onclick="togglePresentMode()">Modo Presentación (F11 / ← →)</button>
-      <button type="button" onclick="window.print()">Exportar PDF (7 láminas)</button>
+      <button type="button" id="btn-export-pdf" onclick="handlePrintPdf(this)">Exportar PDF (7 láminas)</button>
     </div>
   </div>
 
@@ -972,19 +972,19 @@
       </div>
 
       <div>
-        <h2>Verificado hoy en vivo con los 10 perfiles ficticios oficiales (<code>/demo</code>)</h2>
+        <h2>Verificado hoy en vivo con los <span data-live-profiles>10</span> perfiles ficticios oficiales (<code>/demo</code>)</h2>
       </div>
 
       <div class="slide-body" style="gap:12px;">
         <!-- 4 métricas verificadas en código -->
         <div class="grid-4">
           <div class="card brand" style="padding:11px 14px;">
-            <div class="stat navy" style="font-size:25px;">40</div>
+            <div class="stat navy" style="font-size:25px;" data-live-careers>40</div>
             <p style="font-size:12px; margin-top:2px;"><strong>Carreras CSV intactas</strong> (26 univ. + 14 técnicas, 33 con S/ 0).</p>
           </div>
           <div class="card success" style="padding:11px 14px;">
-            <div class="stat green" style="font-size:25px;">31 / 31</div>
-            <p style="font-size:12px; margin-top:2px;"><strong>Tests Vitest en verde</strong>: P01–P10, PII, crisis, anti-inyección.</p>
+            <div class="stat green" style="font-size:25px;">45 / 45</div>
+            <p style="font-size:12px; margin-top:2px;"><strong>Tests Vitest en verde</strong>: P01–P10, /api/chat, PII, crisis y CORS.</p>
           </div>
           <div class="card accent" style="padding:11px 14px;">
             <div class="stat" style="font-size:25px;">88</div>
@@ -1179,7 +1179,7 @@
                   github.com/DesXp/Hackthon---CIS00
                 </p>
                 <p style="font-size:12px; margin-top:4px;">
-                  Incluye <code>SPEC.md</code>, <code>ui:guard</code>, 31 tests Vitest e IaC AWS.
+                  Incluye <code>SPEC.md</code>, <code>ui:guard</code>, 45 tests Vitest e IaC AWS.
                 </p>
               </div>
             </div>
@@ -1237,6 +1237,48 @@
         fitSlide();
       }
     }
+
+    function handlePrintPdf(btn) {
+      if (btn) {
+        const original = btn.textContent;
+        btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+        btn.textContent = "Preparando PDF…";
+        window.setTimeout(() => {
+          window.print();
+          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.textContent = original;
+        }, 80);
+        return;
+      }
+      window.print();
+    }
+
+    async function hydrateLiveBackendMetrics() {
+      if (!/^https?:$/i.test(window.location.protocol)) return;
+      try {
+        const res = await fetch("/api/health", {
+          signal: AbortSignal.timeout(3000),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.carrerasOficiales === "number") {
+          document.querySelectorAll("[data-live-careers]").forEach((el) => {
+            el.textContent = String(data.carrerasOficiales);
+          });
+        }
+        if (typeof data.perfilesFicticios === "number") {
+          document.querySelectorAll("[data-live-profiles]").forEach((el) => {
+            el.textContent = String(data.perfilesFicticios);
+          });
+        }
+      } catch {
+        // Modo offline / local: conserva los conteos verificados del repositorio
+      }
+    }
+
+    hydrateLiveBackendMetrics();
 
     window.addEventListener("resize", fitSlide);
     window.addEventListener("keydown", (e) => {

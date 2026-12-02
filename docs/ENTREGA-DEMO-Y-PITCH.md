@@ -45,7 +45,7 @@ Diseñada directamente sobre ambas rúbricas (**Preselección 100 pts:** Prototi
   - **5.º miembro (SDD):** construido bajo *Spec-Driven Development* (`SPEC.md`, `DESIGN.md`, `ui:guard`).
 - **Lámina 5 · Prototipo Funcionando y Evidencia QA (Prototipo 25 pts · 1.er desempate):**
   - Capturas reales de: (a) Flujo guiado / Chat con voz, (b) Resultados con Simulador `"¿Y si...?"` + 3 rutas + Prueba 60 s, (c) `/demo` con los **10 perfiles ficticios (`P01–P10`)** y puente directo al Chat IA.
-  - Evidencia técnica verificada: `npm run ui:guard` (0 errores TypeScript, 31/31 tests Vitest sobre `P01–P10`, anti-sesgo de género, anti-prompt-injection y 0 desborde en `360px / 768px / 1280px`).
+  - Evidencia técnica verificada: `npm run ui:guard` (0 errores TypeScript, 45/45 tests Vitest sobre `P01–P10`, `/api/chat`, CORS/rate-limit, anti-sesgo de género, anti-prompt-injection y 0 desborde en `360px / 768px / 1280px`).
 - **Lámina 6 · Viabilidad Técnica, Costos y Plan de Migración para Sostenibilidad (Viabilidad 20 pts · 2.º desempate):**
   - **Hoy (Hackathon · Desplegado):** S/ 0 infraestructura objetivo (Vercel Hobby + cuotas gratuitas de IA + respaldo determinista local), código abierto bajo **licencia MIT**.
   - **Plan de migración futura para sostenibilidad (Fase 2 · aún no desplegado):** propuesta documentada en `docs/AWS-ARQUITECTURA-Y-COSTOS.md` e `infra/aws/` (CloudFormation + DynamoDB + IAM + AWS Budgets) para escalar en piloto real con colegios y Manantial (gobernanza cloud/FinOps) junto con validación de psicólogos educativos y fuentes oficiales (TUNI.PE, MINEDU, MTPE, PRONABEC).
@@ -62,5 +62,5 @@ Diseñada directamente sobre ambas rúbricas (**Preselección 100 pts:** Prototi
 - [x] `npm run ui:guard` y `npm run build` en verde sin errores.
 - [x] Cambios subidos a GitHub (`main`) y desplegados en Vercel ([`https://rumbo-vocacional.vercel.app`](https://rumbo-vocacional.vercel.app)).
 - [ ] Grabar video demo ≤ 1:00 min y verificar acceso público.
-- [ ] Exportar PDF ≤ 7 láminas de contenido (máx. 9 con carátula y cierre) y verificar acceso público.
+- [ ] Exportar PDF con **máximo 7 láminas totales** (criterio literal de `/bases`) y verificar acceso público.
 - [ ] Registrar enlaces en `hackcis.lat/equipos/mi-equipo`.

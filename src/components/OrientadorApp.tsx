@@ -38,6 +38,7 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
   const [recoverOpen, setRecoverOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const [familyJumpSignal, setFamilyJumpSignal] = useState(0);
+  const [pendingCatalogCareerId, setPendingCatalogCareerId] = useState<string | null>(null);
   const userToggledAgentRef = useRef(false);
   const autoOpenedForFocusRef = useRef(false);
 
@@ -241,6 +242,8 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         isAgentOpen={agentOpen}
         onAudienceChange={setAudience}
         catalogItems={catalogItems}
+        initialCatalogCareerId={pendingCatalogCareerId}
+        onClearInitialCatalogCareer={() => setPendingCatalogCareerId(null)}
         totalCareers={totalOfficialCareers}
         publicCareersCount={publicCareersCount}
         result={result}
@@ -268,8 +271,16 @@ export function OrientadorApp({ catalogItems }: OrientadorAppProps) {
         audience={audience}
         result={result}
         isOpen={agentOpen}
+        catalogCareers={catalogItems.map((i) => ({
+          id: i.career.id,
+          nombre: i.career.nombre,
+        }))}
         onOpenChange={handleAgentOpenChange}
         onNavigate={handleNavigate}
+        onOpenCatalogCareer={(careerId) => {
+          setPendingCatalogCareerId(careerId);
+          handleNavigate("catalog");
+        }}
         onJumpToFamily={handleJumpToFamily}
         onGenerateRoutes={(payload) =>
           requestGuidance(payload, {

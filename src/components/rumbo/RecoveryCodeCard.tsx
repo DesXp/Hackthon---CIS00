@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy, KeyRound, ShieldCheck } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarResponse } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
@@ -79,9 +79,13 @@ export function RecoveryCodeCard({ result }: RecoveryCodeCardProps) {
               variant="secondary"
               size="sm"
               disabled={saving}
+              aria-busy={saving}
               onClick={handleGenerateCode}
             >
-              {saving ? "Generando..." : "Generar código"}
+              {saving && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              <span>{saving ? "Generando..." : "Generar código"}</span>
             </Button>
           )}
         </div>

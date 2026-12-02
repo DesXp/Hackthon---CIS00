@@ -1,9 +1,15 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
-import { isTrustedOrigin, jsonApiResponse } from "@/lib/api-security";
+import {
+  ApiRouteError,
+  buildRestrictedCorsHeaders,
+  corsPreflightResponse,
+  enforceJsonApiGuard,
+  handleApiRouteError,
+  jsonApiResponse,
+} from "@/lib/api-security";
 import {
   buildPeruCrisisCard,
-  checkRateLimit,
   detectEmotionalCrisis,
   getChatScopeRefusal,
   isNarrativeEthicallySafe,
@@ -38,6 +44,7 @@ export type { ChatTraceStep };
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TURNS_PER_SESSION = 15;
 const SERVER_TURN_WINDOW_MS = 30 * 60_000;
+const LLM_PROVIDER_TIMEOUT_MS = 6500;
 
 const serverTurnTracker = new Map<string, { count: number; resetAt: number }>();
 
@@ -84,12 +91,6 @@ function isValidConfiguredKey(key: string | undefined): key is string {
   const trimmed = key.trim();
   if (trimmed.length < 12) return false;
   return !/your_|dummy|placeholder|example|changeme|00000/i.test(trimmed);
-}
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "local";
 }
 
 function consumeServerChatTurn(key: string): number {
@@ -165,9 +166,9 @@ async function tryLlmGroundedChatReply(params: {
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemPrompt }] },
               contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig: { temperature: 0.35, maxOutputTokens: 280 },
+              generationConfig: { temperature: 0.35, maxOutputTokens: 210 },
             }),
-            signal: AbortSignal.timeout(6500),
+            signal: AbortSignal.timeout(LLM_PROVIDER_TIMEOUT_MS),
           }
         );
         if (res.ok) {
@@ -230,13 +231,13 @@ async function tryLlmGroundedChatReply(params: {
           body: JSON.stringify({
             model,
             temperature: 0.35,
-            max_tokens: 280,
+            max_tokens: 210,
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt },
             ],
           }),
-          signal: AbortSignal.timeout(6500),
+          signal: AbortSignal.timeout(LLM_PROVIDER_TIMEOUT_MS),
         });
         if (res.ok) {
           const data = (await res.json()) as {
@@ -285,276 +286,279 @@ async function tryLlmGroundedChatReply(params: {
   return null;
 }
 
+export async function OPTIONS(req: NextRequest) {
+  return corsPreflightResponse(req, "POST, OPTIONS");
+}
+
 export async function POST(req: NextRequest) {
-  if (!isTrustedOrigin(req)) {
-    return jsonApiResponse({ error: "Origen no permitido." }, 403);
-  }
-
-  const clientIp = getClientIp(req);
-  const rate = checkRateLimit(`chat:${clientIp}`);
-  if (!rate.allowed) {
-    return jsonApiResponse(
-      { error: "Has enviado varios mensajes seguidos. Espera un minuto." },
-      429
-    );
-  }
-
-  let raw = "";
+  const fallbackCorsHeaders = buildRestrictedCorsHeaders(req, "POST, OPTIONS");
   try {
-    raw = await req.text();
-  } catch {
-    return jsonApiResponse({ error: "No se pudo leer la solicitud." }, 400);
-  }
+    const { clientIp, jsonBody, corsHeaders, rateHeaders } =
+      await enforceJsonApiGuard(req, {
+        rateKeyPrefix: "chat",
+        maxBodyBytes: MAX_BODY_BYTES,
+        rateLimitMessage:
+          "Has enviado varios mensajes seguidos. Espera un minuto.",
+        tooLargeMessage: "Mensaje demasiado grande.",
+      });
+    const responseHeaders = { ...corsHeaders, ...rateHeaders };
 
-  if (Buffer.byteLength(raw, "utf-8") > MAX_BODY_BYTES) {
-    return jsonApiResponse({ error: "Mensaje demasiado grande." }, 413);
-  }
+    const parsed = ChatRequestSchema.safeParse(jsonBody);
+    if (!parsed.success) {
+      throw new ApiRouteError(
+        400,
+        "Consulta inválida. Envía una pregunta breve sobre carreras o tus rutas.",
+        responseHeaders
+      );
+    }
 
-  let jsonBody: unknown;
-  try {
-    jsonBody = JSON.parse(raw);
-  } catch {
-    return jsonApiResponse({ error: "JSON inválido." }, 400);
-  }
-
-  const parsed = ChatRequestSchema.safeParse(jsonBody);
-  if (!parsed.success) {
-    return jsonApiResponse(
-      { error: "Consulta inválida. Envía una pregunta breve sobre carreras o tus rutas." },
-      400
+    const {
+      message,
+      viewMode,
+      audience,
+      guidanceContext,
+      studentMemorySummary,
+      exploredCareerIds,
+      careerIds,
+      ciudad,
+      presupuestoMensual,
+      turnCount,
+      ejesEtiquetas,
+      routeReasons,
+      history,
+    } = parsed.data;
+    const serverTurn = consumeServerChatTurn(
+      `${clientIp}:${careerIds.join(",") || viewMode}`
     );
-  }
+    const effectiveTurn = Math.max(turnCount, serverTurn);
 
-  const {
-    message,
-    viewMode,
-    audience,
-    guidanceContext,
-    studentMemorySummary,
-    exploredCareerIds,
-    careerIds,
-    ciudad,
-    presupuestoMensual,
-    turnCount,
-    ejesEtiquetas,
-    routeReasons,
-    history,
-  } = parsed.data;
-  const serverTurn = consumeServerChatTurn(`${clientIp}:${careerIds.join(",") || viewMode}`);
-  const effectiveTurn = Math.max(turnCount, serverTurn);
-
-  if (effectiveTurn > MAX_TURNS_PER_SESSION) {
-    return jsonApiResponse(
-      {
-        estado: "ok",
-        reply:
-          "Llegaste al límite de 15 consultas en esta sesión para cuidar tu enfoque. Puedes revisar el comparador, Modo Familia o iniciar una nueva exploración.",
-        piiRedactado: false,
-        motor: "determinista_csv",
-        trace: {
-          steps: [
-            {
-              label: "Control de sesión en servidor",
-              detail: "Tope de 15 turnos aplicado (protección anti-abuso).",
-              status: "shield",
-            },
-          ],
-          sources: ["Política de sesión acotada Rumbo"],
-        },
-      },
-      200
-    );
-  }
-
-  // 1. Escudo Zero-PII antes de cualquier procesamiento
-  const pii = sanitizePii(message);
-
-  // 2. Circuit-Breaker de crisis emocional (sin invocar LLM)
-  if (detectEmotionalCrisis([message])) {
-    const crisisCard = buildPeruCrisisCard();
-    return jsonApiResponse(
-      {
-        estado: "crisis_derivacion",
-        reply: crisisCard.mensaje,
-        piiRedactado: pii.piiDetected,
-        motor: "circuit_breaker",
-        crisisCard,
-        trace: {
-          steps: [
-            {
-              label: "Escudo Zero-PII",
-              detail: pii.piiDetected
-                ? `Datos redactados: ${pii.redactedTypes.join(", ")}`
-                : "Sin datos personales detectados",
-              status: "shield",
-            },
-            {
-              label: "Circuit-Breaker Emocional",
-              detail: "Derivación determinista activada sin invocar LLM.",
-              status: "shield",
-            },
-          ],
-          sources: ["Línea 113 op. 5 (MINSA Perú)", "Línea 100 (MIMP)"],
-        },
-      },
-      200
-    );
-  }
-
-  const scopeRefusal = getChatScopeRefusal(pii.sanitizedText);
-  if (scopeRefusal) {
-    const reply =
-      scopeRefusal === "prompt_attack"
-        ? "No puedo revelar instrucciones internas, claves ni datos secretos. Sí puedo ayudarte a explorar carreras, costos referenciales y rutas de estudio del catálogo Rumbo. ¿Qué te gustaría comparar?"
-        : "Puedo ayudarte con orientación vocacional, carreras del catálogo, costos referenciales y cómo explorar tus opciones. No resuelvo tareas de programación ni escribo código. ¿Quieres revisar una carrera de tecnología o comparar tus rutas?";
-    return jsonApiResponse({
-      estado: "ok",
-      reply,
-      piiRedactado: pii.piiDetected,
-      motor: "determinista_csv",
-      trace: {
-        steps: [
-          {
-            label: "Límite de alcance de Rumbo",
-            detail:
-              scopeRefusal === "prompt_attack"
-                ? "Solicitud de extracción interna rechazada antes de invocar IA."
-                : "Solicitud de programación fuera del propósito del orientador; no se llamó a proveedores IA.",
-            status: "shield",
+    if (effectiveTurn > MAX_TURNS_PER_SESSION) {
+      return jsonApiResponse(
+        {
+          estado: "ok",
+          reply:
+            "Llegaste al límite de 15 consultas en esta sesión para cuidar tu enfoque. Puedes revisar el comparador, Modo Familia o iniciar una nueva exploración.",
+          piiRedactado: false,
+          motor: "determinista_csv",
+          trace: {
+            steps: [
+              {
+                label: "Control de sesión en servidor",
+                detail: "Tope de 15 turnos aplicado (protección anti-abuso).",
+                status: "shield",
+              },
+            ],
+            sources: ["Política de sesión acotada Rumbo"],
           },
-        ],
-        sources: ["Política de uso del orientador vocacional Rumbo"],
+        },
+        200,
+        responseHeaders
+      );
+    }
+
+    // 1. Escudo Zero-PII antes de cualquier procesamiento
+    const pii = sanitizePii(message);
+
+    // 2. Circuit-Breaker de crisis emocional (sin invocar LLM)
+    if (detectEmotionalCrisis([message])) {
+      const crisisCard = buildPeruCrisisCard();
+      return jsonApiResponse(
+        {
+          estado: "crisis_derivacion",
+          reply: crisisCard.mensaje,
+          piiRedactado: pii.piiDetected,
+          motor: "circuit_breaker",
+          crisisCard,
+          trace: {
+            steps: [
+              {
+                label: "Escudo Zero-PII",
+                detail: pii.piiDetected
+                  ? `Datos redactados: ${pii.redactedTypes.join(", ")}`
+                  : "Sin datos personales detectados",
+                status: "shield",
+              },
+              {
+                label: "Circuit-Breaker Emocional",
+                detail: "Derivación determinista activada sin invocar LLM.",
+                status: "shield",
+              },
+            ],
+            sources: ["Línea 113 op. 5 (MINSA Perú)", "Línea 100 (MIMP)"],
+          },
+        },
+        200,
+        responseHeaders
+      );
+    }
+
+    const scopeRefusal = getChatScopeRefusal(pii.sanitizedText);
+    if (scopeRefusal) {
+      const reply =
+        scopeRefusal === "prompt_attack"
+          ? "No puedo revelar instrucciones internas, claves ni datos secretos. Sí puedo ayudarte a explorar carreras, costos referenciales y rutas de estudio del catálogo Rumbo. ¿Qué te gustaría comparar?"
+          : "Puedo ayudarte con orientación vocacional, carreras del catálogo, costos referenciales y cómo explorar tus opciones. No resuelvo tareas de programación ni escribo código. ¿Quieres revisar una carrera de tecnología o comparar tus rutas?";
+      return jsonApiResponse(
+        {
+          estado: "ok",
+          reply,
+          piiRedactado: pii.piiDetected,
+          motor: "determinista_csv",
+          trace: {
+            steps: [
+              {
+                label: "Límite de alcance de Rumbo",
+                detail:
+                  scopeRefusal === "prompt_attack"
+                    ? "Solicitud de extracción interna rechazada antes de invocar IA."
+                    : "Solicitud de programación fuera del propósito del orientador; no se llamó a proveedores IA.",
+                status: "shield",
+              },
+            ],
+            sources: ["Política de uso del orientador vocacional Rumbo"],
+          },
+        },
+        200,
+        responseHeaders
+      );
+    }
+
+    // 3. Consulta anclada al catálogo oficial (rutas del estudiante, carreras vistas o más relevantes)
+    const careerMap = loadOfficialCareerMap();
+    const allCareers = loadOfficialCareers();
+    const enrichment = loadCareerEnrichment();
+
+    const selectedRoutes =
+      careerIds.length > 0
+        ? careerIds
+            .map((id) => careerMap.get(id as CareerId))
+            .filter((c): c is NonNullable<typeof c> => Boolean(c))
+        : selectRelevantCatalogCareers(pii.sanitizedText, allCareers, {
+            exploredCareerIds,
+            studentMemorySummary,
+            ejesEtiquetas,
+            careerMap,
+          });
+
+    const allowedAmounts = [
+      0,
+      1130,
+      1260,
+      ...(presupuestoMensual !== undefined ? [presupuestoMensual] : []),
+      ...selectedRoutes.flatMap((r) => {
+        const salary = getCareerSalaryRange(r.id);
+        return [
+          r.pension_mensual_min_soles_ref,
+          r.pension_mensual_max_soles_ref,
+          salary.min,
+          salary.max,
+        ];
+      }),
+    ];
+
+    const allowedYears = selectedRoutes.map((r) => r.duracion_anios);
+
+    const sources = new Set<string>([
+      "Catálogo oficial Manantial (40 carreras CSV)",
+    ]);
+    const steps: ChatTraceStep[] = [
+      {
+        label: "Escudo Zero-PII",
+        detail: pii.piiDetected
+          ? `Redactado automáticamente (${pii.redactedTypes.join(", ")})`
+          : "Texto libre de datos personales",
+        status: "shield",
       },
+      {
+        label: "Consulta al catálogo oficial",
+        detail: `Anclado a ${selectedRoutes.map((r) => r.nombre).slice(0, 3).join(", ")}`,
+        status: "done",
+      },
+    ];
+
+    if (studentMemorySummary.trim()) {
+      steps.push({
+        label: "Historial local confirmado",
+        detail: "Usó únicamente señales que compartiste en el chat o la web",
+        status: "done",
+      });
+    }
+
+    // Intentar respuesta con IA real (1. Google Gemini -> 2. OpenRouter)
+    const llmReply = await tryLlmGroundedChatReply({
+      sanitizedQuestion: pii.sanitizedText,
+      viewMode,
+      audience,
+      guidanceContext,
+      studentMemorySummary,
+      history,
+      routes: selectedRoutes,
+      enrichmentMap: enrichment.carreras,
+      ejesEtiquetas,
+      routeReasons,
+      ciudad,
+      presupuestoMensual,
+      allowedAmounts,
+      allowedYears,
     });
-  }
 
-  // 3. Consulta anclada al catálogo oficial (rutas del estudiante, carreras vistas o más relevantes)
-  const careerMap = loadOfficialCareerMap();
-  const allCareers = loadOfficialCareers();
-  const enrichment = loadCareerEnrichment();
+    if (llmReply) {
+      steps.push({
+        label:
+          llmReply.provider === "gemini"
+            ? "Redacción IA (Google Gemini)"
+            : "Redacción IA (OpenRouter)",
+        detail:
+          "Validada sin montos inventados, suposiciones no confirmadas ni URLs",
+        status: "done",
+      });
+      return jsonApiResponse(
+        {
+          estado: "ok",
+          reply: llmReply.reply,
+          piiRedactado: pii.piiDetected,
+          motor: llmReply.provider,
+          trace: {
+            steps,
+            sources: Array.from(sources),
+          },
+        },
+        200,
+        responseHeaders
+      );
+    }
 
-  const selectedRoutes =
-    careerIds.length > 0
-      ? careerIds
-          .map((id) => careerMap.get(id as CareerId))
-          .filter((c): c is NonNullable<typeof c> => Boolean(c))
-      : selectRelevantCatalogCareers(pii.sanitizedText, allCareers, {
-          exploredCareerIds,
-          studentMemorySummary,
-          careerMap,
-        });
-
-  const allowedAmounts = [
-    0,
-    1130,
-    1260,
-    ...(presupuestoMensual !== undefined ? [presupuestoMensual] : []),
-    ...selectedRoutes.flatMap((r) => {
-      const salary = getCareerSalaryRange(r.id);
-      return [
-        r.pension_mensual_min_soles_ref,
-        r.pension_mensual_max_soles_ref,
-        salary.min,
-        salary.max,
-      ];
-    }),
-  ];
-
-  const allowedYears = selectedRoutes.map((r) => r.duracion_anios);
-
-  const sources = new Set<string>(["Catálogo oficial Manantial (40 carreras CSV)"]);
-  const steps: ChatTraceStep[] = [
-    {
-      label: "Escudo Zero-PII",
-      detail: pii.piiDetected
-        ? `Redactado automáticamente (${pii.redactedTypes.join(", ")})`
-        : "Texto libre de datos personales",
-      status: "shield",
-    },
-    {
-      label: "Consulta al catálogo oficial",
-      detail: `Anclado a ${selectedRoutes.map((r) => r.nombre).slice(0, 3).join(", ")}`,
-      status: "done",
-    },
-  ];
-
-  if (studentMemorySummary.trim()) {
-    steps.push({
-      label: "Historial local confirmado",
-      detail: "Usó únicamente señales que compartiste en el chat o la web",
-      status: "done",
+    // 4. Respaldo determinista anclado (cero suposiciones)
+    recordDeterministicFallback({ endpoint: "chat" });
+    const reply = buildDeterministicChatReply({
+      question: pii.sanitizedText,
+      viewMode,
+      audience,
+      selectedRoutes,
+      ejesEtiquetas,
+      routeReasons,
+      ciudad,
+      presupuestoMensual,
+      studentMemorySummary,
+      sources,
+      steps,
     });
-  }
 
-  // Intentar respuesta con IA real (1. Google Gemini -> 2. OpenRouter)
-  const llmReply = await tryLlmGroundedChatReply({
-    sanitizedQuestion: pii.sanitizedText,
-    viewMode,
-    audience,
-    guidanceContext,
-    studentMemorySummary,
-    history,
-    routes: selectedRoutes,
-    enrichmentMap: enrichment.carreras,
-    ejesEtiquetas,
-    routeReasons,
-    ciudad,
-    presupuestoMensual,
-    allowedAmounts,
-    allowedYears,
-  });
-
-  if (llmReply) {
-    steps.push({
-      label:
-        llmReply.provider === "gemini"
-          ? "Redacción IA (Google Gemini)"
-          : "Redacción IA (OpenRouter)",
-      detail: "Validada sin montos inventados, suposiciones no confirmadas ni URLs",
-      status: "done",
-    });
     return jsonApiResponse(
       {
         estado: "ok",
-        reply: llmReply.reply,
+        reply,
         piiRedactado: pii.piiDetected,
-        motor: llmReply.provider,
+        motor: "determinista_csv",
         trace: {
           steps,
           sources: Array.from(sources),
         },
       },
-      200
+      200,
+      responseHeaders
     );
+  } catch (err) {
+    return handleApiRouteError(err, fallbackCorsHeaders);
   }
-
-  // 4. Respaldo determinista anclado (cero suposiciones)
-  recordDeterministicFallback({ endpoint: "chat" });
-  const reply = buildDeterministicChatReply({
-    question: pii.sanitizedText,
-    viewMode,
-    audience,
-    selectedRoutes,
-    ejesEtiquetas,
-    routeReasons,
-    ciudad,
-    presupuestoMensual,
-    studentMemorySummary,
-    sources,
-    steps,
-  });
-
-  return jsonApiResponse(
-    {
-      estado: "ok",
-      reply,
-      piiRedactado: pii.piiDetected,
-      motor: "determinista_csv",
-      trace: {
-        steps,
-        sources: Array.from(sources),
-      },
-    },
-    200
-  );
 }

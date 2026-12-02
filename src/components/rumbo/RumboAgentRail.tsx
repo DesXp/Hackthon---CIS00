@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, ArrowUp, MessageCircle, Mic, MicOff, Trash2, X } from "lucide-react";
+import { AlertCircle, ArrowRight, ArrowUp, Loader2, MessageCircle, Mic, MicOff, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarInput, OrientarResponse } from "@/lib/schemas";
 import type { AudienceMode } from "@/components/LandingHero";
@@ -25,8 +25,10 @@ interface RumboAgentRailProps {
   result: OrientarResponse | null;
   isOpen: boolean;
   hidePrimaryCta?: boolean;
+  catalogCareers?: { id: string; nombre: string }[];
   onOpenChange: (open: boolean) => void;
   onNavigate: (mode: ViewMode) => void;
+  onOpenCatalogCareer?: (careerId: string) => void;
   onJumpToFamily: () => void;
   onGenerateRoutes?: (payload: OrientarInput) => void;
 }
@@ -54,8 +56,10 @@ export function RumboAgentRail({
   result,
   isOpen,
   hidePrimaryCta = false,
+  catalogCareers = [],
   onOpenChange,
   onNavigate,
+  onOpenCatalogCareer,
   onJumpToFamily,
   onGenerateRoutes,
 }: RumboAgentRailProps) {
@@ -72,6 +76,7 @@ export function RumboAgentRail({
   }, [reduceMotion]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [turnCount, setTurnCount] = useState(0);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -150,6 +155,7 @@ export function RumboAgentRail({
     const nextTurn = turnCount + 1;
     setTurnCount(nextTurn);
     setInput("");
+    setChatError(null);
     setLatestLiveAgentId(null);
     setLoading(true);
     setShowSuggestions(false);
@@ -219,10 +225,20 @@ export function RumboAgentRail({
       });
 
       const data = await res.json();
+      if (!res.ok) {
+        const apiErr =
+          typeof data.error === "string"
+            ? data.error
+            : "No pude procesar tu consulta. Intenta nuevamente.";
+        setChatError(apiErr);
+        toast.error(apiErr);
+        return;
+      }
+
       const replyText =
         typeof data.reply === "string"
           ? data.reply
-          : data.error ?? "No pude procesar tu consulta. Intenta nuevamente.";
+          : "No pude procesar tu consulta. Intenta nuevamente.";
 
       const elapsed = Date.now() - startedAt;
       if (!reduceMotion && elapsed < 750) {
@@ -242,6 +258,10 @@ export function RumboAgentRail({
         },
       ]);
     } catch {
+      const connErr =
+        "Hubo un problema momentáneo de conexión. Verifica tu red e inténtalo otra vez.";
+      setChatError(connErr);
+      toast.error(connErr);
       const errId = `err-${Date.now()}`;
       setLatestLiveAgentId(errId);
       setMessages((prev) => [
@@ -401,6 +421,10 @@ export function RumboAgentRail({
               messages={messages}
               loading={loading}
               latestLiveAgentId={latestLiveAgentId}
+              catalogCareers={catalogCareers}
+              showCatalogLink={viewMode !== "catalog"}
+              onOpenCatalogCareer={onOpenCatalogCareer}
+              onOpenCatalog={() => onNavigate("catalog")}
             />
 
             {/* Bloque inferior con identidad Teal diferenciada del lienzo principal */}
@@ -461,6 +485,26 @@ export function RumboAgentRail({
                 </div>
               )}
 
+              {chatError && (
+                <div
+                  role="alert"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-[#F25C1F]/35 bg-[#FFF4EE] px-3 py-2 text-xs font-semibold text-[#B83B0B]"
+                >
+                  <span className="flex items-start gap-1.5">
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{chatError}</span>
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Cerrar aviso de error"
+                    onClick={() => setChatError(null)}
+                    className="cursor-pointer rounded p-0.5 text-[#B83B0B] hover:bg-[#F25C1F]/10"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -489,8 +533,9 @@ export function RumboAgentRail({
                 <button
                   type="button"
                   onClick={toggleVoiceInput}
+                  disabled={loading}
                   aria-label={listening ? "Detener dictado" : "Dictar por voz"}
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${
+                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
                     listening
                       ? "bg-[#CCFBF1] text-[#0F5E59]"
                       : "text-[#0F766E] hover:bg-[#E6F5F2] hover:text-[#115E59]"
@@ -500,11 +545,16 @@ export function RumboAgentRail({
                 </button>
                 <button
                   type="submit"
-                  aria-label="Enviar pregunta"
+                  aria-label={loading ? "Enviando pregunta" : "Enviar pregunta"}
+                  aria-busy={loading}
                   disabled={!input.trim() || loading || turnCount >= MAX_TURNS}
                   className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#0F766E] text-white transition-colors hover:bg-[#115E59] disabled:bg-[#E2E8F0] disabled:text-[#475569]"
                 >
-                  <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </form>
 

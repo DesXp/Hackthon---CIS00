@@ -25,7 +25,7 @@ Un orientador vocacional neuro-simbólico, empático y explicable diseñado para
 3. **Por qué la solución necesita un agente de IA (y no solo un formulario o motor fijo):**
    * Un motor matemático puro garantiza **0% de alucinación** en montos, requisitos y duraciones del CSV, pero no puede entender dudas libres de un escolar (*"me gustan los videojuegos pero mi familia quiere que estudie algo seguro"*) ni traducir resultados a una conversación empática con padres. La **arquitectura neuro-simbólica** une lo mejor de ambos mundos: precisión auditable + conversación humana segura.
 4. **El 5.º miembro en la construcción (*Spec-Driven Development*):**
-   * Siguiendo la metodología **SDD** del Bootcamp HACK[CIS], el equipo trabajó con un agente de IA como 5.º miembro sobre una Fuente Única de Verdad ([`docs/SPEC.md`](docs/SPEC.md), [`DESIGN.md`](DESIGN.md) y [`docs/UI-REQUIREMENTS.md`](docs/UI-REQUIREMENTS.md)), automatizando pruebas de regresión (`npm run ui:guard`, 31 tests Vitest sobre `P01–P10`, auditoría anti-sesgo y seguridad) y verificación visual multi-dispositivo (`360px / 768px / 1280px`).
+   * Siguiendo la metodología **SDD** del Bootcamp HACK[CIS], el equipo trabajó con un agente de IA como 5.º miembro sobre una Fuente Única de Verdad ([`docs/SPEC.md`](docs/SPEC.md), [`DESIGN.md`](DESIGN.md) y [`docs/UI-REQUIREMENTS.md`](docs/UI-REQUIREMENTS.md)), automatizando pruebas de regresión (`npm run ui:guard`, 45 tests Vitest sobre `P01–P10`, `/api/chat`, auditoría anti-sesgo y seguridad) y verificación visual multi-dispositivo (`360px / 768px / 1280px`).
 
 ---
 
@@ -99,6 +99,7 @@ Configurar en `.env.local`:
 * `GEMINI_API_KEY`: Google Gemini Flash Lite (cuota gratuita).
 * `OPENROUTER_API_KEY`: respaldo usado por el orientador conversacional y `/api/chat`.
 * `SERVER_PEPPER` (opcional): secreto estable para proteger códigos de recuperación entre reinicios del servidor.
+* `ALERT_WEBHOOK_URL` (opcional): webhook interno (Slack/Discord) para recibir alertas con *cooldown* de 15 min si Gemini u OpenRouter fallan (sin afectar al estudiante; el estado agregado también se consulta en `GET /api/health`).
 
 Las variables son opcionales; sin ellas se conserva el motor determinista. Las claves se leen solo en el servidor: no uses el prefijo `NEXT_PUBLIC_` ni las pongas en código fuente.
 
@@ -115,7 +116,7 @@ npm run test:e2e
 ### Despliegue (Vercel o AWS Amplify)
 * **Producción actual (Vercel):** [https://rumbo-vocacional.vercel.app](https://rumbo-vocacional.vercel.app) (y evaluación de perfiles en [`/demo`](https://rumbo-vocacional.vercel.app/demo)).
 1. **Vercel:** importa el repositorio y, en **Project → Settings → Environment Variables**, añade cada secreto (`GEMINI_API_KEY`, `OPENROUTER_API_KEY` y, opcionalmente, `SERVER_PEPPER`) para los entornos **Production**, **Preview** o **Development** donde quieras habilitarlo. Añade también los valores de modelo si necesitas cambiar los predeterminados (`GEMINI_MODEL`, `OPENROUTER_MODEL`). Guarda y vuelve a desplegar para que las funciones usen los valores nuevos. No publiques los secretos en el repositorio ni los configures como variables `NEXT_PUBLIC_*`. En AWS Amplify se configuran como variables de entorno del entorno SSR. Si no se configura ningún proveedor, la aplicación responde con el motor determinista.
-2. **Infraestructura AWS como código (listo para Fase 2):** en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se incluye la plantilla CloudFormation (DynamoDB Always-Free + IAM + AWS Budgets) para reemplazar el almacenamiento efímero en memoria en despliegues multi-instancia.
+2. **Plan futuro de escalabilidad AWS (Fase 2 · no desplegado en la hackathon):** hoy el prototipo corre 100% en Next.js 15 Route Handlers con almacén efímero en memoria (`src/lib/session-store.ts`) y sin base de datos externa. Como modelo de escalabilidad multi-instancia para un piloto real, en [`infra/aws/rumbo-aws-stack.yaml`](infra/aws/rumbo-aws-stack.yaml) y [`docs/AWS-ARQUITECTURA-Y-COSTOS.md`](docs/AWS-ARQUITECTURA-Y-COSTOS.md) se documenta una plantilla CloudFormation referencial (DynamoDB + IAM + AWS Budgets).
 
 ### Costos y escalabilidad (estimación inicial)
 

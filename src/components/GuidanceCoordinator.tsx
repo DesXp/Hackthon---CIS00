@@ -19,6 +19,8 @@ interface GuidanceCoordinatorProps {
   isAgentOpen?: boolean;
   onAudienceChange: (mode: AudienceMode) => void;
   catalogItems: CatalogExplorerItem[];
+  initialCatalogCareerId?: string | null;
+  onClearInitialCatalogCareer?: () => void;
   totalCareers: number;
   publicCareersCount: number;
   result: OrientarResponse | null;
@@ -36,6 +38,8 @@ export function GuidanceCoordinator({
   isAgentOpen = false,
   onAudienceChange,
   catalogItems,
+  initialCatalogCareerId = null,
+  onClearInitialCatalogCareer,
   totalCareers,
   publicCareersCount,
   result,
@@ -78,6 +82,8 @@ export function GuidanceCoordinator({
       {viewMode === "catalog" && (
         <CareerExplorerPanel
           items={catalogItems}
+          initialCareerId={initialCatalogCareerId}
+          onClearInitialCareer={onClearInitialCatalogCareer}
           onStartGuided={() => onNavigate("focus")}
         />
       )}

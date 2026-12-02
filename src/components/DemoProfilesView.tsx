@@ -2,8 +2,17 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Compass, FlaskConical, MessageCircle, Users } from "lucide-react";
-import { Toaster } from "sonner";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Compass,
+  FlaskConical,
+  Loader2,
+  MessageCircle,
+  RotateCcw,
+  Users,
+} from "lucide-react";
+import { Toaster, toast } from "sonner";
 import type { DemoProfileCsvRow, OrientarResponse } from "@/lib/schemas";
 import {
   SYNTHETIC_STRESS_PROFILES,
@@ -92,9 +101,10 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
         });
       }, 80);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "Ocurrió un problema de conexión."
-      );
+      const msg =
+        err instanceof Error ? err.message : "Ocurrió un problema de conexión.";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -182,24 +192,36 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {demoProfiles.map((p, idx) => {
                 const active = selectedId === p.id;
+                const loadingThis = isLoading && active;
                 return (
                   <Button
                     key={p.id}
                     variant={active ? "secondary" : "outline"}
                     size="sm"
                     disabled={isLoading}
+                    aria-busy={loadingThis}
                     onClick={() => handleRunExample(p.id)}
                     className="h-auto w-full flex-col items-start gap-1 whitespace-normal py-3 text-left"
                   >
-                    <span className="break-words text-sm font-extrabold leading-snug">
-                      Ejemplo {idx + 1} ({p.id}) · {p.ciudad}
+                    <span className="flex w-full items-center justify-between gap-1.5 break-words text-sm font-extrabold leading-snug">
+                      <span>
+                        Ejemplo {idx + 1} ({p.id}) · {p.ciudad}
+                      </span>
+                      {loadingThis && (
+                        <Loader2
+                          className="h-3.5 w-3.5 shrink-0 animate-spin"
+                          aria-hidden="true"
+                        />
+                      )}
                     </span>
                     <span
                       className={`text-xs font-semibold tabular-nums ${
                         active ? "text-[#CBD5E1]" : "text-[#475569]"
                       }`}
                     >
-                      S/ {p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes · {p.edad} años
+                      {loadingThis
+                        ? "Analizando 40 carreras…"
+                        : `S/ ${p.presupuesto_mensual_soles.toLocaleString("es-PE")}/mes · ${p.edad} años`}
                     </span>
                     <span
                       className={`line-clamp-1 text-xs ${
@@ -230,11 +252,13 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
               {SYNTHETIC_STRESS_PROFILES.map((sp) => {
                 const active = selectedId === sp.id;
+                const loadingThis = isLoading && active;
                 return (
                   <button
                     key={sp.id}
                     type="button"
                     disabled={isLoading}
+                    aria-busy={loadingThis}
                     onClick={() => handleRunSynthetic(sp)}
                     className={`cursor-pointer rounded-2xl border-2 p-4 text-left transition-all disabled:opacity-50 ${
                       active
@@ -242,8 +266,18 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
                         : "border-[#E2E8F0] bg-white hover:border-[#0B1B3A]"
                     }`}
                   >
-                    <p className="text-sm font-extrabold text-[#0B1B3A]">{sp.etiqueta}</p>
-                    <p className="mt-0.5 text-xs font-bold text-[#1D4ED8]">{sp.escenario}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-extrabold text-[#0B1B3A]">{sp.etiqueta}</p>
+                      {loadingThis && (
+                        <Loader2
+                          className="h-4 w-4 shrink-0 animate-spin text-[#0B1B3A]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs font-bold text-[#1D4ED8]">
+                      {loadingThis ? "Ejecutando prueba de estrés…" : sp.escenario}
+                    </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
                       {sp.descripcion}
                     </p>
@@ -257,9 +291,30 @@ export function DemoProfilesView({ demoProfiles }: DemoProfilesViewProps) {
         {errorMsg && (
           <div
             role="alert"
-            className="rounded-[20px] border border-[#F25C1F]/30 bg-[#FFF4EE] px-5 py-4 text-base font-medium text-[#B83B0B]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#F25C1F]/35 bg-[#FFF4EE] px-5 py-4 text-sm font-semibold text-[#B83B0B]"
           >
-            {errorMsg}
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{errorMsg}</span>
+            </div>
+            {(selectedOfficial || selectedSynthetic) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isLoading}
+                onClick={() => {
+                  if (selectedOfficial) {
+                    void handleRunExample(selectedOfficial.id);
+                  } else if (selectedSynthetic) {
+                    void handleRunSynthetic(selectedSynthetic);
+                  }
+                }}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reintentar</span>
+              </Button>
+            )}
           </div>
         )}
 

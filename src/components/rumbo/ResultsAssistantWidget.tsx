@@ -3,7 +3,9 @@
 import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  AlertCircle,
   FileCode2,
+  Loader2,
   MessageCircle,
   PanelRight,
   PanelRightClose,
@@ -51,6 +53,7 @@ export function ResultsAssistantWidget({
   const [waPhone, setWaPhone] = useState("");
   const [showWaInput, setShowWaInput] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [turnCount, setTurnCount] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +72,7 @@ export function ResultsAssistantWidget({
     const nextTurn = turnCount + 1;
     setTurnCount(nextTurn);
     setInput("");
+    setChatError(null);
     setLoading(true);
 
     const userMsg: ChatMessage = {
@@ -103,10 +107,19 @@ export function ResultsAssistantWidget({
       });
 
       const data = await res.json();
+      if (!res.ok) {
+        const apiErr =
+          typeof data.error === "string"
+            ? data.error
+            : "No pude procesar tu consulta. Intenta nuevamente.";
+        setChatError(apiErr);
+        return;
+      }
+
       const replyText =
         typeof data.reply === "string"
           ? data.reply
-          : data.error ?? "No pude procesar tu consulta. Intenta nuevamente.";
+          : "No pude procesar tu consulta. Intenta nuevamente.";
 
       const agentMsg: ChatMessage = {
         id: `a-${Date.now() + 1}`,
@@ -117,6 +130,9 @@ export function ResultsAssistantWidget({
       };
       setMessages((prev) => [...prev, agentMsg]);
     } catch {
+      setChatError(
+        "Hubo un problema momentáneo de conexión. Puedes intentar nuevamente o revisar tus 3 rutas en las pestañas."
+      );
       setMessages((prev) => [
         ...prev,
         {
@@ -235,11 +251,15 @@ export function ResultsAssistantWidget({
 
             {showWaInput && (
               <div className="border-b border-[#E2E8F0] bg-[#F0FDF4]/60 px-3.5 py-2.5">
-                <p className="text-xs font-semibold text-[#15803D]">
+                <label
+                  htmlFor="assistant-wa-phone"
+                  className="block text-xs font-semibold text-[#15803D]"
+                >
                   Número de WhatsApp en Perú (opcional, nunca se guarda):
-                </p>
+                </label>
                 <div className="mt-1.5 flex items-center gap-2">
                   <input
+                    id="assistant-wa-phone"
                     type="tel"
                     inputMode="numeric"
                     maxLength={11}
@@ -334,6 +354,26 @@ export function ResultsAssistantWidget({
               </div>
             </div>
 
+            {chatError && (
+              <div
+                role="alert"
+                className="flex items-start justify-between gap-2 border-t border-[#F25C1F]/25 bg-[#FFF4EE] px-3 py-2 text-xs font-semibold text-[#B83B0B]"
+              >
+                <span className="flex items-start gap-1.5">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{chatError}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label="Cerrar aviso de error"
+                  onClick={() => setChatError(null)}
+                  className="cursor-pointer rounded p-0.5 text-[#B83B0B] hover:bg-[#F25C1F]/10"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -341,7 +381,11 @@ export function ResultsAssistantWidget({
               }}
               className="flex items-center gap-2 border-t border-[#E2E8F0] bg-white p-2.5"
             >
+              <label htmlFor="assistant-chat-input" className="sr-only">
+                Pregunta sobre tus rutas o pide consejo
+              </label>
               <input
+                id="assistant-chat-input"
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -356,11 +400,16 @@ export function ResultsAssistantWidget({
               />
               <button
                 type="submit"
-                aria-label="Enviar pregunta"
+                aria-label={loading ? "Enviando pregunta" : "Enviar pregunta"}
+                aria-busy={loading}
                 disabled={!input.trim() || loading || turnCount >= MAX_TURNS}
                 className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-[#0B1B3A] text-white transition-colors hover:bg-[#162C59] disabled:opacity-40"
               >
-                <Send className="h-4 w-4" />
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
             </form>
           </motion.aside>

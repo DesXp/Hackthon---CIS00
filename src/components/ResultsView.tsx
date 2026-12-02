@@ -32,7 +32,7 @@ import { CareerActionResources } from "@/components/rumbo/CareerActionResources"
 import { ResultsHeaderBanner } from "@/components/rumbo/ResultsHeaderBanner";
 import {
   ResultsWhatIfBar,
-  evaluateWhatIfForRoute,
+  orderRoutesWithWhatIf,
   type WhatIfBudget,
   type WhatIfPriority,
 } from "@/components/rumbo/ResultsWhatIfBar";
@@ -76,6 +76,7 @@ export function ResultsView({
   const [whatIfBudget, setWhatIfBudget] = useState<WhatIfBudget>("original");
   const [whatIfPriority, setWhatIfPriority] = useState<WhatIfPriority>("equilibrado");
   const [celebrateMilestone, setCelebrateMilestone] = useState<boolean>(false);
+  const celebratedAllRef = React.useRef<boolean>(false);
 
   function triggerCelebration() {
     setCelebrateMilestone(true);
@@ -189,23 +190,25 @@ export function ResultsView({
 
   const isCustomSimulation =
     whatIfBudget !== "original" || whatIfPriority !== "equilibrado";
-  const evaluatedRoutes = result.rutas.map((ruta, originalIndex) => ({
-    ruta,
-    originalIndex,
-    meta: evaluateWhatIfForRoute(
-      ruta,
-      whatIfBudget,
-      whatIfPriority,
-      result.resumenPerfil.presupuestoMensual
-    ),
-  }));
-  const orderedRoutes = isCustomSimulation
-    ? [...evaluatedRoutes].sort(
-        (a, b) =>
-          b.meta.priorityScore - a.meta.priorityScore ||
-          a.originalIndex - b.originalIndex
-      )
-    : evaluatedRoutes;
+
+  const passportDoneCount =
+    (triedChallengeIds.length > 0 ? 1 : 0) +
+    (completedSteps.includes("familia") || isCustomSimulation ? 1 : 0) +
+    (savedLocally || completedSteps.includes("compartir") ? 1 : 0);
+
+  useEffect(() => {
+    if (passportDoneCount === 3 && !celebratedAllRef.current) {
+      celebratedAllRef.current = true;
+      triggerCelebration();
+      toast.success("Completaste tu mapa de exploración: ya estás listo para conversar en casa.");
+    }
+  }, [passportDoneCount]);
+  const orderedRoutes = orderRoutesWithWhatIf(
+    result.rutas,
+    whatIfBudget,
+    whatIfPriority,
+    result.resumenPerfil.presupuestoMensual
+  );
 
   function handleJumpToFamily() {
     setActiveSection("familia");
@@ -355,11 +358,16 @@ export function ResultsView({
                 celebrateMilestone={celebrateMilestone}
                 onBudgetChange={setWhatIfBudget}
                 onPriorityChange={setWhatIfPriority}
+                onStartFirstChallenge={() => {
+                  const first = orderedRoutes[0]?.ruta ?? result.rutas[0];
+                  if (first) handleTryRouteChallenge(first);
+                }}
                 onJumpToFamily={handleJumpToFamily}
+                onSaveOrShare={handleSaveLocalProfile}
               />
 
               <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {orderedRoutes.map(({ ruta, meta }, idx) => (
+                {orderedRoutes.map(({ ruta, badge, isHighlighted }, idx) => (
                   <motion.div
                     key={ruta.carreraId}
                     layout={!reduceMotion}
@@ -379,12 +387,8 @@ export function ResultsView({
                     <RouteCard
                       ruta={ruta}
                       index={idx}
-                      whatIfBadge={
-                        meta.badgeLabel
-                          ? { label: meta.badgeLabel, tone: meta.badgeTone }
-                          : undefined
-                      }
-                      isHighlighted={meta.highlighted}
+                      whatIfBadge={badge}
+                      isHighlighted={isHighlighted}
                       challengeCompleted={triedChallengeIds.includes(ruta.carreraId)}
                       onViewRoute={handleOpenRoute}
                       onTryChallenge={handleTryRouteChallenge}

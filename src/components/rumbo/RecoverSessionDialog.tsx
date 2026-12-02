@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { KeyRound, ShieldCheck } from "lucide-react";
+import { KeyRound, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import type { OrientarResponse } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
@@ -106,8 +106,17 @@ export function RecoverSessionDialog({
             >
               Cancelar
             </Button>
-            <Button type="submit" variant="primary" size="sm" disabled={loading}>
-              {loading ? "Buscando..." : "Abrir orientación"}
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={loading}
+              aria-busy={loading}
+            >
+              {loading && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              <span>{loading ? "Buscando..." : "Abrir orientación"}</span>
             </Button>
           </div>
         </form>

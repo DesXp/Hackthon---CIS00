@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ShieldCheck } from "lucide-react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { TraceDetails, type TraceStep } from "@/components/ui/trace";
 
@@ -16,12 +16,21 @@ export interface ChatMessage {
   };
 }
 
+export interface CatalogCareerRef {
+  id: string;
+  nombre: string;
+}
+
 interface ChatMessageListProps {
   scrollRef: React.RefObject<HTMLDivElement | null>;
   greetingText: string;
   messages: ChatMessage[];
   loading: boolean;
   latestLiveAgentId?: string | null;
+  catalogCareers?: CatalogCareerRef[];
+  showCatalogLink?: boolean;
+  onOpenCatalogCareer?: (careerId: string) => void;
+  onOpenCatalog?: () => void;
 }
 
 function getMotorBadgeLabel(motor: NonNullable<ChatMessage["motor"]>): string {
@@ -47,7 +56,81 @@ function getMotorBadgeClass(motor: NonNullable<ChatMessage["motor"]>): string {
   return "bg-[#F8FAFC] text-[#475569] ring-1 ring-[#CBD5E1]";
 }
 
-function AgentMessageBubble({ message }: { message: ChatMessage }) {
+function renderInlineFormatted(
+  text: string,
+  careerRegex: RegExp | null,
+  careerLookup: Map<string, CatalogCareerRef>,
+  onOpenCatalogCareer?: (careerId: string) => void
+): { nodes: React.ReactNode[]; matchedAnyCareer: boolean } {
+  let matchedAnyCareer = false;
+  const boldParts = text.split(/(\*\*[^*]+\*\*)/g);
+  const nodes: React.ReactNode[] = [];
+
+  boldParts.forEach((part, bIdx) => {
+    const isBold = part.startsWith("**") && part.endsWith("**") && part.length > 4;
+    const clean = isBold ? part.slice(2, -2) : part;
+
+    if (!careerRegex || !onOpenCatalogCareer) {
+      nodes.push(
+        isBold ? (
+          <strong key={`b-${bIdx}`} className="font-bold text-[#0B1B3A]">
+            {clean}
+          </strong>
+        ) : (
+          <React.Fragment key={`t-${bIdx}`}>{clean}</React.Fragment>
+        )
+      );
+      return;
+    }
+
+    const segments = clean.split(careerRegex);
+    segments.forEach((seg, sIdx) => {
+      const hit = careerLookup.get(seg.toLowerCase());
+      if (hit) {
+        matchedAnyCareer = true;
+        nodes.push(
+          <button
+            key={`c-${bIdx}-${sIdx}`}
+            type="button"
+            onClick={() => onOpenCatalogCareer(hit.id)}
+            title={`Ver ${hit.nombre} en el catálogo`}
+            className="inline cursor-pointer font-bold text-[#0F5E59] underline decoration-[#0F766E]/45 underline-offset-2 transition-colors hover:text-[#0F766E] hover:decoration-[#0F766E]"
+          >
+            {seg}
+          </button>
+        );
+      } else if (seg) {
+        nodes.push(
+          isBold ? (
+            <strong key={`b-${bIdx}-${sIdx}`} className="font-bold text-[#0B1B3A]">
+              {seg}
+            </strong>
+          ) : (
+            <React.Fragment key={`t-${bIdx}-${sIdx}`}>{seg}</React.Fragment>
+          )
+        );
+      }
+    });
+  });
+
+  return { nodes, matchedAnyCareer };
+}
+
+function AgentMessageBubble({
+  message,
+  careerRegex,
+  careerLookup,
+  showCatalogLink,
+  onOpenCatalogCareer,
+  onOpenCatalog,
+}: {
+  message: ChatMessage;
+  careerRegex: RegExp | null;
+  careerLookup: Map<string, CatalogCareerRef>;
+  showCatalogLink?: boolean;
+  onOpenCatalogCareer?: (careerId: string) => void;
+  onOpenCatalog?: () => void;
+}) {
   const [traceOpen, setTraceOpen] = useState(false);
   const hasTrace = Boolean(
     message.trace &&
@@ -55,8 +138,35 @@ function AgentMessageBubble({ message }: { message: ChatMessage }) {
   );
   const sourcesCount = message.trace?.sources.length ?? 0;
 
+  const lines = message.text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  let hasCareerLinks = false;
+  const renderedBlocks = lines.map((line, idx) => {
+    const bulletMatch = line.match(/^(?:[•\-*])\s+(.+)$/);
+    const content = bulletMatch ? bulletMatch[1] : line;
+    const { nodes, matchedAnyCareer } = renderInlineFormatted(
+      content,
+      careerRegex,
+      careerLookup,
+      onOpenCatalogCareer
+    );
+    if (matchedAnyCareer) hasCareerLinks = true;
+    if (bulletMatch) {
+      return (
+        <div key={idx} className="flex items-start gap-2 leading-snug">
+          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" aria-hidden="true" />
+          <span>{nodes}</span>
+        </div>
+      );
+    }
+    return (
+      <p key={idx} className="leading-snug">
+        {nodes}
+      </p>
+    );
+  });
+
   return (
-    <div className="max-w-[92%] whitespace-pre-line rounded-2xl rounded-bl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-[#0F172A] shadow-[0_1px_2px_rgba(15,118,110,0.05)]">
+    <div className="max-w-[92%] rounded-2xl rounded-bl-sm border border-[#B7E4DC] bg-white px-3.5 py-2.5 text-[13.5px] text-[#0F172A] shadow-[0_1px_2px_rgba(15,118,110,0.05)]">
       {(message.motor || hasTrace) && (
         <div className="mb-1.5 flex items-center justify-between gap-2">
           {message.motor ? (
@@ -108,7 +218,20 @@ function AgentMessageBubble({ message }: { message: ChatMessage }) {
         </div>
       )}
 
-      <p>{message.text}</p>
+      <div className="space-y-1.5">{renderedBlocks}</div>
+
+      {hasCareerLinks && showCatalogLink && onOpenCatalog && (
+        <div className="mt-2 border-t border-[#E6F5F2] pt-1.5">
+          <button
+            type="button"
+            onClick={onOpenCatalog}
+            className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#0F766E] transition-colors hover:text-[#0F5E59] hover:underline"
+          >
+            <span>Explorar en catálogo (40)</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -119,11 +242,33 @@ export function ChatMessageList({
   messages,
   loading,
   latestLiveAgentId = null,
+  catalogCareers = [],
+  showCatalogLink = false,
+  onOpenCatalogCareer,
+  onOpenCatalog,
 }: ChatMessageListProps) {
   const reduceMotion = useReducedMotion();
   const contentRef = useRef<HTMLDivElement>(null);
   const stickToBottomRef = useRef(true);
   const [showJumpDown, setShowJumpDown] = useState(false);
+
+  const { careerLookup, careerRegex } = useMemo(() => {
+    const lookup = new Map<string, CatalogCareerRef>();
+    if (catalogCareers.length === 0) {
+      return { careerLookup: lookup, careerRegex: null };
+    }
+    const sorted = [...catalogCareers].sort((a, b) => b.nombre.length - a.nombre.length);
+    for (const c of sorted) {
+      lookup.set(c.nombre.toLowerCase(), c);
+    }
+    const escaped = sorted.map((c) =>
+      c.nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    );
+    return {
+      careerLookup: lookup,
+      careerRegex: new RegExp(`(${escaped.join("|")})`, "gi"),
+    };
+  }, [catalogCareers]);
 
   const scrollToBottom = useCallback(
     (smooth = false) => {
@@ -208,7 +353,14 @@ export function ChatMessageList({
                     <p>{m.text}</p>
                   </div>
                 ) : (
-                  <AgentMessageBubble message={m} />
+                  <AgentMessageBubble
+                    message={m}
+                    careerRegex={careerRegex}
+                    careerLookup={careerLookup}
+                    showCatalogLink={showCatalogLink}
+                    onOpenCatalogCareer={onOpenCatalogCareer}
+                    onOpenCatalog={onOpenCatalog}
+                  />
                 )}
               </motion.div>
             );
