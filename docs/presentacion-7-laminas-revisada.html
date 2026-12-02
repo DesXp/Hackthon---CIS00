@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo · Orientador Vocacional con IA — Equipo PROBLEMIA · HACK[CIS] UNI 2026 (7 Láminas · Versión revisada)</title>
+  <style>
+    :root {
+      --brand-950: #060E20;
+      --brand-900: #0B1B3A;
+      --brand-800: #142952;
+      --brand-50: #EEF2F8;
+      --accent-700: #B83B0B;
+      --accent-600: #D94A12;
+      --accent-500: #F25C1F;
+      --accent-50: #FFF4EE;
+      --success-700: #15803D;
+      --success-500: #16A34A;
+      --success-50: #F0FDF4;
+      --amber-700: #92400E;
+      --amber-50: #FFFBEB;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --canvas: #F8FAFC;
+      --white: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #0B1220;
+      color: var(--ink);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 24px;
+      background: var(--brand-950);
+      color: var(--white);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13.5px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar button {
+      background: var(--accent-500);
+      color: var(--white);
+      border: none;
+      border-bottom: 3px solid var(--accent-700);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .toolbar button.ghost {
+      background: rgba(255, 255, 255, 0.12);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .toolbar button:hover { filter: brightness(1.06); }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 26px 16px 48px;
+    }
+
+    /* Modo presentación interactivo (teclas ← → / Esc) */
+    body.present-mode {
+      overflow: hidden;
+      background: #000;
+    }
+    body.present-mode .toolbar { display: none; }
+    body.present-mode .deck {
+      padding: 0;
+      gap: 0;
+      width: 100vw;
+      height: 100vh;
+      justify-content: center;
+    }
+    body.present-mode .slide {
+      display: none;
+      border-radius: 0;
+      box-shadow: none;
+      transform-origin: center center;
+    }
+    body.present-mode .slide.active-slide {
+      display: flex;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 48px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide.dark {
+      background: radial-gradient(circle at 12% 14%, rgba(242, 92, 31, 0.16), transparent 36%),
+                  radial-gradient(circle at 86% 88%, rgba(22, 163, 74, 0.14), transparent 38%),
+                  linear-gradient(135deg, var(--brand-950) 0%, var(--brand-900) 58%, var(--brand-800) 100%);
+      color: var(--white);
+    }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: var(--brand-50);
+      color: var(--brand-900);
+    }
+
+    .dark .kicker {
+      background: rgba(255, 255, 255, 0.12);
+      color: #86EFAC;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .slide-num {
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .dark .slide-num { color: #CBD5E1; }
+
+    h1 {
+      font-size: 42px;
+      line-height: 1.06;
+      font-weight: 800;
+      letter-spacing: -0.028em;
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.022em;
+      color: var(--brand-900);
+    }
+
+    .dark h2 { color: var(--white); }
+
+    .lead {
+      font-size: 15.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .dark .lead { color: #CBD5E1; }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .split-hero { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 28px; align-items: center; }
+    .split-sol { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; align-items: center; }
+    .split-close { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 30px; align-items: center; }
+
+    .card {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    .card.white { background: var(--white); }
+    .card.brand { background: var(--brand-50); border-color: rgba(11, 27, 58, 0.14); }
+    .card.success { background: var(--success-50); border-color: rgba(22, 163, 74, 0.28); }
+    .card.accent { background: var(--accent-50); border-color: rgba(242, 92, 31, 0.30); }
+    .card.amber { background: var(--amber-50); border-color: rgba(217, 119, 6, 0.30); }
+
+    .dark .card {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--white);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--brand-900);
+    }
+
+    .dark .card h3 { color: var(--white); }
+
+    .card p, .card li {
+      font-size: 13.5px;
+      line-height: 1.44;
+      color: var(--muted);
+    }
+
+    .dark .card p, .dark .card li { color: #E2E8F0; }
+
+    .stat {
+      font-size: 30px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: var(--accent-500);
+    }
+
+    .stat.green { color: var(--success-500); }
+    .stat.navy { color: var(--brand-900); }
+    .dark .stat.orange { color: #FDBA74; }
+    .dark .stat.green { color: #86EFAC; }
+    .dark .stat.blue { color: #93C5FD; }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.navy { background: var(--brand-900); color: var(--white); }
+    .pill.green { background: var(--success-500); color: var(--white); }
+    .pill.orange { background: var(--accent-500); color: var(--white); }
+    .pill.soft { background: var(--brand-50); color: var(--brand-900); }
+    .pill.soft-green { background: var(--success-50); color: var(--success-700); }
+    .pill.glass { background: rgba(255, 255, 255, 0.14); color: var(--white); border: 1px solid rgba(255, 255, 255, 0.18); }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 15px;
+    }
+
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-500);
+      font-weight: 900;
+    }
+
+    /* Marco de navegador realista para capturas HD */
+    .browser-frame {
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 18px 38px -12px rgba(11, 27, 58, 0.22);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dark .browser-frame {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .browser-bar {
+      height: 26px;
+      background: #F1F5F9;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .dark .browser-bar {
+      background: #0F1D3A;
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .browser-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .browser-url {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .dark .browser-url { color: #94A3B8; }
+
+    .browser-shot {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      background: var(--white);
+    }
+
+    .shot-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 7px 12px;
+      background: var(--canvas);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dark .shot-caption {
+      background: #0A1630;
+      border-top-color: rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      gap: 12px;
+      align-items: start;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--canvas);
+      border: 1px solid var(--border);
+    }
+
+    .step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--brand-900);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-item h4 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--brand-900);
+      margin-bottom: 2px;
+    }
+
+    .step-item p {
+      font-size: 12.8px;
+      line-height: 1.38;
+      color: var(--muted);
+    }
+
+    .plan-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .plan-mini {
+      border-radius: 12px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+    }
+
+    .plan-mini.a { background: var(--brand-50); border-color: rgba(11, 27, 58, 0.18); }
+    .plan-mini.b { background: var(--success-50); border-color: rgba(22, 163, 74, 0.28); }
+    .plan-mini.c { background: var(--accent-50); border-color: rgba(242, 92, 31, 0.28); }
+
+    .plan-mini strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .plan-mini.a strong { color: var(--brand-900); }
+    .plan-mini.b strong { color: var(--success-700); }
+    .plan-mini.c strong { color: var(--accent-700); }
+
+    .plan-mini span {
+      font-size: 11.2px;
+      color: var(--muted);
+      line-height: 1.3;
+      display: block;
+    }
+
+    table.compact {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+      margin-top: 8px;
+    }
+
+    table.compact th, table.compact td {
+      text-align: left;
+      padding: 6px 9px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.compact th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .team-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12.2px;
+      color: #E2E8F0;
+    }
+
+    .team-bar strong { color: #FFFFFF; }
+
+    .qr-card {
+      background: var(--white);
+      color: var(--brand-900);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-card img {
+      width: 210px;
+      height: 210px;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .dark .slide-foot {
+      border-top-color: rgba(255, 255, 255, 0.16);
+      color: #CBD5E1;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--brand-900);
+    }
+
+    .dark .brand-mark { color: var(--white); }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent-500);
+      display: inline-block;
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: var(--white); }
+      .toolbar { display: none !important; }
+      .deck { gap: 0; padding: 0; }
+      .slide {
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        width: 1280px;
+        height: 720px;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <strong>Rumbo · Equipo PROBLEMIA</strong> — Presentación oficial (<strong>7 láminas exactas</strong> · HACK[CIS] UNI 2026)
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="ghost" onclick="togglePresentMode()">Modo Presentación (F11 / ← →)</button>
+      <button type="button" id="btn-export-pdf" onclick="handlePrintPdf(this)">Exportar PDF (7 láminas)</button>
+    </div>
+  </div>
+
+  <main class="deck">
+    <!-- ============================================================
+         LÁMINA 1: PROBLEMA DEL ESTUDIANTE Y RETO DEL SPONSOR
+         ============================================================ -->
+    <section class="slide dark">
+      <div class="slide-top">
+        <span class="kicker">Problema y reto del track · 20 puntos · Manantial · HACK[CIS] UNI 2026</span>
+        <span class="slide-num">01 / 07</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="split-hero">
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="pill-row">
+              <span class="pill orange">Equipo PROBLEMIA</span>
+              <span class="pill green">Acceso gratuito · Español · Sin registro</span>
+              <span class="pill glass">Licencia MIT</span>
+            </div>
+
+            <h1>Rumbo · Orientador Vocacional con IA</h1>
+
+            <p class="lead" style="margin-top:0;">
+              Para estudiantes peruanos de <strong>4.º y 5.º de secundaria (15–17 años)</strong> y sus familias, elegir qué estudiar es difícil cuando faltan datos sobre intereses, trabajo y costos.
+            </p>
+
+            <!-- El problema se presenta con el lenguaje del reto oficial, sin cifras que distraigan o mezclen poblaciones. -->
+            <div class="grid-3" style="gap:10px;">
+              <div class="card" style="padding:12px 13px;">
+                <div class="stat orange" style="font-size:21px;">Intereses</div>
+                <p style="font-size:11.8px; margin-top:4px; line-height:1.32;"><strong>Falta contexto:</strong> qué disfruta y qué fortalezas reconoce cada estudiante.</p>
+              </div>
+              <div class="card" style="padding:12px 13px;">
+                <div class="stat green" style="font-size:21px;">Opciones</div>
+                <p style="font-size:11.8px; margin-top:4px; line-height:1.32;"><strong>Información dispersa:</strong> duración, costos y salidas laborales son difíciles de comparar.</p>
+              </div>
+              <div class="card" style="padding:12px 13px;">
+                <div class="stat blue" style="font-size:21px;">Explicación</div>
+                <p style="font-size:11.8px; margin-top:4px; line-height:1.32;"><strong>Un test genérico</strong> no explica por qué una ruta podría encajar.</p>
+              </div>
+            </div>
+
+            <div class="team-bar">
+              <span><strong>Equipo:</strong> Diego Tapia <em>(Líder)</em> · Antony Huamani · Desiderio Vásquez · Julio Huerta · <strong>+ Agente IA (5.º miembro)</strong></span>
+            </div>
+          </div>
+
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <i style="background:#EF4444;"></i>
+                <i style="background:#F59E0B;"></i>
+                <i style="background:#22C55E;"></i>
+              </div>
+              <span class="browser-url">rumbo-vocacional.vercel.app</span>
+              <span style="width:32px;"></span>
+            </div>
+            <img
+              src="deck-assets/01-landing.png"
+              alt="Portada real de Rumbo Vocacional IA con selector Estudiante y Familia"
+              class="browser-shot"
+            />
+            <div class="shot-caption">
+              <span>Portada real en vivo · Switch Estudiante / Familia</span>
+              <span style="color:#86EFAC;">40 opciones · 33 con opción pública S/ 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Rumbo Perú · Orienta, nunca decide por el estudiante</span>
+        <span>Costos referenciales; S/ 0 es pensión pública, sujeta a vacantes y admisión; otros gastos aplican.</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 2: RESPUESTA AL RETO DE MANANTIAL
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Respuesta al reto de Manantial</span>
+        <span class="slide-num">02 / 07</span>
+      </div>
+
+      <div>
+        <h2>Rumbo responde al reto de Manantial en un recorrido guiado</h2>
+        <p class="lead">
+          Conversa con el estudiante, explora intereses y fortalezas, y compara al menos <strong>3 caminos</strong> del catálogo con información comprensible.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="split-sol">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="step-list">
+              <div class="step-item">
+                <div class="step-badge">1</div>
+                <div>
+                  <h4>Explora intereses y fortalezas</h4>
+                  <p>Escenarios SJT (<em>Pick Best/Worst</em>), 8 fortalezas aplicadas SCCT (no penaliza lo que no probó), 8 intereses SETPOINT, notas MINEDU y presupuesto en S/.</p>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-badge">2</div>
+                <div>
+                  <h4>Compara tres caminos del catálogo</h4>
+                  <p>El motor usa las 40 opciones de apoyo. Cada ruta incluye requisitos, duración, costos referenciales y salidas laborales cuando están disponibles.</p>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-badge">3</div>
+                <div>
+                  <h4>Explica por qué explorar cada ruta</h4>
+                  <p>Las tarjetas relacionan la opción con las respuestas del estudiante y usan lenguaje sencillo para él y su familia.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="plan-strip">
+              <div class="plan-mini a">
+                <strong>Plan A · Afinidad</strong>
+                <span>Mayor coincidencia intereses + fortalezas.</span>
+              </div>
+              <div class="plan-mini b">
+                <strong>Plan B · Puente 3 años</strong>
+                <span>Paridad técnica obligatoria + convalidación.</span>
+              </div>
+              <div class="plan-mini c">
+                <strong>Plan C · Exploratoria</strong>
+                <span>Amplía radar y rompe brecha de exposición.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <i style="background:#EF4444;"></i>
+                <i style="background:#F59E0B;"></i>
+                <i style="background:#22C55E;"></i>
+              </div>
+              <span class="browser-url">Paso 2 de 6 · Escenario SJT + Rumbo Asistente IA</span>
+              <span style="width:24px;"></span>
+            </div>
+            <img
+              src="deck-assets/02-flow-sjt.png"
+              alt="Flujo guiado de 6 pasos con escenarios visuales SJT y asistente lateral Rumbo con voz"
+              class="browser-shot"
+            />
+            <div class="shot-caption">
+              <span>Escenarios breves y opciones para explorar</span>
+              <span style="color:var(--success-700);">Chat de texto + Dictado por voz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> En español · Sin registro · Orienta, no decide</span>
+        <span>Catálogo base: 40 opciones de Manantial · Costos referenciales</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 3: FUNCIONES QUE AYUDAN A COMPARAR Y CONVERSAR
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Prototipo · Comparación de rutas y Modo Familia</span>
+        <span class="slide-num">03 / 07</span>
+      </div>
+
+      <div>
+        <h2>Compara opciones y lleva la decisión a una conversación familiar</h2>
+        <p class="lead">
+          El simulador y el Modo Familia ayudan a explorar cómo cambian las rutas cuando cambian el presupuesto o el horizonte de estudio.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2" style="align-items:stretch;">
+          <!-- Columna izquierda: Simulador What-If + Prueba 60s -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <div class="browser-dots">
+                  <i style="background:#EF4444;"></i>
+                  <i style="background:#F59E0B;"></i>
+                  <i style="background:#22C55E;"></i>
+                </div>
+                <span class="browser-url">Simulador "¿Y si cambia tu realidad?" + 3 Rutas</span>
+                <span style="width:16px;"></span>
+              </div>
+              <img
+                src="deck-assets/03-results-whatif.png"
+                alt="Resultados interactivos con simulador en vivo S/ 0 Pública y 3 tarjetas Plan A, B y C"
+                class="browser-shot"
+                style="max-height:332px;"
+              />
+            </div>
+
+            <div class="card accent" style="padding:12px 15px; flex:1;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                <h3 style="margin:0; font-size:15px;">1. Simulador en vivo + Prueba de caso real (60 s)</h3>
+                <span class="pill orange">Dinámico</span>
+              </div>
+              <p style="font-size:12.6px;">
+                Al pulsar <strong>S/ 0 Pública</strong> o <strong>Trabajar en 3 años</strong> las rutas se reordenan en vivo. Además, cada carrera ofrece un micro-reto de <strong>Criterio humano vs. IA</strong> y pestaña <strong>Futuro 2030</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Modo Familia -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="browser-frame">
+              <div class="browser-bar">
+                <div class="browser-dots">
+                  <i style="background:#EF4444;"></i>
+                  <i style="background:#F59E0B;"></i>
+                  <i style="background:#22C55E;"></i>
+                </div>
+                <span class="browser-url">Modo Familia · Comparación y presupuesto</span>
+                <span style="width:16px;"></span>
+              </div>
+              <img
+                src="deck-assets/04-familia.png"
+                alt="Modo Familia con horizonte de 8 años y simulador de presupuesto y mudanza en soles"
+                class="browser-shot"
+                style="max-height:332px;"
+              />
+            </div>
+
+            <div class="card success" style="padding:12px 15px; flex:1;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                <h3 style="margin:0; font-size:15px;">2. Modo Familia accionable (WhatsApp / PDF A4)</h3>
+                <span class="pill green">Hogar peruano</span>
+              </div>
+              <p style="font-size:12.6px;">
+                Compara rutas técnicas y universitarias, explora costos de mudanza referenciales y exporta una guía de 1 página para conversar en casa.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Tres rutas, simulación de costos y conversación familiar</span>
+        <span>Privacidad: memoria local editable sin cuenta + botón "Borrar sesión"</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 4: USO DEL ASISTENTE DE IA Y HERRAMIENTAS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Uso de agentes de IA · 20 puntos</span>
+        <span class="slide-num">04 / 07</span>
+      </div>
+
+      <div>
+        <h2>El motor propone rutas; el asistente explica y responde preguntas</h2>
+      </div>
+
+      <div class="slide-body" style="gap:12px;">
+        <!-- Diagrama SVG vectorial limpio de la arquitectura -->
+        <div class="card white" style="padding:12px 16px;">
+          <svg viewBox="0 0 1150 148" width="100%" height="136" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de arquitectura neuro-simbólica de Rumbo">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0B1B3A"/>
+              </marker>
+              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+              </marker>
+            </defs>
+
+            <!-- Nodo 1: Cliente -->
+            <rect x="6" y="22" width="205" height="104" rx="14" fill="#EEF2F8" stroke="#0B1B3A" stroke-width="1.6"/>
+            <text x="108" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#0B1B3A">1. Cliente Mobile-First</text>
+            <text x="108" y="70" text-anchor="middle" font-size="11.5" fill="#475569">Flujo 6 pasos + Chat texto/voz</text>
+            <text x="108" y="88" text-anchor="middle" font-size="11.5" fill="#475569">Memoria de sesión editable</text>
+            <rect x="38" y="99" width="140" height="19" rx="9" fill="#0B1B3A"/>
+            <text x="108" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">Sin cuenta · Sesión local</text>
+
+            <line x1="211" y1="74" x2="246" y2="74" stroke="#0B1B3A" stroke-width="2" marker-end="url(#arr)"/>
+
+            <!-- Nodo 2: Seguridad -->
+            <rect x="252" y="22" width="215" height="104" rx="14" fill="#FFF4EE" stroke="#F25C1F" stroke-width="1.6"/>
+            <text x="359" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#B83B0B">2. Escudo Pre-LLM</text>
+            <text x="359" y="70" text-anchor="middle" font-size="11.5" fill="#475569">Valida y limita las entradas</text>
+            <text x="359" y="88" text-anchor="middle" font-size="11.5" fill="#475569">Reduce datos personales antes de IA</text>
+            <rect x="275" y="99" width="168" height="19" rx="9" fill="#F25C1F"/>
+            <text x="359" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">Controles antes de consultar IA</text>
+
+            <line x1="467" y1="52" x2="508" y2="42" stroke="#0B1B3A" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="467" y1="96" x2="508" y2="106" stroke="#16A34A" stroke-width="2" marker-end="url(#arrG)"/>
+
+            <!-- Nodo 3A: Motor Determinista -->
+            <rect x="514" y="8" width="320" height="60" rx="12" fill="#0B1B3A"/>
+            <text x="674" y="31" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">3A. Motor Determinista (CSV C01–C40)</text>
+            <text x="674" y="51" text-anchor="middle" font-size="11" fill="#CBD5E1">Compara respuestas con el catálogo oficial</text>
+
+            <!-- Nodo 3B: Cascada LLM -->
+            <rect x="514" y="80" width="320" height="60" rx="12" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+            <text x="674" y="103" text-anchor="middle" font-size="12.5" font-weight="800" fill="#15803D">3B. Asistente conversacional</text>
+            <text x="674" y="123" text-anchor="middle" font-size="11" fill="#475569">Gemini / OpenRouter · respaldo determinista</text>
+
+            <line x1="834" y1="42" x2="876" y2="62" stroke="#0B1B3A" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="834" y1="106" x2="876" y2="86" stroke="#16A34A" stroke-width="2" marker-end="url(#arrG)"/>
+
+            <!-- Nodo 4: Validador + Salida -->
+            <rect x="882" y="22" width="260" height="104" rx="14" fill="#EEF2F8" stroke="#0B1B3A" stroke-width="1.6"/>
+            <text x="1012" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#0B1B3A">4. Salida Validada (Zod)</text>
+            <text x="1012" y="70" text-anchor="middle" font-size="11.5" fill="#475569">Allowlist C01–C40 + Anti-prescripción</text>
+            <text x="1012" y="88" text-anchor="middle" font-size="11.5" fill="#475569">3 Rutas + "¿Por qué encaja?" + Familia</text>
+            <rect x="920" y="99" width="184" height="19" rx="9" fill="#16A34A"/>
+            <text x="1012" y="112" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">Respaldo determinista disponible</text>
+          </svg>
+        </div>
+
+        <!-- 3 preguntas exactas de la rúbrica de Agentes IA -->
+        <div class="grid-3">
+          <div class="card brand">
+            <h3>Qué hace el asistente</h3>
+            <ul class="clean">
+              <li>Explica por qué podrían encajar las tres rutas que seleccionó el motor.</li>
+              <li>Responde preguntas abiertas sobre las opciones y el contexto del perfil.</li>
+              <li>No selecciona carreras ni decide por el estudiante.</li>
+            </ul>
+          </div>
+          <div class="card white">
+            <h3>Con qué herramientas</h3>
+            <ul class="clean">
+              <li><strong>Next.js, TypeScript y Zod</strong> para API y validación de datos.</li>
+              <li><strong>Gemini y OpenRouter</strong> cuando hay claves y cuota disponibles.</li>
+              <li>Respaldo determinista si la IA no está disponible o la respuesta no valida.</li>
+            </ul>
+          </div>
+          <div class="card accent">
+            <h3>Por qué se necesita</h3>
+            <ul class="clean">
+              <li>El motor compara respuestas y datos; la IA ayuda a expresarlos en lenguaje cotidiano.</li>
+              <li>El estudiante puede preguntar por una ruta en sus propias palabras.</li>
+              <li>El catálogo limita las opciones; la persona y su familia conservan la decisión.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Banda 5.º miembro SDD -->
+        <div style="background:var(--brand-900); color:var(--white); border-radius:14px; padding:13px 20px; display:flex; align-items:center; justify-content:space-between; gap:20px;">
+          <div>
+            <span class="pill green" style="margin-bottom:4px;">Agente IA en el equipo · Spec-Driven Development</span>
+            <p style="color:#E2E8F0; font-size:13px; margin-top:3px;">
+              El agente apoyó el desarrollo con especificaciones y revisión. En el producto, el motor selecciona rutas y el asistente las explica.
+            </p>
+          </div>
+          <div style="display:flex; gap:18px; flex-shrink:0; text-align:right;">
+            <div>
+              <div style="font-size:19px; font-weight:800; color:#86EFAC;">40 opciones</div>
+              <div style="font-size:11px; color:#CBD5E1; font-weight:700;">Catálogo base</div>
+            </div>
+            <div>
+              <div style="font-size:19px; font-weight:800; color:#FDBA74;">3 rutas</div>
+              <div style="font-size:11px; color:#CBD5E1; font-weight:700;">Para comparar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Motor de rutas + asistente conversacional</span>
+        <span>El catálogo oficial es la base de las recomendaciones</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 5: PROTOTIPO FUNCIONANDO · 25 PUNTOS
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Prototipo funcionando · 25 puntos · criterio de desempate</span>
+        <span class="slide-num">05 / 07</span>
+      </div>
+
+      <div>
+        <h2>Un prototipo que se puede explorar en vivo (<code>/demo</code>)</h2>
+      </div>
+
+      <div class="slide-body" style="gap:12px;">
+        <!-- 4 métricas verificadas en código -->
+        <div class="grid-4">
+          <div class="card brand" style="padding:11px 14px;">
+            <div class="stat navy" style="font-size:25px;" data-live-careers>40</div>
+            <p style="font-size:12px; margin-top:2px;"><strong>Opciones del catálogo</strong> (26 universitarias + 14 técnicas).</p>
+          </div>
+          <div class="card success" style="padding:11px 14px;">
+            <div class="stat green" style="font-size:25px;">P01–P10</div>
+            <p style="font-size:12px; margin-top:2px;"><strong>Perfiles ficticios</strong> para mostrar diferentes recorridos.</p>
+          </div>
+          <div class="card accent" style="padding:11px 14px;">
+            <div class="stat" style="font-size:25px;">3 rutas</div>
+            <p style="font-size:12px; margin-top:2px;"><strong>Resultados explicados</strong> con información del perfil.</p>
+          </div>
+          <div class="card white" style="padding:11px 14px;">
+            <div class="stat navy" style="font-size:25px;">+3</div>
+            <p style="font-size:12px; margin-top:2px;"><strong>Casos sintéticos</strong> para explorar otros recorridos.</p>
+          </div>
+        </div>
+
+        <!-- 2 capturas reales de /demo + Chat IA -->
+        <div class="grid-2">
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <i style="background:#EF4444;"></i>
+                <i style="background:#F59E0B;"></i>
+                <i style="background:#22C55E;"></i>
+              </div>
+              <span class="browser-url">rumbo-vocacional.vercel.app/demo</span>
+              <span style="width:16px;"></span>
+            </div>
+            <img
+              src="deck-assets/05-demo-profiles.png"
+              alt="Ruta /demo con los 10 perfiles ficticios oficiales P01 a P10 y 3 casos sintéticos"
+              class="browser-shot"
+              style="max-height:336px;"
+            />
+            <div class="shot-caption">
+              <span>10 perfiles oficiales P01–P10 (sin exigir variables extra)</span>
+              <span style="color:var(--brand-900);">+ 3 estrés S01–S03</span>
+            </div>
+          </div>
+
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <i style="background:#EF4444;"></i>
+                <i style="background:#F59E0B;"></i>
+                <i style="background:#22C55E;"></i>
+              </div>
+              <span class="browser-url">Perfil P08 (Chiclayo) + Chat Rumbo en vivo</span>
+              <span style="width:16px;"></span>
+            </div>
+            <img
+              src="deck-assets/06-demo-chat.png"
+              alt="Resultados del perfil P08 con botones WhatsApp, HTML, PDF y panel lateral del agente Rumbo"
+              class="browser-shot"
+              style="max-height:336px;"
+            />
+            <div class="shot-caption">
+              <span>Chat de texto con contexto del perfil</span>
+              <span style="color:var(--success-700);">Resultados · Simulador · Chat</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Desplegado hoy en producción · Next.js 15 App Router + React 19 + Tailwind v4</span>
+        <span>Perfiles ficticios · Sin registro · No ingresar datos personales</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 6: VIABILIDAD TÉCNICA Y DE NEGOCIO
+         ============================================================ -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Viabilidad técnica y de negocio · 20 puntos</span>
+        <span class="slide-num">06 / 07</span>
+      </div>
+
+      <div>
+        <h2>Prototipo disponible; el piloto debe validar uso y costo</h2>
+        <p class="lead">
+          Mostramos qué está desplegado hoy y qué falta medir antes de ampliar el servicio.
+        </p>
+      </div>
+
+      <div class="slide-body">
+        <div class="grid-2" style="align-items:stretch;">
+          <!-- Estado actual -->
+          <div class="card success" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="pill green">Hoy · Prototipo desplegado</span>
+              <h3 style="margin-top:10px; font-size:18px;">Prototipo actual en Vercel</h3>
+              <ul class="clean" style="margin-top:10px; gap:8px;">
+                <li>Despliegue web en Vercel, con sesiones del perfil en el navegador y sin base externa persistente.</li>
+                <li>Gemini/OpenRouter dependen de configuración y cuotas; hay un respaldo determinista.</li>
+                <li>El acceso del estudiante es gratuito. El costo operativo no se ha medido con uso de piloto.</li>
+                <li>Las cuotas gratuitas pueden cambiar y no garantizan un costo fijo.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Siguiente paso -->
+          <div class="card brand" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <span class="pill navy">Siguiente paso · Piloto acotado</span>
+              <h3 style="margin-top:10px; font-size:18px;">Validar antes de escalar</h3>
+              <ul class="clean" style="margin-top:8px; gap:6px;">
+                <li>Probar la claridad y utilidad de las rutas con acompañamiento educativo y perfiles ficticios.</li>
+                <li>Medir consultas, latencia y costo por sesión antes de definir presupuesto.</li>
+                <li>La arquitectura AWS es una opción documentada, no está desplegada ni acordada con el sponsor.</li>
+              </ul>
+
+              <div class="card white" style="margin-top:12px; padding:14px 16px;">
+                <strong style="color:var(--brand-900);">Criterio para avanzar</strong>
+                <p style="margin-top:5px;">Validar utilidad y costo con datos de uso antes de ampliar infraestructura.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Siguiente paso: piloto supervisado con medición de uso y costo</span>
+        <span>MIT · Código y documentación pública para revisión</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LÁMINA 7: PRESENTACIÓN DE LA ENTREGA · 15 PUNTOS
+         ============================================================ -->
+    <section class="slide dark">
+      <div class="slide-top">
+        <span class="kicker">Presentación de la entrega · 15 puntos · Acceso público</span>
+        <span class="slide-num">07 / 07</span>
+      </div>
+
+      <div class="slide-body">
+        <div class="split-close">
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <h1 style="font-size:40px; line-height:1.1;">
+              Orientamos con información del catálogo de Manantial y costos referenciales para que cada joven y su familia decidan con libertad.
+            </h1>
+
+            <p class="lead" style="margin-top:0; font-size:16px;">
+              <strong>Rumbo</strong> no reemplaza al estudiante ni al orientador escolar: transforma el miedo a equivocarse en 3 caminos claros, comparables en soles y explorables esta semana.
+            </p>
+
+            <div class="grid-2" style="gap:12px;">
+              <div class="card" style="padding:14px 16px;">
+                <span class="pill orange">Prototipo y Modo Jurado</span>
+                <p style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-top:8px; word-break:break-all;">
+                  rumbo-vocacional.vercel.app
+                </p>
+                <p style="font-size:12px; margin-top:4px;">
+                  Portada <code>/</code> (flujo guiado) y <code>/demo</code> (10 perfiles ficticios <code>P01–P10</code>).
+                </p>
+              </div>
+
+              <div class="card" style="padding:14px 16px;">
+                <span class="pill green">Repositorio Open Source (MIT)</span>
+                <p style="font-size:13.5px; font-weight:800; color:#FFFFFF; margin-top:8px; word-break:break-all;">
+                  github.com/DesXp/Rumbo-Orientador
+                </p>
+                <p style="font-size:12px; margin-top:4px;">
+                  Código abierto bajo MIT; incluye documentación y una propuesta de infraestructura AWS.
+                </p>
+              </div>
+            </div>
+
+            <div class="team-bar">
+              <span><strong>Equipo PROBLEMIA (Track Educación):</strong> Diego Tapia (Líder) · Antony Huamani · Desiderio Vásquez · Julio Huerta · + Agente IA</span>
+            </div>
+          </div>
+
+          <div class="qr-card">
+            <span class="pill navy">Pruébalo en tu celular</span>
+            <img src="deck-assets/qr-rumbo.svg" alt="Código QR hacia Rumbo Vocacional IA" />
+            <div>
+              <strong style="font-size:15px; display:block; color:var(--brand-900);">Escanea sin registro</strong>
+              <span style="font-size:12px; color:var(--muted);">Gratis · En español · 4–5 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-foot">
+        <span class="brand-mark"><span class="dot"></span> Rumbo · Orientador Vocacional con IA — HACK[CIS] UNI 2026</span>
+        <span>¡Gracias al jurado de Manantial Tecnológico, IEEE CIS UNI y DSC UNI!</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentSlide = 0;
+    const slides = Array.from(document.querySelectorAll("section.slide"));
+
+    function fitSlide() {
+      if (!document.body.classList.contains("present-mode")) {
+        slides.forEach((s) => (s.style.transform = ""));
+        return;
+      }
+      const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+      slides.forEach((s) => (s.style.transform = `scale(${scale})`));
+    }
+
+    function showSlide(idx) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active-slide", i === currentSlide));
+      fitSlide();
+    }
+
+    function togglePresentMode() {
+      const entering = !document.body.classList.contains("present-mode");
+      document.body.classList.toggle("present-mode", entering);
+      if (entering) {
+        showSlide(currentSlide);
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+        fitSlide();
+      }
+    }
+
+    function handlePrintPdf(btn) {
+      if (btn) {
+        const original = btn.textContent;
+        btn.disabled = true;
+        btn.setAttribute("aria-busy", "true");
+        btn.textContent = "Preparando PDF…";
+        window.setTimeout(() => {
+          window.print();
+          btn.disabled = false;
+          btn.removeAttribute("aria-busy");
+          btn.textContent = original;
+        }, 80);
+        return;
+      }
+      window.print();
+    }
+
+    async function hydrateLiveBackendMetrics() {
+      if (!/^https?:$/i.test(window.location.protocol)) return;
+      try {
+        const res = await fetch("/api/health", {
+          signal: AbortSignal.timeout(3000),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.carrerasOficiales === "number") {
+          document.querySelectorAll("[data-live-careers]").forEach((el) => {
+            el.textContent = String(data.carrerasOficiales);
+          });
+        }
+        if (typeof data.perfilesFicticios === "number") {
+          document.querySelectorAll("[data-live-profiles]").forEach((el) => {
+            el.textContent = String(data.perfilesFicticios);
+          });
+        }
+      } catch {
+        // Modo offline / local: conserva los conteos verificados del repositorio
+      }
+    }
+
+    hydrateLiveBackendMetrics();
+
+    window.addEventListener("resize", fitSlide);
+    window.addEventListener("keydown", (e) => {
+      if (!document.body.classList.contains("present-mode")) return;
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        showSlide(currentSlide + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        showSlide(currentSlide - 1);
+      } else if (e.key === "Escape") {
+        document.body.classList.remove("present-mode");
+        fitSlide();
+      }
+    });
+  </script>
+</body>
+</html>
